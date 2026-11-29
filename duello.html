@@ -76,6 +76,8 @@ uniform float uT,uLT,uP,uK,uFade,uFlash,uMin,uOpen,uYaw,uShake,uZoom;
 uniform int uScene,uWho,uVar;
 uniform vec3 uSun;
 uniform vec2 uLook;
+uniform vec2 uJit;
+uniform float uGrain;
 uniform sampler2D uDial,uTree;
 #define PI 3.14159265
 #define LIN(c) pow(c,vec3(2.2))
@@ -203,7 +205,7 @@ float sdTown(vec3 p,out float m){
 }
 
 /* ---------------- face ---------------- */
-vec3 toHead(vec3 p){ p.xz=rot(uYaw)*p.xz; return p; }
+vec3 toHead(vec3 p){ p.y-=sin(uT*1.3)*.012; p.xz=rot(uYaw+sin(uT*.43)*.025)*p.xz; p.yz=rot(sin(uT*.31)*.015)*p.yz; return p; }
 float lidUp(){ return mix(-.07,.07,uOpen); }
 float lidLo(){ return -.046+(1.-uOpen)*.018; }
 float almond(vec2 x){ float w=.15; float k=clamp(1.-pow(x.x/w,2.),0.,1.); float sk=x.x*.08; float yt=(lidUp()+.008)*k+sk*k, yb=lidLo()*k*(1.+.2*x.x/w); return max(abs(x.x)-w,max(x.y-yt,yb-x.y)); }
@@ -213,24 +215,26 @@ float mapFace(vec3 p,out float m){
   float W=uWho==0?1.:1.07, nl=uWho==0?1.:1.07;
   vec3 q=vec3(abs(p.x),p.y,p.z);
   float d=sdEll(p-vec3(0,.3,-.12),vec3(.8,.93,.88));
-  d=smin(d,sdEll(p-vec3(0,-.3,.05),vec3(.58*W,.66,.63)),.28);
-  d=smin(d,sdEll(p-vec3(0,-.8,.32),vec3(.24*W,.16,.2)),.16);
+  d=smin(d,sdEll(p-vec3(0,-.3,.03),vec3(.57*W,.67,.6)),.26);
+  d=smin(d,sdEll(p-vec3(0,-.82,.33),vec3(.22*W,.15,.19)),.12);
+  d=smin(d,sdCap(q,vec3(.47*W,-.55,-.05),vec3(.16,-.9,.3),.07),.16);
   d=smin(d,sdEll(q-vec3(.4*W,-.62,.1),vec3(.17,.15,.24)),.2);
   d=smin(d,sdEll(q-vec3(.44,-.04,.34),vec3(.2,.14,.19)),.14);
   d=smin(d,sdEll(p-vec3(0,.25,.48),vec3(.53,.12+(uWho==1?.015:0.),.22)),.12);
   d=smax(d,-sdEll(q-vec3(.27,.075,.63),vec3(.155,.1,.1)),.06);
   { vec3 ch=(q-vec3(.42,-.34,.5))*vec3(1.,1.2,1.); d+=.022*exp(-dot(ch,ch)/.02); }
   d=smax(d,-sdEll(q-vec3(.72,.22,.25),vec3(.12,.2,.2)),.1);
-  float n=sdCap(p,vec3(0,.15,.6),vec3(0,-.19*nl,.83),.058);
-  n=smin(n,sdEll(p-vec3(0,-.24*nl,.81),vec3(.09,.08,.085)),.05);
+  float n=sdCap(p,vec3(0,.16,.61),vec3(0,-.19*nl,.85),.06);
+  n=smin(n,sdEll(p-vec3(0,-.235*nl,.83),vec3(.085,.075,.08)),.05);
   n=smin(n,sdEll(q-vec3(.095,-.28*nl,.7),vec3(.07,.058,.065)),.035);
   d=smin(d,n,.05);
   d=smax(d,-sdEll(q-vec3(.052,-.31*nl,.73),vec3(.024,.014,.03)),.008);
-  float lu=sdEll(p-vec3(0,-.465,.64),vec3(.165,.03,.05)), ll=sdEll(p-vec3(0,-.535,.625),vec3(.145,.038,.055));
-  float lips=smin(lu,ll,.02);
-  d=smin(d,lips,.05);
-  { vec3 ph2=(p-vec3(0,-.4,.66))*vec3(1.,.5,1.); d+=.006*exp(-ph2.x*ph2.x/.0006)*exp(-ph2.y*ph2.y/.001)*-1.; d+=.006*exp(-pow(p.x/.12,2.)-pow((p.y+.6)/.025,2.)); }
-  d=smax(d,-sdEll(p-vec3(0,-.499,.69),vec3(.19,.008,.05)),.006);
+  float lu=sdEll(p-vec3(0,-.465,.6),vec3(.16,.026,.045)), ll=sdEll(p-vec3(0,-.53,.59),vec3(.14,.034,.05));
+  float lips=smin(lu,ll,.015);
+  d=smin(d,lips,.025);
+  d+=.005*exp(-pow(p.x/.12,2.)-pow((p.y+.6)/.022,2.));
+  d+=.0025*exp(-pow(p.x/.018,2.)-pow((p.y+.41)/.04,2.));
+  d=smax(d,-sdEll(p-vec3(0,-.497,.66),vec3(.17,.007,.05)),.005);
   d=smin(d,sdEll(q-vec3(.79,.0,-.12),vec3(.07,.21,.14)),.05);
   d=smin(d,sdCap(p,vec3(0,-.55,-.22),vec3(0,-1.9,-.3),.38),.18);
   // folds and wrinkles
@@ -352,7 +356,7 @@ vec3 skinAlb(vec3 p){
   float hm=smoothstep(.1,.28,p.y)*smoothstep(.45,.15,p.z)*smoothstep(.5,.68,abs(p.x));
   hm=max(hm,smoothstep(-.1,-.5,p.z)*smoothstep(-.3,.1,p.y));
   base=mix(base,hairC*(.7+.6*n2(vec2(atan(p.x,p.z)*70.,p.y*6.))),hm);
-  if(uWho==1){ float mm=exp(-(pow(p.x/.21,2.)+pow((p.y+.415)/.03,2.)))*step(.55,p.z); base=mix(base,hairC,mm*smoothstep(.3,.55,n2(vec2(p.x*120.,p.y*20.))));
+  if(uWho==1){ float mm=smoothstep(.25,.8,exp(-pow(p.x/.25,4.)-pow((p.y+.425+p.x*p.x*1.6)/.038,2.)))*step(.45,p.z)*step(p.y,-.38); base=mix(base,hairC*(.6+.8*n2(vec2(p.x*320.+p.y*40.,p.y*30.))),mm*.92);
     vec3 s0=vec3(.2,-.04,.64), s1=vec3(.5,-.4,.5); vec3 ps=p-s0,bs=s1-s0; float hs=clamp(dot(ps,bs)/dot(bs,bs),0.,1.); base=mix(base,base*vec3(1.3,1.05,1.),exp(-pow(length(ps-bs*hs),2.)/.0002)); }
   for(int i=0;i<2;i++){ float s=i==0?-1.:1.; vec3 e=p-vec3(s*.27,.07,.5);
     if(length(e)<.2&&e.z>-.02){ float ap=almond(vec2(e.x*s,e.y)); float up=step(0.,e.y-lidLo()*.5); base*=mix(mix(.35,.06,up),1.,smoothstep(-.004,.012+up*.006,ap)); } }
@@ -459,7 +463,7 @@ vec3 render3D(vec2 uv){
         float sp=.55+.3*smoothstep(.6,.2,abs(ph.x))*smoothstep(-.3,.3,ph.y)+(uWho==1?uK*.6:0.);
         col=skinShade(skinAlb(ph)*(.55+.45*ao),n,rd,sh,ao,sp); }
     } else if(mi==5){ col=eyeShade(toHead(p),n,rd,sh,ao); }
-    else if(mi==11){ vec3 ph=toHead(p); vec3 a=skinAlb(ph)*vec3(.92,.66,.6); col=skinShade(a,normalize(n+(vec3(n3(ph*300.),n3(ph*300.+5.),n3(ph*300.+9.))-.5)*.12),rd,sh,ao,.8); }
+    else if(mi==11){ vec3 ph=toHead(p); vec3 a=skinAlb(ph)*vec3(.78,.56,.5); col=skinShade(a,normalize(n+(vec3(n3(ph*300.),n3(ph*300.+5.),n3(ph*300.+9.))-.5)*.12),rd,sh,ao,.8); }
     else if(mi==14){ vec3 ph=toHead(p); float tip=length(ph-vec3(.5,-.62,1.02));
       col=genShade(p,n,rd,LIN(vec3(.3,.18,.1)),.1,.7,sh,ao);
       col=mix(col,vec3(.5,.48,.45)*.6,smoothstep(.06,.03,tip));
@@ -593,7 +597,7 @@ vec3 vultScene(vec2 uv){
 }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 void main(){
-  vec2 fc=gl_FragCoord.xy; vec2 uv=(fc-.5*uRes)/uRes.y;
+  vec2 fc=gl_FragCoord.xy+uJit; vec2 uv=(fc-.5*uRes)/uRes.y;
   uv+=vec2(n2(vec2(uT*2.7,1.3))-.5,n2(vec2(5.1,uT*2.7))-.5)*.0014;
   vec3 col;
   if(uScene==0) col=titleScene(uv);
@@ -609,7 +613,7 @@ void main(){
   vec2 v=uv*vec2(.62,1.); col*=1.-.6*pow(clamp(length(v)*1.05,0.,1.),2.4);
   float fi=floor(uT*24.);
   float g=h21(fc*.73+vec2(fi*17.31,fi*3.7))-.5; g+=(h21(floor(fc*.5)+fi*1.7)-.5)*.6;
-  col+=g*.075*(1.-l*.6);
+  col+=g*.075*uGrain*(1.-l*.6);
   col*=1.-h11(fi*.37)*.03;
   if(h11(fi*1.13)>.93){ float x=h11(fi*2.7)*uRes.x; col=mix(col,vec3(.95,.9,.8),.25*smoothstep(1.5,0.,abs(fc.x-x))); }
   col=mix(col,vec3(1.,.98,.94),uFlash);
@@ -680,7 +684,7 @@ function initGL(){
   gl.useProgram(prog);
   const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  ['uRes','uT','uLT','uP','uK','uFade','uFlash','uMin','uOpen','uYaw','uShake','uZoom','uScene','uWho','uVar','uSun','uLook','uDial','uTree'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  ['uJit','uGrain','uRes','uT','uLT','uP','uK','uFade','uFlash','uMin','uOpen','uYaw','uShake','uZoom','uScene','uWho','uVar','uSun','uLook','uDial','uTree'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
   texFromCanvas(makeDial(),0); texFromCanvas(makeTree(),1);
   gl.uniform1i(U.uDial,0); gl.uniform1i(U.uTree,1);
   glOK=true;
@@ -758,7 +762,7 @@ function drawFrame(t){
   let open=1, look=[0,0], yaw=0;
   if(s.sc===6||s.sc===9){
     const blinkPhase=(t*.31+(s.who?.5:0))%1; const blink=blinkPhase<.035?Math.sin(blinkPhase/.035*Math.PI):0;
-    open=clamp(lerp(.62,.4,k)-blink*.8+(s.sc===6?.08:0),0,1);
+    open=clamp(lerp(.62,.4,k)-blink*.8+(s.sc===6?.2:0),0,1);
     const dart=Math.floor(t*1.1+s.who*3), f=t*1.1+s.who*3-dart; const dv=lerp(hash(dart)*2-1,hash(dart+1)*2-1,ease(clamp((f-.85)/.15,0,1)));
     look=[(s.who===0?.26:-.26)+dv*.06,-.04+hash(dart*3)*.04];
     yaw=s.sc===6?(s.who===0?-.5:.5):0;
@@ -774,9 +778,24 @@ function drawFrame(t){
   gl.uniform1f(U.uFlash,s.flash?s.flash(lt):0);
   const fade=Math.min(clamp(t/1.2,0,1),1-clamp((t-120.3)/1.5,0,1));
   gl.uniform1f(U.uFade,fade);
+  gl.uniform2f(U.uJit,JIT[0],JIT[1]); gl.uniform1f(U.uGrain,GRAIN);
   gl.drawArrays(gl.TRIANGLES,0,3);
   drawText(t);
 }
+let JIT=[0,0], GRAIN=1;
+/* offline master: n jittered samples spread over half a frame of shutter, averaged */
+window.__renderOffline=function(t,spp,w){
+  glc.width=w; glc.height=Math.round(w/2.39); ov.width=glc.width; ov.height=glc.height;
+  const W=glc.width,H=glc.height,acc=new Float32Array(W*H*4),px=new Uint8Array(W*H*4);
+  const J=[[.25,.25],[-.25,-.25],[.25,-.25],[-.25,.25]];
+  for(let i=0;i<spp;i++){ JIT=J[i%4]; GRAIN=1/Math.sqrt(spp)*1.25; drawFrame(t+i/spp*(.5/24));
+    gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px); for(let k=0;k<px.length;k++) acc[k]+=px[k]; }
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); const id=x.createImageData(W,H);
+  for(let y=0;y<H;y++){ const sy=(H-1-y)*W*4, dy=y*W*4; for(let k=0;k<W*4;k++) id.data[dy+k]=acc[sy+k]/spp; }
+  x.putImageData(id,0,0); x.drawImage(ov,0,0,W,H);
+  JIT=[0,0]; GRAIN=1;
+  return c.toDataURL('image/jpeg',.95);
+};
 function drawText(t){
   octx.setTransform(1,0,0,1,0,0); octx.clearRect(0,0,ov.width,ov.height);
   const W=ov.width,H=ov.height; octx.textAlign='center'; octx.textBaseline='alphabetic';
