@@ -7,3 +7,5 @@ audio/vo/
 *.blend1
 __pycache__/
 logs/_bench.py
+logs/pass*.log
+logs/render.log
