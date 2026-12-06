@@ -1,0 +1,9 @@
+.venv/
+assets/
+cache/
+render/
+audio/*.wav
+audio/vo/
+*.blend1
+__pycache__/
+logs/_bench.py

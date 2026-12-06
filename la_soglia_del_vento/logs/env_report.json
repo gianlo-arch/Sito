@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-06 16:13:38",
+  "python_system": "3.13.18",
+  "blender": {
+    "mode": "bpy module (pip)",
+    "version": "5.3.0",
+    "binary": null,
+    "eevee_id": "BLENDER_EEVEE",
+    "grease_pencil": "GPv3"
+  },
+  "ffmpeg": {
+    "path": "/usr/bin/ffmpeg",
+    "libx264": true,
+    "aac": true,
+    "loudnorm": true,
+    "sidechaincompress": true
+  },
+  "gpu": {
+    "nvidia_smi": false,
+    "egl": true,
+    "cpu_count": 4
+  },
+  "characters": {
+    "local_assets": [],
+    "mpfb2_data": true,
+    "rigify": true
+  },
+  "tts": {
+    "edge_tts_reachable": false,
+    "piper": true,
+    "piper_voice": "it-riccardo_fasol-x-low.onnx",
+    "espeak_ng": true,
+    "chosen": "piper"
+  },
+  "ai_local": {
+    "swarmui": false,
+    "comfyui": false
+  },
+  "benchmark_default_scene_16spp": [
+    {
+      "engine": "BLENDER_EEVEE",
+      "seconds": 10.35,
+      "ok": true
+    },
+    {
+      "engine": "CYCLES",
+      "seconds": 3.28,
+      "ok": true
+    }
+  ],
+  "render_decision": {
+    "engine": "BLENDER_EEVEE",
+    "note": "EEVEE via Mesa llvmpipe (EGL surfaceless, CPU): stima definitiva dal benchmark sulla scena reale"
+  }
+}
