@@ -133,7 +133,7 @@ def fill_sequence():
     missing = []
     for f in range(F0, F1 + 1):
         src = FRAMES_DIR / f"{f:04d}.png"
-        if src.exists():
+        if src.exists() and src.stat().st_size > 1000:  # ignora i segnaposto vuoti
             last = src
         elif last is None:
             missing.append(f)
