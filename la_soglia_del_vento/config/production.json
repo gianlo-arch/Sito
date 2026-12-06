@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "La Soglia del Vento",
+    "version": "2.0",
+    "units": "metri, frame (1-based, inclusivi), secondi",
+    "axes": "Y verso il mare, X laterale (+X = destra guardando il mare), Z altezza",
+    "language": "it-IT"
+  },
+
+  "format": {
+    "fps": 24,
+    "frame_start": 1,
+    "frame_end": 2880,
+    "duration_s": 120.0,
+    "resolution": [1920, 816],
+    "aspect": 2.35,
+    "motion_blur": false,
+    "video": { "codec": "libx264", "profile": "high", "pix_fmt": "yuv420p", "crf": 16, "faststart": true },
+    "audio": { "codec": "aac", "sample_rate": 48000, "channels": 2, "bitrate_kbps": 320,
+               "target_lufs": -14.0, "true_peak_dbtp": -1.0 },
+    "subtitles": { "file": "subs/la_soglia_del_vento.it.srt", "mux": "mov_text" },
+    "fade_in": [1, 24],
+    "fade_out": [2832, 2880]
+  },
+
+  "seeds": {
+    "global": 1958,
+    "wind_field": 7101,
+    "papers": 7102,
+    "dust": 7103,
+    "clouds": 7104,
+    "sea": 7105,
+    "screentone": 7106,
+    "film_grain": 7107,
+    "music": 7108,
+    "ai_per_act": { "I": 101, "II": 102, "III": 103, "IV": 104, "V": 105, "VI": 106, "VII": 107, "VIII": 108 }
+  },
+
+  "render": {
+    "engine_by_version": { "4.0-4.1": "BLENDER_EEVEE", "4.2-4.99": "BLENDER_EEVEE_NEXT", "5.0+": "BLENDER_EEVEE" },
+    "view_transform": "AgX",
+    "look": "Punchy",
+    "eevee_taa_samples": { "default": 64, "min": 16 },
+    "cycles_fallback": { "device": "CPU", "samples": [24, 48], "denoiser": "OPENIMAGEDENOISE" },
+    "budget_hours": 6.0,
+    "on_twos_allowed": true,
+    "always_on_ones_shots": ["III-c", "III-d", "VI"],
+    "frames_dir": "render/frames",
+    "frame_format": { "type": "PNG", "color_depth": 16 }
+  },
+
+  "look": {
+    "toon_ramp_stops": 3,
+    "screentone": { "space": "screen", "dot_spacing_px": 6, "only_deep_shadows": true },
+    "lineart_px_at_1920": { "outer": [2.5, 3.5], "inner": [1.0, 1.5] },
+    "sky_gradient": ["#E9A24A", "#B98AA8", "#2E4A6B", "#2A2350"],
+    "sun": { "elevation_deg_start": 8.0, "elevation_deg_end": 6.0, "shadow_direction": "-Y" },
+    "compositor": { "glare": "FOG_GLOW", "vignette": 0.15, "grain_amplitude": 0.02 }
+  },
+
+  "set": {
+    "corridor":   { "y": [-16.0, 0.0], "width": 3.2, "height": 3.6, "arch_spacing": 2.0 },
+    "portal":     { "y": 0.0, "hinge_x": -1.1, "open_deg": 105, "open_frames": [240, 420], "ease": "EASE_IN_OUT" },
+    "bulb":       { "pos": [0.0, -8.0, 3.1], "kelvin": 2700, "pendulum_period_s": 3.1, "amplitude_deg": 7.0, "damping": 0.02 },
+    "piazza":     { "y": [0.0, 34.0], "x": [-12.0, 12.0] },
+    "lamp_post":  { "pos": [3.5, 18.0, 0.0], "height": 4.2 },
+    "bench":      { "pos": [-4.0, 22.0, 0.0], "tilt_deg": 7.0 },
+    "balustrade": { "y": 34.0, "x": [-12.0, 12.0], "pier_gap_x": [-10.0, -7.0] },
+    "pier":       { "x": [-10.0, -7.0], "y": [34.0, 42.0] },
+    "sea":        { "y_from": 34.0, "to_horizon": true },
+    "carousel": {
+      "pos": [0.0, 66.0, 0.0], "diameter": 9.0, "rotation_period_s": 40.0,
+      "lanterns": 12, "rise_frames": [1560, 1730], "rise_z": [-2.5, 0.0],
+      "lantern_ignite_frames": [1650, 1760]
+    },
+    "wind": { "direction": "+X", "name": "ponente", "papers": 64, "dust_particles": 1500 }
+  },
+
+  "actors": {
+    "uomo": {
+      "wardrobe": ["trench", "fedora", "guanti", "orologio_da_tasca"],
+      "blocking": [
+        { "frames": [1, 260],     "from": [0.0, -11.1], "to": [0.0, -3.0], "speed_ms": 0.75, "action": "camminata_tesa" },
+        { "frames": [261, 430],   "at":   [0.0, -3.0],  "action": "attesa_portale" },
+        { "frames": [431, 700],   "from": [0.0, -3.0],  "to": [0.0, 8.4], "action": "camminata" },
+        { "frames": [701, 1200],  "at":   [0.0, 8.4],   "action": "sosta_duello" },
+        { "frames": [1201, 1632], "from": [0.0, 8.4],   "to": [0.0, 27.0], "action": "attraversamento" },
+        { "frames": [1633, 2040], "at":   [0.0, 27.0],  "action": "osserva_giostra" },
+        { "frames": [2041, 2160], "from": [0.0, 27.0],  "to": [-0.8, 33.0], "action": "avvicinamento" },
+        { "frames": [2161, 2880], "at":   [-0.8, 33.0], "facing": "+X", "action": "incontro" }
+      ],
+      "blinks": [1025],
+      "watch_levitation": { "frames": [2160, 2480], "rise_m": 0.35, "glow": true }
+    },
+    "donna": {
+      "wardrobe": ["cappotto_chiaro", "sciarpa_rossa"],
+      "scarf_color": "#B3122E",
+      "blocking": [
+        { "frames": [1, 2880], "at": [0.8, 33.4], "action": "appoggiata_balaustra" }
+      ],
+      "turn_profile_frames": [2100, 2160],
+      "blinks": [1135],
+      "nod_frames": [2250, 2300]
+    },
+    "trombettiere": {
+      "wardrobe": ["bombetta", "tromba_ottone"],
+      "silhouette": true,
+      "blocking": [ { "frames": [1, 2880], "at": [-8.5, 38.0], "action": "silhouette_molo" } ],
+      "trumpet_raise_frames": [1650, 1700],
+      "trumpet_hold_until": 2150
+    },
+    "duel_distance_m": 25.0
+  },
+
+  "acts": [
+    { "id": "I",    "name": "Il Corridoio", "frames": [1, 360],     "refs": ["Polanski"] },
+    { "id": "II",   "name": "La Soglia",    "frames": [361, 720],   "refs": ["Polanski", "Fellini"] },
+    { "id": "III",  "name": "Il Duello",    "frames": [721, 1200],  "refs": ["Leone"] },
+    { "id": "IV",   "name": "L'Assedio",    "frames": [1201, 1632], "refs": ["Polanski", "Leone"] },
+    { "id": "V",    "name": "La Giostra",   "frames": [1633, 2040], "refs": ["Fellini", "Ghibli"] },
+    { "id": "VI",   "name": "L'Incontro",   "frames": [2041, 2448], "refs": ["Leone", "Ghibli"] },
+    { "id": "VII",  "name": "Le Ombre",     "frames": [2449, 2736], "refs": ["Ghibli", "Fellini"] },
+    { "id": "VIII", "name": "Chiusa",       "frames": [2737, 2880], "refs": [] }
+  ],
+
+  "shots": [
+    { "id": "I",     "act": "I",    "camera": "CAM_01", "frames": [1, 360],     "lens_mm": 24, "fstop": 2.8,
+      "move": "carrellata_indietro", "dutch_deg": 6.0, "breath": { "amp_m": 0.015, "hz": 0.2 }, "target": "uomo" },
+    { "id": "II",    "act": "II",   "camera": "CAM_02", "frames": [361, 720],   "lens_mm": [65, 21], "fstop": 4.0,
+      "move": "dolly_zoom", "dolly_zoom": { "d0_m": 6.5, "f0_mm": 65, "rule": "d(t) = d0 * f(t) / f0", "size_tolerance": 0.03 },
+      "position": "dietro_uomo", "target": "uomo" },
+    { "id": "III-a", "act": "III",  "camera": "CAM_03", "frames": [721, 860],   "lens_mm": 18, "fstop": 5.6,
+      "move": "fisso", "height_m": 0.35, "composition": { "uomo": "terzo_sinistro", "donna": "terzo_destro" } },
+    { "id": "III-b", "act": "III",  "camera": "CAM_04", "frames": [861, 980],   "lens_mm": 85, "fstop": 2.0,
+      "move": "fisso", "target": "uomo.hand_L", "notes": "micro-tremito dita" },
+    { "id": "III-c", "act": "III",  "camera": "CAM_05", "frames": [981, 1080],  "lens_mm": 135, "fstop": 1.6,
+      "move": "fisso", "target": "uomo.head.eyes", "focus": "iride" },
+    { "id": "III-d", "act": "III",  "camera": "CAM_06", "frames": [1081, 1200], "lens_mm": 135, "fstop": 1.6,
+      "move": "fisso", "target": "donna.head.eyes", "focus": "iride", "mirror_of": "III-c" },
+    { "id": "IV",    "act": "IV",   "camera": "CAM_07", "frames": [1201, 1632], "lens_mm": 45, "fstop": 2.8,
+      "move": "orbita", "orbit": { "degrees": 360, "radius_m": 3.2 }, "target": "uomo" },
+    { "id": "V",     "act": "V",    "camera": "CAM_08", "frames": [1633, 2040], "lens_mm": 32, "fstop": 4.0,
+      "move": "gru", "crane": { "z_from": 1.6, "z_to": 13.5, "ease": "EASE_IN_OUT" }, "start_behind": "trombettiere" },
+    { "id": "VI",    "act": "VI",   "camera": "CAM_09", "frames": [2041, 2448], "lens_mm": 95, "fstop": 2.0,
+      "move": "carrello_avanti", "travel_m": 1.2, "framing": "profilo_a_due", "background": "carousel" },
+    { "id": "VII",   "act": "VII",  "camera": "CAM_10", "frames": [2449, 2736], "lens_mm": 28, "fstop": 8.0,
+      "move": "zenitale_salita", "zenith": { "z_from": 5.0, "z_to": 24.0, "rotate_deg": 38.0 } },
+    { "id": "VIII",  "act": "VIII", "camera": "CAM_11", "frames": [2737, 2880], "lens_mm": 40, "fstop": 5.6,
+      "move": "fisso", "framing": "orizzonte_giostra" }
+  ],
+
+  "music": {
+    "key": "D minor",
+    "originality": "nessuna citazione melodica di temi esistenti",
+    "sections": [
+      { "frames": [1, 360],     "content": ["bordone_re_minore", "ticchettio_orologio", "vento_sommesso", "cigolio_lampadina"] },
+      { "frames": [361, 720],   "content": ["campana_tubolare@361", "crescendo_archi", "timpano", "cigolio_portale@240-420", "vento_marino_stereo"] },
+      { "frames": [721, 1200],  "content": ["fischio_solista", "chitarra_baritona_twang", "eco_stereo"], "timpani_hits": [861, 981, 1081] },
+      { "frames": [1201, 1632], "content": ["ostinato_chitarra_baritona", "archi_tesi"] },
+      { "frames": [1633, 2040], "content": ["campana@1633", "tromba_solista@1700", "archi_caldi"] },
+      { "frames": [2041, 2448], "content": ["arpeggio_chitarra", "fischio_ripresa"] },
+      { "frames": [2449, 2880], "content": ["risoluzione_re_maggiore_sesta", "onde_mare", "campana_finale"] }
+    ],
+    "stems": ["music", "vo", "sfx"],
+    "output": "audio/colonna_sonora.wav"
+  },
+
+  "voiceover": {
+    "engine": "edge-tts",
+    "voice": "it-IT-DiegoNeural",
+    "rate": "-10%",
+    "pitch": "-4Hz",
+    "fallbacks": ["piper:it_IT", "espeak-ng:it"],
+    "est_words_per_s": 2.3,
+    "processing": { "highpass_hz": 80, "warmth_db_at_200hz": 2.0, "deesser": true, "reverb_wet": 0.08 },
+    "ducking": { "db": -4.0, "attack_ms": 150, "release_ms": 400 },
+    "must_end_before_s": 119.0,
+    "cues": [
+      { "id": 1, "frame": 96,   "time_s": 4.0,
+        "text": "Ogni stanza chiusa trattiene il respiro di chi vi è passato. Le pareti ascoltano al buio, finché il chiavistello cede." },
+      { "id": 2, "frame": 840,  "time_s": 35.0,
+        "text": "A venti passi il tempo si rapprende. Restano due paia d'occhi e lo scricchiolio della pietra sotto il vento di ponente." },
+      { "id": 3, "frame": 1704, "time_s": 71.0,
+        "text": "All'improvviso la paura si apre come un sipario sul mare. Ritornano i lampioni d'agosto, le giostre ferme e le promesse rimaste sul molo." },
+      { "id": 4, "frame": 2136, "time_s": 89.0,
+        "text": "Ci si riconosce sempre un istante dopo l'ora giusta, quando l'orologio smette di pesare dentro la tasca." },
+      { "id": 5, "frame": 2736, "time_s": 114.0,
+        "text": "Sulla soglia, il vento ricorda ancora il tuo nome." }
+    ]
+  },
+
+  "qa": {
+    "max_iterations_per_still": 4,
+    "stills": [
+      { "frame": 120,  "shot": "I",     "check": "dutch tilt, controluce" },
+      { "frame": 520,  "shot": "II",    "check": "meta dolly zoom" },
+      { "frame": 800,  "shot": "III-a", "check": "campo lunghissimo" },
+      { "frame": 1020, "shot": "III-c", "check": "ECU occhi Uomo" },
+      { "frame": 1133, "shot": "III-d", "check": "ECU Donna, palpebra a meta" },
+      { "frame": 1400, "shot": "IV",    "check": "chiaroscuro lampione" },
+      { "frame": 1850, "shot": "V",     "check": "giostra svelata" },
+      { "frame": 2260, "shot": "VI",    "check": "profilo a due + orologio" },
+      { "frame": 2600, "shot": "VII",   "check": "zenitale" },
+      { "frame": 2820, "shot": "VIII",  "check": "inizio dissolvenza" }
+    ],
+    "rubric": ["anatomia", "occhi_ecu", "composizione_235", "luce_tre_toni", "tratto_china", "continuita"],
+    "actor_turnaround": ["front", "3q", "profile", "ecu135"]
+  },
+
+  "ai_optional": {
+    "endpoints": { "swarmui": "http://localhost:7801", "comfyui": "http://localhost:8188" },
+    "probe_timeout_s": 2,
+    "fps": 12,
+    "passes": ["beauty", "depth", "lineart"],
+    "controlnets": ["depth", "lineart"],
+    "max_denoise": 0.35,
+    "discard_if": ["flicker", "deriva_volti"]
+  },
+
+  "paths": {
+    "blend": "La_Soglia_del_Vento.blend",
+    "qa_dir": "qa_stills",
+    "logs_dir": "logs",
+    "cache_dir": "cache",
+    "final": "../La_Soglia_del_Vento_FINAL.mp4",
+    "report": "REPORT.md",
+    "credits": "CREDITS.md"
+  }
+}
