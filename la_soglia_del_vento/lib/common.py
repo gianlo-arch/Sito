@@ -104,25 +104,28 @@ def _toon_group():
     for src, dst in ((add, 0), (sub, 1)):
         m = N.new("ShaderNodeMath"); m.operation = "MULTIPLY"; m.inputs[1].default_value = k
         L.new(src.outputs[0], m.inputs[0]); L.new(m.outputs[0], comb.inputs[dst])
+    # tratteggio: righe parallele a 45° (solo componente x della griglia ruotata)
     fr = N.new("ShaderNodeVectorMath"); fr.operation = "FRACTION"
     L.new(comb.outputs[0], fr.inputs[0])
     off = N.new("ShaderNodeVectorMath"); off.operation = "SUBTRACT"; off.inputs[1].default_value = (0.5, 0.5, 0)
     L.new(fr.outputs[0], off.inputs[0])
-    ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"
-    L.new(off.outputs[0], ln.inputs[0])
+    sepo = N.new("ShaderNodeSeparateXYZ")
+    L.new(off.outputs[0], sepo.inputs[0])
+    ln = N.new("ShaderNodeMath"); ln.operation = "ABSOLUTE"
+    L.new(sepo.outputs[0], ln.inputs[0])
     # raggio del punto cresce con il buio
     dark = N.new("ShaderNodeMath"); dark.operation = "SUBTRACT"; dark.inputs[0].default_value = 1.0
     L.new(lum.outputs[0], dark.inputs[1])
     rad = N.new("ShaderNodeMapRange")
-    rad.inputs["From Min"].default_value = 0.88; rad.inputs["From Max"].default_value = 1.0
-    rad.inputs["To Min"].default_value = 0.0; rad.inputs["To Max"].default_value = 0.36
+    rad.inputs["From Min"].default_value = 0.8; rad.inputs["From Max"].default_value = 1.0
+    rad.inputs["To Min"].default_value = 0.0; rad.inputs["To Max"].default_value = 0.22
     L.new(dark.outputs[0], rad.inputs["Value"])
     dot = N.new("ShaderNodeMath"); dot.operation = "LESS_THAN"
-    L.new(ln.outputs["Value"], dot.inputs[0]); L.new(rad.outputs["Result"], dot.inputs[1])
+    L.new(ln.outputs[0], dot.inputs[0]); L.new(rad.outputs["Result"], dot.inputs[1])
     tone_k = N.new("ShaderNodeMath"); tone_k.operation = "MULTIPLY"
     L.new(dot.outputs[0], tone_k.inputs[0]); L.new(gi.outputs["ToneStrength"], tone_k.inputs[1])
     darker = N.new("ShaderNodeMix"); darker.data_type = "RGBA"; darker.blend_type = "MULTIPLY"
-    darker.inputs["B"].default_value = (0.12, 0.10, 0.16, 1)
+    darker.inputs["B"].default_value = (0.30, 0.17, 0.09, 1)  # terra d'ombra bruciata
     L.new(tone_k.outputs[0], darker.inputs["Factor"])
     L.new(mix2.outputs["Result"], darker.inputs["A"])
     em = N.new("ShaderNodeEmission")
@@ -193,7 +196,7 @@ def ink_material():
         return m
     m = bpy.data.materials.new("INK_china")
     bpy.data.materials.create_gpencil_data(m)
-    m.grease_pencil.color = hexrgb("#16121c")
+    m.grease_pencil.color = hexrgb("#3a2216")  # bistro seppia
     return m
 
 
@@ -341,6 +344,7 @@ class X:
     sin = lambda s: s._un("SINE")
     cos = lambda s: s._un("COSINE")
     fract = lambda s: s._un("FRACT")
+    floor = lambda s: s._un("FLOOR")
     atan2 = lambda s, o: s._bin("ARCTAN2", o)
     max = lambda s, o: s._bin("MAXIMUM", o)
     min = lambda s, o: s._bin("MINIMUM", o)
