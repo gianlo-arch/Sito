@@ -74,45 +74,76 @@ def main():
 
     # Blink negli ECU giusti
     uomo, donna, tromb = (c["actors"][k] for k in ("uomo", "donna", "trombettiere"))
+    story = c["story"]
+    cx, cy = story["rose_center"]
+    R = story["duel_radius_m"]
+
+    def arcpos(th):
+        return [round(cx + R * math.cos(math.radians(th)), 3), round(cy + R * math.sin(math.radians(th)), 3)]
+
+    def ends(b):
+        if "arc" in b:
+            return arcpos(b["arc"][0]), arcpos(b["arc"][1])
+        return b.get("from", b.get("at")), b.get("to", b.get("at"))
+
     for f in uomo["blinks"]:
         check(inside(f, shots["III-c"]["frames"]), f"blink Uomo @{f} dentro ECU III-c")
-    for f in donna["blinks"]:
-        check(inside(f, shots["III-d"]["frames"]), f"blink Donna @{f} dentro ECU III-d")
+    for f in tromb["blinks"]:
+        check(inside(f, shots["III-d"]["frames"]), f"blink Trombettiere @{f} dentro ECU III-d")
 
-    # Blocking: continuità posizioni e copertura
+    # Blocking: continuità (salti ammessi solo sugli stacchi), velocità, ingombri
+    st = c["set"]
+    cut_frames = {s["frames"][0] for s in c["shots"]}
+    bench = st["bench"]["pos"][:2]
     for name, actor in c["actors"].items():
         if not isinstance(actor, dict) or "blocking" not in actor:
             continue
         bl = actor["blocking"]
         contiguous([b["frames"] for b in bl], f0, f1, f"blocking {name}")
-        prev_end = None
+        prev_end, vmax = None, 0.0
         for b in bl:
-            start = b.get("from", b.get("at"))
-            if prev_end is not None and start != prev_end:
-                errors.append(f"blocking {name}: salto di posizione {prev_end} -> {start} al frame {b['frames'][0]}")
-            prev_end = b.get("to", b.get("at"))
-            if "speed_ms" in b:
-                dist = math.dist(b["from"], b["to"])
-                secs = (b["frames"][1] - b["frames"][0] + 1) / fps
-                check(abs(dist / secs - b["speed_ms"]) < 0.15,
-                      f"{name}: velocità {dist / secs:.2f} m/s ≈ {b['speed_ms']} dichiarata")
+            p0, p1 = ends(b)
+            if prev_end is not None and math.dist(p0, prev_end) > 0.05:
+                if b["frames"][0] in cut_frames:
+                    warnings.append(f"{name}: riposizionamento sullo stacco @{b['frames'][0]}")
+                else:
+                    errors.append(f"blocking {name}: salto {prev_end} -> {p0} al frame {b['frames'][0]}")
+            prev_end = p1
+            secs = (b["frames"][1] - b["frames"][0] + 1) / fps
+            dist = math.dist(p0, p1) if "arc" not in b else math.radians(abs(b["arc"][1] - b["arc"][0])) * R
+            v = dist / secs
+            vmax = max(vmax, v)
+            lim = 3.2 if "corsa" in b["action"] else 1.6 if b["action"] != "spinto_dal_vento" else 2.5
+            check(v <= lim, f"{name} {b['action']}: {v:.2f} m/s (limite {lim})")
+            for q in (p0, p1):
+                if st["piazza"]["y"][0] < q[1] < st["balustrade"]["y"]:
+                    check(st["piazza"]["x"][0] + 0.8 < q[0] < st["piazza"]["x"][1] - 0.8, f"{name} dentro la piazza a {q}")
+                    check(math.dist(q, bench) > 1.2, f"{name} lontano dalla panchina a {q}")
+        ok.append(f"{name}: velocità massima {vmax:.2f} m/s")
 
-    # Posizioni chiave
-    st = c["set"]
-    duel_u = next(b for b in uomo["blocking"] if b["action"] == "sosta_duello")["at"]
+    def at(actor, f):
+        for b in actor["blocking"]:
+            if b["frames"][0] <= f <= b["frames"][1]:
+                p0, p1 = ends(b)
+                u = (f - b["frames"][0]) / max(1, b["frames"][1] - b["frames"][0])
+                return [p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u]
+
+    # Posizioni chiave della storia
+    dd = math.dist(at(uomo, 721), at(tromb, 721))
+    check(abs(dd - c["actors"]["duel_distance_m"]) < 0.1, f"distanza di duello {dd:.2f} m")
     d_pos = donna["blocking"][0]["at"]
-    dist = math.dist(duel_u, d_pos)
-    check(abs(dist - c["actors"]["duel_distance_m"]) < 0.1, f"distanza duello {dist:.2f} m ≈ 25 m")
     check(0 < st["balustrade"]["y"] - d_pos[1] <= 0.8, f"Donna a {st['balustrade']['y'] - d_pos[1]:.1f} m dalla balaustra")
-    t_pos = tromb["blocking"][0]["at"]
-    check(inside(t_pos[0], st["pier"]["x"]) and inside(t_pos[1], st["pier"]["y"]), "Trombettiere sul molo")
-    wait = next(b for b in uomo["blocking"] if b["action"] == "attesa_portale")["frames"]
-    check(wait[0] < st["portal"]["open_frames"][0] + 30 and wait[1] >= st["portal"]["open_frames"][1],
-          "l'Uomo attende al portale finché non è aperto")
-    check(st["portal"]["open_frames"][1] < next(b for b in uomo["blocking"] if b["action"] == "camminata")["frames"][0],
-          "l'Uomo varca il portale dopo l'apertura completa")
-    meet_u = uomo["blocking"][-1]["at"]
-    check(abs(math.dist(meet_u, d_pos) - 1.65) < 0.3, f"distanza incontro {math.dist(meet_u, d_pos):.2f} m (profilo a due)")
+    t_end = tromb["blocking"][-1]["at"]
+    check(inside(t_end[0], st["pier"]["x"]) and inside(t_end[1], st["pier"]["y"]), "Trombettiere sul molo nel finale")
+    check(inside(at(uomo, 1)[1], st["corridor"]["y"]) and inside(at(tromb, 1)[1], st["corridor"]["y"]),
+          "Uomo e Trombettiere nel corridoio all'inizio")
+    run = next(b for b in uomo["blocking"] if b["action"] == "corsa" and b["frames"][0] > 300)["frames"][0]
+    op = st["portal"]["open_frames"]
+    check(run >= (op[0] + op[1]) / 2, f"l'Uomo varca il portale (@{run}) a battente almeno mezzo aperto")
+    tp = next(f for f in range(f0, f1 + 1) if at(tromb, f)[1] >= 0)
+    check(tp > run, f"il Trombettiere esce dal portale (@{tp}) dopo l'Uomo")
+    dz_ = math.dist(at(uomo, 2400), at(donna, 2400))
+    check(0.6 < dz_ < 1.6, f"la Donna davanti all'Uomo nel tempo fermo ({dz_:.2f} m)")
 
     # Dolly zoom
     dz = shots["II"]["dolly_zoom"]
@@ -121,29 +152,26 @@ def main():
     check(f_start == dz["f0_mm"], "dolly zoom: f0 coincide con la focale iniziale")
     ok.append(f"dolly zoom: distanza {dz['d0_m']} m -> {d_end:.2f} m (avanzamento relativo {dz['d0_m'] - d_end:.2f} m)")
 
-    # Giostra / trombettiere / orologio entro gli atti sensati
+    # Giostra, tromba, orologio, tempo fermo
     car = st["carousel"]
+    fr = story["freeze"]
+    tr = tromb["trumpet"]
+    w = uomo["watch"]
     check(car["rise_frames"][1] <= acts["V"]["frames"][1], "giostra emersa entro l'Atto V")
-    check(inside(tromb["trumpet_raise_frames"][0], acts["V"]["frames"]), "tromba alzata nell'Atto V")
-    lev = uomo["watch_levitation"]["frames"]
-    check(inside(lev[0], acts["VI"]["frames"]), "orologio levita a partire dall'Atto VI")
-    check(lev[1] <= acts["VI"]["frames"][1] + 40, "levitazione orologio chiusa intorno alla fine dell'Atto VI", warn=True)
-    check(inside(donna["nod_frames"][0], (lev[0], lev[1])), "cenno della Donna durante la levitazione")
+    check(tr["raise_frames"][1] < tr["blow_frames"][0], "tromba alzata prima dello squillo")
+    trumpet_music = c["music"]["sections"][4]["content"]
+    check(any(x.endswith(f"@{tr['blow_frames'][0]}") for x in trumpet_music), "squillo sincronizzato con la tromba in partitura")
+    check(w["open_frame"] < fr[0] and inside(fr[0], acts["V"]["frames"]), "orologio aperto prima del tempo fermo (Atto V)")
+    check(inside(w["to_woman_frame"], fr), "la Donna prende l'orologio a tempo fermo")
+    check(fr[1] == acts["VI"]["frames"][1], "il tempo riparte allo stacco dell'Atto VII")
+    check(inside(uomo["hat_off"]["frame"], (tr["blow_frames"][0], fr[0])), "il cappello vola durante la raffica")
+    ecu = [shots["III-c"]["frames"], shots["III-d"]["frames"]]
+    for k in story["cartelli"]:
+        check(not any(inside(k["frames"][0], e) or inside(k["frames"][1], e) for e in ecu), f"cartello @{k['frames'][0]} fuori dagli ECU")
 
-    # Voce fuori campo
+    # Voce fuori campo (disattivata)
     vo = c["voiceover"]
-    cues = vo["cues"]
-    for i, q in enumerate(cues):
-        check(q["frame"] == round(q["time_s"] * fps), f"VO{q['id']}: frame {q['frame']} = {q['time_s']} s")
-        words = len(q["text"].split())
-        est = words / vo["est_words_per_s"]
-        end = q["time_s"] + est
-        limit = cues[i + 1]["time_s"] if i + 1 < len(cues) else vo["must_end_before_s"]
-        check(end <= limit - 0.5, f"VO{q['id']}: {words} parole ≈ {est:.1f} s, fine ≈ {end:.1f} s (limite {limit} s)")
-        shot = next(s for s in c["shots"] if inside(q["frame"], s["frames"]))
-        if shot["id"] in ("III-c", "III-d"):
-            warnings.append(f"VO{q['id']} cade sull'ECU {shot['id']}")
-    check(round(cues[-1]["time_s"] * fps) <= acts["VIII"]["frames"][0], "VO5 parte sull'ultimo stacco (Atto VIII)")
+    check(not vo.get("enabled", True) and not vo["cues"], "voce fuori campo disattivata, nessuna battuta")
 
     # QA stills
     stills = c["qa"]["stills"]
@@ -153,8 +181,6 @@ def main():
         check(inside(s["frame"], sh["frames"]), f"still @{s['frame']} dentro lo shot {s['shot']}")
         covered.add(sh["act"])
     check(covered == set(acts), f"still QA coprono tutti gli atti ({len(covered)}/{len(acts)})")
-    q1133 = next(s for s in stills if s["frame"] == 1133)["frame"]
-    check(abs(q1133 - donna["blinks"][0]) <= 3, "still 1133 cattura la palpebra della Donna in chiusura")
 
     # Seed unici
     flat = [v for k, v in c["seeds"].items() if isinstance(v, int)] + list(c["seeds"]["ai_per_act"].values())

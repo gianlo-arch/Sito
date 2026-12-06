@@ -4,7 +4,8 @@
     "version": "2.0",
     "units": "metri, frame (1-based, inclusivi), secondi",
     "axes": "Y verso il mare, X laterale (+X = destra guardando il mare), Z altezza",
-    "language": "it-IT"
+    "language": "it-IT",
+    "story": "Il duello: il trombettiere reclama l'orologio rubato dall'uomo. Fuga nel corridoio, stallo intorno alla rosa dei venti, la tromba scatena il vento, l'orologio ferma il tempo, la donna sceglie."
   },
   "format": {
     "fps": 24,
@@ -89,15 +90,24 @@
     "budget_hours": 6.0,
     "on_twos_allowed": true,
     "always_on_ones_shots": [
+      "I",
+      "II",
+      "III-a",
+      "III-b",
       "III-c",
       "III-d",
-      "VI"
+      "IV",
+      "V",
+      "VI",
+      "VII",
+      "VIII"
     ],
     "frames_dir": "render/frames",
     "frame_format": {
       "type": "PNG",
       "color_depth": 16
-    }
+    },
+    "policy": "on ones: tutti i 2880 frame"
   },
   "look": {
     "toon_ramp_stops": 3,
@@ -148,8 +158,8 @@
       "hinge_x": -1.1,
       "open_deg": 105,
       "open_frames": [
-        240,
-        420
+        250,
+        330
       ],
       "ease": "EASE_IN_OUT"
     },
@@ -185,7 +195,7 @@
     "bench": {
       "pos": [
         -4.0,
-        22.0,
+        24.5,
         0.0
       ],
       "tilt_deg": 7.0
@@ -256,34 +266,46 @@
         {
           "frames": [
             1,
-            260
+            120
+          ],
+          "at": [
+            -1.15,
+            -14.0
+          ],
+          "facing": 0,
+          "action": "nascosto_ansimante"
+        },
+        {
+          "frames": [
+            121,
+            250
           ],
           "from": [
-            0.0,
-            -11.1
+            -1.15,
+            -14.0
           ],
           "to": [
             0.0,
             -3.0
           ],
-          "speed_ms": 0.75,
-          "action": "camminata_tesa"
+          "action": "corsa"
         },
         {
           "frames": [
-            261,
-            430
+            251,
+            330
           ],
           "at": [
             0.0,
             -3.0
           ],
-          "action": "attesa_portale"
+          "facing": 0,
+          "action": "spinge_portale"
         },
         {
           "frames": [
-            431,
-            700
+            331,
+            560
           ],
           "from": [
             0.0,
@@ -291,85 +313,165 @@
           ],
           "to": [
             0.0,
-            8.4
+            22.5
           ],
-          "action": "camminata"
+          "action": "corsa"
         },
         {
           "frames": [
-            701,
+            561,
+            660
+          ],
+          "at": [
+            0.0,
+            22.5
+          ],
+          "facing": 0,
+          "action": "si_ferma_ansima"
+        },
+        {
+          "frames": [
+            661,
+            720
+          ],
+          "at": [
+            0.0,
+            22.5
+          ],
+          "facing": [
+            0,
+            180
+          ],
+          "action": "si_volta"
+        },
+        {
+          "frames": [
+            721,
+            860
+          ],
+          "arc": [
+            90,
+            50
+          ],
+          "action": "passo_laterale"
+        },
+        {
+          "frames": [
+            861,
             1200
           ],
-          "at": [
-            0.0,
-            8.4
+          "arc": [
+            50,
+            50
           ],
-          "action": "sosta_duello"
+          "action": "stallo"
         },
         {
           "frames": [
             1201,
             1632
           ],
-          "from": [
-            0.0,
-            8.4
+          "arc": [
+            50,
+            0
           ],
-          "to": [
-            -2.0,
-            27.0
-          ],
-          "action": "attraversamento"
+          "action": "passo_laterale"
         },
         {
           "frames": [
             1633,
-            2040
+            1699
           ],
-          "at": [
-            -2.0,
-            27.0
+          "arc": [
+            0,
+            0
           ],
-          "action": "osserva_giostra"
+          "action": "pronto"
         },
         {
           "frames": [
-            2041,
-            2160
+            1700,
+            1800
           ],
           "from": [
-            -2.0,
-            27.0
+            7.0,
+            15.5
           ],
           "to": [
-            -0.8,
-            33.0
+            9.0,
+            15.7
           ],
-          "action": "avvicinamento"
+          "facing": 90,
+          "action": "spinto_dal_vento"
         },
         {
           "frames": [
-            2161,
+            1801,
+            1949
+          ],
+          "at": [
+            9.0,
+            15.7
+          ],
+          "facing": 90,
+          "action": "estrae_orologio"
+        },
+        {
+          "frames": [
+            1950,
+            2448
+          ],
+          "at": [
+            9.0,
+            15.7
+          ],
+          "facing": 90,
+          "action": "congelato"
+        },
+        {
+          "frames": [
+            2449,
+            2736
+          ],
+          "at": [
+            9.0,
+            15.7
+          ],
+          "facing": 90,
+          "action": "si_raddrizza_mano"
+        },
+        {
+          "frames": [
+            2737,
             2880
           ],
           "at": [
-            -0.8,
-            33.0
+            -0.2,
+            33.1
           ],
-          "facing": "+X",
-          "action": "incontro"
+          "facing": 0,
+          "action": "balaustra"
         }
       ],
       "blinks": [
-        1025
+        1025,
+        1062
       ],
-      "watch_levitation": {
-        "frames": [
-          2160,
-          2480
+      "hat_off": {
+        "frame": 1720,
+        "land": [
+          10.8,
+          16.6
         ],
-        "rise_m": 0.35,
-        "glow": true
+        "land_frame": 2520
+      },
+      "watch": {
+        "out_frames": [
+          1880,
+          1940
+        ],
+        "open_frame": 1945,
+        "to_woman_frame": 2215
       }
     },
     "donna": {
@@ -382,25 +484,167 @@
         {
           "frames": [
             1,
-            2880
+            560
           ],
           "at": [
             0.8,
             33.4
           ],
+          "facing": 0,
           "action": "appoggiata_balaustra"
+        },
+        {
+          "frames": [
+            561,
+            620
+          ],
+          "at": [
+            0.8,
+            33.4
+          ],
+          "facing": [
+            0,
+            180
+          ],
+          "action": "si_volta"
+        },
+        {
+          "frames": [
+            621,
+            1200
+          ],
+          "at": [
+            0.8,
+            33.4
+          ],
+          "facing": 180,
+          "action": "osserva"
+        },
+        {
+          "frames": [
+            1201,
+            1600
+          ],
+          "from": [
+            0.8,
+            33.4
+          ],
+          "to": [
+            7.6,
+            20.8
+          ],
+          "action": "cammina"
+        },
+        {
+          "frames": [
+            1601,
+            1949
+          ],
+          "at": [
+            7.6,
+            20.8
+          ],
+          "facing": 200,
+          "action": "osserva_vento"
+        },
+        {
+          "frames": [
+            1950,
+            2040
+          ],
+          "at": [
+            7.6,
+            20.8
+          ],
+          "facing": 200,
+          "action": "congelata"
+        },
+        {
+          "frames": [
+            2041,
+            2140
+          ],
+          "from": [
+            7.6,
+            20.8
+          ],
+          "to": [
+            8.4,
+            17.0
+          ],
+          "action": "cammina_nel_tempo_fermo"
+        },
+        {
+          "frames": [
+            2141,
+            2249
+          ],
+          "at": [
+            8.4,
+            17.0
+          ],
+          "facing": 160,
+          "action": "prende_orologio"
+        },
+        {
+          "frames": [
+            2250,
+            2330
+          ],
+          "from": [
+            8.4,
+            17.0
+          ],
+          "to": [
+            7.9,
+            15.6
+          ],
+          "action": "si_interpone"
+        },
+        {
+          "frames": [
+            2331,
+            2600
+          ],
+          "at": [
+            7.9,
+            15.6
+          ],
+          "facing": 90,
+          "action": "alza_e_chiude_orologio"
+        },
+        {
+          "frames": [
+            2601,
+            2736
+          ],
+          "at": [
+            7.9,
+            15.6
+          ],
+          "facing": [
+            90,
+            -90
+          ],
+          "action": "prende_mano"
+        },
+        {
+          "frames": [
+            2737,
+            2880
+          ],
+          "at": [
+            0.9,
+            33.4
+          ],
+          "facing": 0,
+          "action": "balaustra"
         }
       ],
-      "turn_profile_frames": [
-        2100,
-        2160
-      ],
       "blinks": [
-        1135
-      ],
-      "nod_frames": [
-        2250,
-        2300
+        700,
+        1400,
+        2160
       ]
     },
     "trombettiere": {
@@ -408,32 +652,143 @@
         "bombetta",
         "tromba_ottone"
       ],
-      "silhouette": true,
+      "silhouette": false,
       "blocking": [
         {
           "frames": [
             1,
+            90
+          ],
+          "at": [
+            0.0,
+            -15.8
+          ],
+          "facing": 0,
+          "action": "nell_ombra"
+        },
+        {
+          "frames": [
+            91,
+            720
+          ],
+          "from": [
+            0.0,
+            -15.8
+          ],
+          "to": [
+            0.0,
+            8.5
+          ],
+          "action": "cammina_minaccioso"
+        },
+        {
+          "frames": [
+            721,
+            860
+          ],
+          "arc": [
+            270,
+            230
+          ],
+          "action": "passo_laterale"
+        },
+        {
+          "frames": [
+            861,
+            1200
+          ],
+          "arc": [
+            230,
+            230
+          ],
+          "action": "stallo"
+        },
+        {
+          "frames": [
+            1201,
+            1632
+          ],
+          "arc": [
+            230,
+            180
+          ],
+          "action": "passo_laterale"
+        },
+        {
+          "frames": [
+            1633,
+            2519
+          ],
+          "arc": [
+            180,
+            180
+          ],
+          "action": "suona_vento"
+        },
+        {
+          "frames": [
+            2520,
+            2600
+          ],
+          "arc": [
+            180,
+            180
+          ],
+          "action": "abbassa_tromba_inchino"
+        },
+        {
+          "frames": [
+            2601,
+            2736
+          ],
+          "from": [
+            -7.0,
+            15.5
+          ],
+          "to": [
+            -10.6,
+            11.0
+          ],
+          "action": "se_ne_va"
+        },
+        {
+          "frames": [
+            2737,
             2880
           ],
           "at": [
             -8.5,
-            38.0
+            39.0
           ],
-          "action": "silhouette_molo"
+          "facing": 0,
+          "action": "suona_sul_molo"
         }
       ],
-      "trumpet_raise_frames": [
-        1650,
-        1700
-      ],
-      "trumpet_hold_until": 2150
+      "trumpet": {
+        "raise_frames": [
+          1550,
+          1632
+        ],
+        "blow_frames": [
+          1700,
+          2519
+        ],
+        "lower_frames": [
+          2520,
+          2560
+        ],
+        "play_again_from": 2737
+      },
+      "blinks": [
+        1150
+      ]
     },
-    "duel_distance_m": 25.0
+    "duel_distance_m": 14.0
   },
   "acts": [
     {
       "id": "I",
-      "name": "Il Corridoio",
+      "name": "La Fuga",
       "frames": [
         1,
         360
@@ -456,7 +811,7 @@
     },
     {
       "id": "III",
-      "name": "Il Duello",
+      "name": "Lo Stallo",
       "frames": [
         721,
         1200
@@ -467,34 +822,22 @@
     },
     {
       "id": "IV",
-      "name": "L'Assedio",
+      "name": "Il Cerchio",
       "frames": [
         1201,
         1632
       ],
       "refs": [
-        "Polanski",
-        "Leone"
+        "Leone",
+        "Polanski"
       ]
     },
     {
       "id": "V",
-      "name": "La Giostra",
+      "name": "Il Vento",
       "frames": [
         1633,
         2040
-      ],
-      "refs": [
-        "Fellini",
-        "Ghibli"
-      ]
-    },
-    {
-      "id": "VI",
-      "name": "L'Incontro",
-      "frames": [
-        2041,
-        2448
       ],
       "refs": [
         "Leone",
@@ -502,15 +845,27 @@
       ]
     },
     {
+      "id": "VI",
+      "name": "Il Tempo Fermo",
+      "frames": [
+        2041,
+        2448
+      ],
+      "refs": [
+        "Ghibli",
+        "Fellini"
+      ]
+    },
+    {
       "id": "VII",
-      "name": "Le Ombre",
+      "name": "La Scelta",
       "frames": [
         2449,
         2736
       ],
       "refs": [
         "Ghibli",
-        "Fellini"
+        "Leone"
       ]
     },
     {
@@ -520,7 +875,9 @@
         2737,
         2880
       ],
-      "refs": []
+      "refs": [
+        "Fellini"
+      ]
     }
   ],
   "shots": [
@@ -621,7 +978,7 @@
       "lens_mm": 135,
       "fstop": 1.6,
       "move": "fisso",
-      "target": "donna.head.eyes",
+      "target": "trombettiere.head.eyes",
       "focus": "iride",
       "mirror_of": "III-c"
     },
@@ -668,12 +1025,13 @@
         2041,
         2448
       ],
-      "lens_mm": 95,
+      "lens_mm": 50,
       "fstop": 2.0,
-      "move": "carrello_avanti",
+      "move": "carrello_laterale",
       "travel_m": 1.2,
       "framing": "profilo_a_due",
-      "background": "carousel"
+      "background": "carousel",
+      "target": "donna"
     },
     {
       "id": "VII",
@@ -690,7 +1048,8 @@
         "z_from": 5.0,
         "z_to": 24.0,
         "rotate_deg": 38.0
-      }
+      },
+      "target": "rose_center"
     },
     {
       "id": "VIII",
@@ -823,91 +1182,67 @@
       "release_ms": 400
     },
     "must_end_before_s": 119.0,
-    "cues": [
-      {
-        "id": 1,
-        "frame": 96,
-        "time_s": 4.0,
-        "text": "Ogni stanza chiusa trattiene il respiro di chi vi è passato. Le pareti ascoltano al buio, finché il chiavistello cede."
-      },
-      {
-        "id": 2,
-        "frame": 840,
-        "time_s": 35.0,
-        "text": "A venti passi il tempo si rapprende. Restano due paia d'occhi e lo scricchiolio della pietra sotto il vento di ponente."
-      },
-      {
-        "id": 3,
-        "frame": 1704,
-        "time_s": 71.0,
-        "text": "All'improvviso la paura si apre come un sipario sul mare. Ritornano i lampioni d'agosto, le giostre ferme e le promesse rimaste sul molo."
-      },
-      {
-        "id": 4,
-        "frame": 2136,
-        "time_s": 89.0,
-        "text": "Ci si riconosce sempre un istante dopo l'ora giusta, quando l'orologio smette di pesare dentro la tasca."
-      },
-      {
-        "id": 5,
-        "frame": 2736,
-        "time_s": 114.0,
-        "text": "Sulla soglia, il vento ricorda ancora il tuo nome."
-      }
-    ]
+    "cues": [],
+    "enabled": false,
+    "note": "Voce narrante eliminata su richiesta: restano musica, effetti e due cartelli (story.cartelli)."
   },
   "qa": {
     "max_iterations_per_still": 4,
     "stills": [
       {
-        "frame": 120,
+        "frame": 200,
         "shot": "I",
-        "check": "dutch tilt, controluce"
+        "check": "uomo in corsa, trombettiere in fondo al corridoio"
       },
       {
-        "frame": 520,
+        "frame": 600,
         "shot": "II",
-        "check": "meta dolly zoom"
+        "check": "dolly zoom: uomo fermo, donna alla balaustra"
       },
       {
         "frame": 800,
         "shot": "III-a",
-        "check": "campo lunghissimo"
+        "check": "stallo: due figure ai lati della rosa"
       },
       {
         "frame": 1020,
         "shot": "III-c",
-        "check": "ECU occhi Uomo"
+        "check": "ECU occhi uomo"
       },
       {
         "frame": 1133,
         "shot": "III-d",
-        "check": "ECU Donna, palpebra a meta"
+        "check": "ECU occhi trombettiere"
       },
       {
-        "frame": 1400,
+        "frame": 1450,
         "shot": "IV",
-        "check": "chiaroscuro lampione"
+        "check": "orbita, donna che scende"
       },
       {
-        "frame": 1850,
+        "frame": 1760,
         "shot": "V",
-        "check": "giostra svelata"
+        "check": "raffica, cappello in volo"
       },
       {
-        "frame": 2260,
+        "frame": 2000,
+        "shot": "V",
+        "check": "tempo fermo"
+      },
+      {
+        "frame": 2300,
         "shot": "VI",
-        "check": "profilo a due + orologio"
+        "check": "donna con l'orologio"
       },
       {
         "frame": 2600,
         "shot": "VII",
-        "check": "zenitale"
+        "check": "zenitale sulla rosa"
       },
       {
         "frame": 2820,
         "shot": "VIII",
-        "check": "inizio dissolvenza"
+        "check": "molo, giostra, coppia"
       }
     ],
     "rubric": [
@@ -955,5 +1290,119 @@
     "final": "../La_Soglia_del_Vento_FINAL.mp4",
     "report": "REPORT.md",
     "credits": "CREDITS.md"
+  },
+  "story": {
+    "title": "Il duello",
+    "rose_center": [
+      0.0,
+      15.5
+    ],
+    "duel_radius_m": 7.0,
+    "freeze": [
+      1950,
+      2448
+    ],
+    "cartelli": [
+      {
+        "frames": [
+          40,
+          160
+        ],
+        "text": "Chi ruba il tempo,\nil vento lo reclama."
+      },
+      {
+        "frames": [
+          2745,
+          2860
+        ],
+        "text": "Alla soglia del vento\nil tempo sceglie chi resta."
+      }
+    ],
+    "beats": [
+      {
+        "f": 1,
+        "b": "L'uomo, ansimante, schiacciato contro un pilastro del corridoio, stringe l'orologio rubato."
+      },
+      {
+        "f": 90,
+        "b": "In fondo al buio compare la bombetta del trombettiere: avanza lento."
+      },
+      {
+        "f": 121,
+        "b": "L'uomo scatta e corre verso il portale; a 185 si volta a guardare."
+      },
+      {
+        "f": 251,
+        "b": "Spinge il portale con la spalla; a 331 irrompe nella piazza correndo."
+      },
+      {
+        "f": 561,
+        "b": "Si ferma sulla rosa dei venti: la donna alla balaustra si volta verso di lui."
+      },
+      {
+        "f": 661,
+        "b": "Si gira: il trombettiere esce dal portale e avanza."
+      },
+      {
+        "f": 721,
+        "b": "Stallo alla Leone: i due girano intorno alla rosa a 14 m l'uno dall'altro."
+      },
+      {
+        "f": 861,
+        "b": "La mano dell'uomo stringe l'orologio in tasca. Occhi dell'uomo, occhi del trombettiere."
+      },
+      {
+        "f": 1201,
+        "b": "Riprendono a girare; la donna scende dalla balaustra verso di loro."
+      },
+      {
+        "f": 1550,
+        "b": "Il trombettiere alza lentamente la tromba. La giostra sorge dal mare."
+      },
+      {
+        "f": 1700,
+        "b": "Squillo: la tromba scatena il vento di ponente. Carte, polvere, il cappello vola via; l'uomo e' spinto indietro."
+      },
+      {
+        "f": 1880,
+        "b": "L'uomo estrae l'orologio e lo apre: lampo d'oro."
+      },
+      {
+        "f": 1950,
+        "b": "Il tempo si ferma: carte, cappello, mare e giostra immobili a mezz'aria."
+      },
+      {
+        "f": 2041,
+        "b": "Solo la donna si muove: attraversa il vento fermo fino all'uomo."
+      },
+      {
+        "f": 2190,
+        "b": "Gli prende l'orologio dalla mano."
+      },
+      {
+        "f": 2250,
+        "b": "Si mette tra lui e il trombettiere, alza l'orologio verso la tromba."
+      },
+      {
+        "f": 2420,
+        "b": "Chiude l'orologio."
+      },
+      {
+        "f": 2449,
+        "b": "Il tempo riparte: il vento la investe ma lei resta salda; il cappello ricade."
+      },
+      {
+        "f": 2520,
+        "b": "Il trombettiere abbassa la tromba, china il capo, se ne va."
+      },
+      {
+        "f": 2620,
+        "b": "La donna si volta e prende la mano dell'uomo."
+      },
+      {
+        "f": 2737,
+        "b": "Sul molo il trombettiere suona per la giostra illuminata; i due alla balaustra."
+      }
+    ]
   }
 }
