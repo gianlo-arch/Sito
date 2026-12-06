@@ -149,13 +149,14 @@ def master():
     audio = ROOT / CFG["music"]["output"]
     srt = ROOT / CFG["format"]["subtitles"]["file"]
     tp = CFG["format"]["audio"]
-    # loudnorm a due passaggi
+    # loudnorm a due passaggi; 0,5 dB di margine sul true peak per l'overshoot dell'encoder AAC
+    tpk = tp['true_peak_dbtp'] - 0.5
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(audio), "-af",
-                        f"loudnorm=I={tp['target_lufs']}:TP={tp['true_peak_dbtp']}:LRA=11:print_format=json",
+                        f"loudnorm=I={tp['target_lufs']}:TP={tpk}:LRA=11:print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True)
     js = r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1]
     m = json.loads(js)
-    ln = (f"loudnorm=I={tp['target_lufs']}:TP={tp['true_peak_dbtp']}:LRA=11:measured_I={m['input_i']}:"
+    ln = (f"loudnorm=I={tp['target_lufs']}:TP={tpk}:LRA=11:measured_I={m['input_i']}:"
           f"measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:"
           f"offset={m['target_offset']}:linear=true")
     fo0 = (CFG["format"]["fade_out"][0] - 1) / FPS
@@ -176,6 +177,20 @@ def master():
            str(out)]
     subprocess.run(cmd, check=True)
     verify(out)
+    web_copy(out)
+
+
+def web_copy(out, total_mb=92):
+    """Copia per il repository (limite GitHub 100 MB): H.264 a due passaggi, audio e sottotitoli copiati."""
+    dst = ROOT / "La_Soglia_del_Vento_web.mp4"
+    dur = CFG["format"]["duration_s"]
+    vk = int(total_mb * 8192 / dur - CFG["format"]["audio"]["bitrate_kbps"] - 40)
+    base = ["ffmpeg", "-v", "error", "-y", "-i", str(out), "-map", "0", "-c:v", "libx264", "-preset", "slow",
+            "-b:v", f"{vk}k", "-pix_fmt", "yuv420p", "-passlogfile", str(ROOT / "cache" / "x264web")]
+    subprocess.run(base + ["-pass", "1", "-an", "-sn", "-f", "null", "/dev/null"], check=True)
+    subprocess.run(base + ["-pass", "2", "-c:a", "copy", "-c:s", "copy", "-movflags", "+faststart", str(dst)],
+                   check=True)
+    print("WEB", dst, f"{dst.stat().st_size / 1e6:.1f} MB")
 
 
 def verify(out):
