@@ -1960,14 +1960,14 @@
         1902,
         1927
       ],
+      "cam": "volto",
       "who": "uomo",
-      "id": "T48",
-      "cam": "fianco",
-      "aim": "petto",
-      "lens": 50,
-      "dist": 1.7,
-      "yaw": 35,
-      "h": 1.35
+      "lens": 35,
+      "dist": 2.2,
+      "yaw": -40,
+      "h": -0.25,
+      "hand": 0.4,
+      "id": "T48"
     },
     {
       "f": [
