@@ -21,6 +21,16 @@ CFG = C.CFG
 S = CFG["set"]
 F_END = CFG["format"]["frame_end"]
 RNG = random.Random(CFG["seeds"]["global"])
+FRZ0, FRZ1 = C.FRZ0, C.FRZ1
+warp, wind_clock, fx_frames = C.warp, C.wind_clock, C.fx_frames
+
+
+def hold_freeze(idblock):
+    """Valore costante tra FRZ0 e FRZ1 (niente rigonfiamenti Bezier durante il tempo fermo)."""
+    for fc in _fcurves(idblock):
+        for kp in fc.keyframe_points:
+            if abs(kp.co.x - FRZ0) < 0.5:
+                kp.interpolation = "CONSTANT"
 
 
 # ------------------------------------------------------------------ mesh helpers
@@ -97,7 +107,9 @@ def time_node(nt):
     v = nt.nodes.new("ShaderNodeValue")
     v.label = "tempo_s"
     o = v.outputs[0]
-    key_value_linear(o, "default_value", 0.0, F_END / C.FPS)
+    for f in (1, FRZ0, FRZ1, F_END + 1):
+        o.default_value = (warp(f) - 1) / C.FPS
+        o.keyframe_insert("default_value", frame=f)
     for fc in _fcurves(nt):
         for kp in fc.keyframe_points:
             kp.interpolation = "LINEAR"
@@ -524,8 +536,9 @@ def build():
     c_gio.objects.link(spin)
     spin.rotation_euler = (0, 0, 0)
     spin.keyframe_insert("rotation_euler", frame=1)
-    spin.rotation_euler = (0, 0, 2 * math.pi * (F_END / C.FPS) / car["rotation_period_s"])
-    spin.keyframe_insert("rotation_euler", frame=F_END + 1)
+    for f in (FRZ0, FRZ1, F_END + 1):
+        spin.rotation_euler = (0, 0, 2 * math.pi * ((warp(f) - 1) / C.FPS) / car["rotation_period_s"])
+        spin.keyframe_insert("rotation_euler", frame=f)
     set_interp(spin, "LINEAR")
     m_canopy = C.toon_material("TENDONE", "#e9d9bf", "#b7a48f", "#5e4c52")
     # strisce rosse/crema sul tendone
@@ -579,11 +592,13 @@ def build():
                      (rr * math.cos(a), rr * math.sin(a), 0))
         pole.parent = spin
         horses.append((hobj, k))
-    for f in range(1, F_END + 1, 6):
-        t = (f - 1) / C.FPS
+    for f in fx_frames(1, F_END, 6):
+        t = (warp(f) - 1) / C.FPS
         for hobj, k in horses:
             hobj.location.z = 1.4 + 0.22 * math.sin(2 * math.pi * t / 2.6 + k * math.pi / 4)
             hobj.keyframe_insert("location", index=2, frame=f)
+    for hobj, k in horses:
+        hold_freeze(hobj)
     # 12 lanterne ambrate che si accendono una alla volta
     i0, i1 = car["lantern_ignite_frames"]
     n_l = car["lanterns"]
@@ -650,8 +665,8 @@ def build():
         o = bpy.data.objects.new(f"foglio_{k:02d}", pm)
         c_fx.objects.link(o)
         prev_x = None
-        for f in range(f_start, F_END + 1, 4):
-            t = (f - 1) / C.FPS
+        for f in fx_frames(f_start, F_END, 4):
+            t = (wind_clock(f) - 1) / C.FPS
             loc, rot, _ = flow(CFG["seeds"]["papers"] + k, t)
             o.location = loc
             o.rotation_euler = rot
@@ -660,9 +675,11 @@ def build():
             if prev_x is not None and loc[0] < prev_x:  # rientro dal lato opposto: salto netto
                 for fc in _fcurves(o):
                     for kp in fc.keyframe_points:
-                        if abs(kp.co.x - (f - 4)) < 0.5:
+                        if 0 < f - kp.co.x <= 4.5 and kp.co.x == max(
+                                q.co.x for q in fc.keyframe_points if q.co.x < f):
                             kp.interpolation = "CONSTANT"
             prev_x = loc[0]
+        hold_freeze(o)
         o.hide_render = True
         o.keyframe_insert("hide_render", frame=1)
         o.hide_render = False
@@ -671,11 +688,12 @@ def build():
         o = bpy.data.objects.new(f"granello_{k:03d}", mote_me)
         c_fx.objects.link(o)
         o.visible_shadow = False
-        for f in range(f_start, F_END + 1, 8):
-            t = (f - 1) / C.FPS
+        for f in fx_frames(f_start, F_END, 8):
+            t = (wind_clock(f) - 1) / C.FPS
             loc, _, _ = flow(CFG["seeds"]["dust"] + k, t * 0.8)
             o.location = loc
             o.keyframe_insert("location", frame=f)
+        hold_freeze(o)
         o.hide_render = True
         o.keyframe_insert("hide_render", frame=1)
         o.hide_render = False

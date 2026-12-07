@@ -1,2 +1,5 @@
 # master a piena qualità (>100 MB, oltre il limite GitHub): nel repo va la copia web
 La_Soglia_del_Vento_FINAL.mp4
+la_soglia_del_vento/logs/build_*.log
+la_soglia_del_vento/logs/audio_v2.log
+la_soglia_del_vento/logs/motion_check.log

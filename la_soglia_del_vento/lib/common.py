@@ -414,3 +414,45 @@ def line_radius_for(lens_mm, subject_dist_m, target_px=None, sensor_mm=36.0):
     px = target_px or (lo + hi) / 2
     px_per_m = (lens_mm / sensor_mm) * CFG["format"]["resolution"][0] / max(subject_dist_m, 0.05)
     return (px / 2.0) / px_per_m
+
+
+# ------------------------------------------------------------------ tempo fermo e raffica (v2 «Il duello»)
+FRZ0, FRZ1 = CFG["story"]["freeze"]
+F_END = CFG["format"]["frame_end"]
+
+
+def warp(f):
+    """Tempo del mondo in frame: si ferma nel tempo fermo e riparte da dove era rimasto."""
+    if f < FRZ0:
+        return f
+    if f <= FRZ1:
+        return FRZ0
+    return f - (FRZ1 - FRZ0)
+
+
+_WIND = []
+
+
+def wind_clock(f):
+    """Orologio del vento: raffica della tromba (fino a x3), fermo nel tempo fermo, poi si placa."""
+    if not _WIND:
+        b0 = CFG["actors"]["trombettiere"]["trumpet"]["blow_frames"][0]
+        acc = 0.0
+        _WIND.append(0.0)
+        for g in range(1, F_END + 2):
+            if FRZ0 <= g <= FRZ1:
+                r = 0.0
+            elif g < b0:
+                r = 1.0
+            elif g < FRZ0:
+                r = 1.0 + 2.0 * min(1.0, (g - b0) / 30)
+            else:
+                r = 1.0 + 1.6 * max(0.0, 1 - (g - FRZ1) / 110)
+            acc += r
+            _WIND.append(acc)
+    return _WIND[min(max(f, 0), F_END + 1)]
+
+
+def fx_frames(a, b, step):
+    """Frame di chiave con i bordi del tempo fermo sempre inclusi."""
+    return sorted(set(range(a, b + 1, step)) | {f for f in (FRZ0, FRZ1) if a <= f <= b})

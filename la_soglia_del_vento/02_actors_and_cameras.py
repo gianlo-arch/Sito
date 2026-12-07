@@ -16,6 +16,7 @@ from mathutils import Quaternion, Vector  # noqa: E402
 from lib import common as C  # noqa: E402
 from lib import actors as A  # noqa: E402
 from lib import posing as P  # noqa: E402
+from lib import motion as M  # noqa: E402
 
 CFG = C.CFG
 FPS = C.FPS
@@ -53,11 +54,14 @@ def pose_tree(rig, spec):
 
     def visit(b, Dp):
         name = b.name
-        d, e = spec.get(name, (None, None))
+        d, e, *ref = spec.get(name, (None, None))
         rest_dir = (b.tail_local - b.head_local).normalized()
         Db = Dp.copy()
         if d is not None:
-            Db = (Dp @ rest_dir).rotation_difference(Vector(d).normalized()) @ Dp
+            dd = Vector(d).normalized()
+            if ref and ref[0] in D:
+                dd = D[ref[0]] @ dd
+            Db = (Dp @ rest_dir).rotation_difference(dd) @ Dp
         if e is not None:
             Db = e @ Db
         D[name] = Db
@@ -70,138 +74,6 @@ def pose_tree(rig, spec):
         if b.parent is None:
             visit(b, Quaternion())
     return out
-
-
-# ------------------------------------------------------------------ performance
-class Performer:
-    def __init__(self, act):
-        self.act = act
-        rig = act.rig
-        bl = rig.data.bones
-        self.thigh = bl["upperleg01.L"].length + bl["upperleg02.L"].length
-        self.shin = bl["lowerleg01.L"].length + bl["lowerleg02.L"].length
-        self.track = []  # (frame, x, y, facing_deg, walk_w, phase)
-
-    # -------- traiettoria e fase del passo
-    def plan(self, blocking, cadence=1.7, turns=None):
-        """Calcola per ogni frame posizione, orientamento, peso della camminata e fase."""
-        turns = turns or {}
-        pos = {}
-        phase = 0.0
-        last_face = turns.get("start", 0.0)
-        for seg in blocking:
-            f0, f1 = seg["frames"]
-            if "from" in seg:
-                a, b = Vector(seg["from"]), Vector(seg["to"])
-                d = b - a
-                face = math.degrees(math.atan2(-d.x, d.y))
-                n = f1 - f0 + 1
-                for f in range(f0, f1 + 1):
-                    u = (f - f0) / max(n - 1, 1)
-                    # velocità trapezoidale: mezzo secondo di accelerazione e di frenata
-                    r = min(0.45, 12 / n)
-                    vmax = 1.0 / (1.0 - r)
-                    if u < r:
-                        uu = vmax * u * u / (2 * r)
-                    elif u > 1 - r:
-                        uu = 1.0 - vmax * (1 - u) ** 2 / (2 * r)
-                    else:
-                        uu = vmax * (u - r / 2)
-                    p = a + d * uu
-                    w = ss(0, 10, f - f0) * ss(0, 10, f1 - f)
-                    phase += cadence / FPS / 2.0 * (0.25 + 0.75 * w)
-                    pos[f] = (p.x, p.y, face, w, phase)
-                last_face = face
-            else:
-                at = seg["at"]
-                face = turns.get(seg["action"], last_face)
-                for f in range(f0, f1 + 1):
-                    # rotazione verso il nuovo orientamento nel primo secondo
-                    k = ss(0, 24, f - f0)
-                    fc = last_face + ((face - last_face + 180) % 360 - 180) * k
-                    pos[f] = (at[0], at[1], fc, 0.0, phase)
-                last_face = face
-        self.pos = pos
-        return pos
-
-    # -------- posa a un frame
-    def legs(self, phase, w, amp=17.0):
-        """Gambe FK con caduta del bacino calcolata per tenere a terra il piede d'appoggio."""
-        spec = {}
-        heights = []
-        for side, off in (("L", 0.0), ("R", 0.5)):
-            ph = 2 * math.pi * (phase + off)
-            hip = amp * math.cos(ph) * w
-            swing = max(0.0, -math.sin(ph))  # fase di volo
-            knee = (6 + 52 * swing ** 1.3) * w + 3
-            foot_pitch = (-8 * math.sin(ph) - 6 * swing) * w
-            heights.append((side, hip, knee, foot_pitch))
-        out = {}
-        drop = 0.0
-        ext = []
-        for side, hip, knee, foot_pitch in heights:
-            h = math.radians(hip)
-            k = math.radians(knee)
-            ext.append(self.thigh * math.cos(h) + self.shin * math.cos(h - k))
-        drop = (self.thigh + self.shin) - max(ext)
-        for side, hip, knee, foot_pitch in heights:
-            out[f"upperleg01.{side}"] = (None, fwd(hip))
-            out[f"lowerleg01.{side}"] = (None, fwd(hip - knee) @ fwd(hip).inverted())
-            # piede: torna quasi orizzontale (compensa coscia+tibia) + rullata
-            out[f"foot.{side}"] = (None, fwd(foot_pitch) @ fwd(hip - knee).inverted())
-        return out, drop
-
-    def body_spec(self, t, w, phase, breath=1.0, head=(0.0, 0.0), lean=0.0):
-        sp = {}
-        ph = 2 * math.pi * phase
-        br = math.sin(2 * math.pi * t / 4.2) * breath
-        twist = 6.0 * math.cos(ph) * w
-        sp["spine05"] = (None, yaw(-twist * 0.5) @ fwd(lean * 0.4))
-        sp["spine03"] = (None, fwd(lean * 0.3 + br * 0.6))
-        sp["spine01"] = (None, yaw(twist) @ fwd(lean * 0.3 - br * 0.9))
-        hy, hp = head
-        sp["neck01"] = (None, yaw(hy * 0.4) @ fwd(hp * 0.4))
-        sp["head"] = (None, yaw(hy * 0.6 - twist * 0.6) @ fwd(hp * 0.6))
-        return sp
-
-    def arms_swing(self, phase, w, amp=16.0, bend=16.0):
-        ph = 2 * math.pi * phase
-        sl = -amp * math.cos(ph) * w
-        sr = amp * math.cos(ph) * w
-        sp = {}
-        for s, sw, sx in (("L", sl, 1), ("R", sr, -1)):
-            a = math.radians(sw)
-            up = Vector((sx * 0.12, -math.sin(a), -math.cos(a)))
-            b = math.radians(sw + bend + 6 * w)
-            fo = Vector((sx * 0.05, -math.sin(b), -math.cos(b)))
-            sp[f"upperarm01.{s}"] = (up, None)
-            sp[f"lowerarm01.{s}"] = (fo, None)
-        return sp
-
-    def fingers(self, side, amount):
-        sp = {}
-        for f in range(1, 6):
-            for seg in range(1, 4):
-                n = f"finger{f}-{seg}.{side}"
-                if n in self.act.rig.data.bones:
-                    sp[n] = (None, None)
-        q = P.finger_curl(self.act.rig, side, amount)
-        return q
-
-    def key(self, f, spec, extra_local=None, drop=0.0, x=None, y=None, face=None):
-        rig = self.act.rig
-        q = pose_tree(rig, spec)
-        if extra_local:
-            q.update(extra_local)
-        for b, qq in q.items():
-            pb = rig.pose.bones[b]
-            pb.rotation_quaternion = qq
-            pb.keyframe_insert("rotation_quaternion", frame=f)
-        if x is not None:
-            rig.location = (x, y, -drop)
-            rig.keyframe_insert("location", frame=f)
-            rig.rotation_euler = (0, 0, math.radians(180 + face))
-            rig.keyframe_insert("rotation_euler", frame=f)
 
 
 def shape_key_anim(body, name, keys):
@@ -327,63 +199,95 @@ def build_props(acts):
     cu.materials.append(gold)
     bpy.context.view_layer.update()
     A.parent_to_bone(chain, rigm, "pelvis.R")
-    # --- orologio da tasca levitante (mondo)
-    wcol = C.collection("PROPS", bpy.data.collections["INK"])
-    watch = A._lathe("orologio", [(0.0, 0.0), (0.024, 0.0), (0.027, 0.004), (0.026, 0.009), (0.02, 0.012),
-                                  (0.0, 0.013)], wcol, segs=32)
-    watch.rotation_euler = (math.radians(90), 0, 0)
-    C.set_material(watch, gold)
-    face = A._lathe("orologio_quadrante", [(0.0, 0.0131), (0.019, 0.0131)], wcol, segs=32)
-    C.set_material(face, C.toon_material("QUADRANTE", "#f8f0dc", "#d6c8ae", "#7c6d60"))
-    face.parent = watch
-    face.location = (0, 0, 0.0)
-    crown = A._lathe("orologio_corona", [(0.004, 0.0), (0.004, 0.008), (0.0, 0.009)], wcol, segs=12)
+    return finish_props(acts, gold)
+
+
+# ====================================================================== v2 «Il duello»
+FRZ0, FRZ1 = C.FRZ0, C.FRZ1
+STORY = CFG["story"]
+RC = Vector((*STORY["rose_center"], 0.0))
+RAD = STORY["duel_radius_m"]
+TR = ACT_CFG["trombettiere"]["trumpet"]
+UW = ACT_CFG["uomo"]["watch"]
+HAT = ACT_CFG["uomo"]["hat_off"]
+
+
+def set_visible(obj, ranges):
+    """hide_render su oggetto e figli (anche luci): visibile solo negli intervalli [a, b]."""
+    for o in [obj] + list(obj.children_recursive):
+        o.hide_render = True
+        o.keyframe_insert("hide_render", frame=1)
+        for a, b in ranges:
+            o.hide_render = False
+            o.keyframe_insert("hide_render", frame=a)
+            if b < F_END:
+                o.hide_render = True
+                o.keyframe_insert("hide_render", frame=b + 1)
+
+
+def make_watch(name, col, gold, glow_m):
+    w = A._lathe(name, [(0.0, 0.0), (0.024, 0.0), (0.027, 0.004), (0.026, 0.009), (0.02, 0.012), (0.0, 0.013)],
+                 col, segs=32)
+    C.set_material(w, gold)
+    face = A._lathe(name + "_quadrante", [(0.0, 0.0131), (0.019, 0.0131)], col, segs=32)
+    C.set_material(face, bpy.data.materials.get("QUADRANTE") or
+                   C.toon_material("QUADRANTE", "#f8f0dc", "#d6c8ae", "#7c6d60"))
+    face.parent = w
+    crown = A._lathe(name + "_corona", [(0.004, 0.0), (0.004, 0.008), (0.0, 0.009)], col, segs=12)
     C.set_material(crown, gold)
-    crown.parent = watch
+    crown.parent = w
     crown.rotation_euler = (math.radians(-90), 0, 0)
-    crown.location = (0, 0.0, 0.0)
     crown.location = (0, 0.03, 0.006)
-    glow_m = C.flat_emission("BAGLIORE_OROLOGIO", "#ffd98a", 0.0)
-    halo = A._lathe("orologio_alone", [(0.0, 0.002), (0.045, 0.0065), (0.0, 0.011)],
+    halo = A._lathe(name + "_alone", [(0.0, 0.002), (0.06, 0.0065), (0.0, 0.011)],
                     bpy.data.collections["NOINK"], segs=24)
     C.set_material(halo, glow_m)
-    halo.parent = watch
+    halo.parent = w
     halo.visible_shadow = False
+    lt = bpy.data.objects.new(name + "_luce", bpy.data.lights.new(name + "_luce", "POINT"))
+    lt.data.color = C.hexrgb("#ffd17e")[:3]
+    lt.data.shadow_soft_size = 0.02
+    lt.data.use_shadow = False
+    lt.parent = w
+    bpy.data.collections["LUCI"].objects.link(lt)
+    return w, lt
+
+
+def in_palm(obj, act, side="R"):
+    """Orologio nel palmo (posa di riposo: il rig è nell'origine), quadrante verso fuori dal palmo."""
+    rig = act.rig
+    wb = rig.data.bones[f"wrist.{side}"]
+    sx = -1.0 if side == "R" else 1.0
+    c = wb.head_local.lerp(wb.tail_local, 0.65)
+    obj.location = c + Vector((-sx * 0.022, -0.01, 0.0))
+    obj.rotation_euler = (0.0, math.radians(-90 * sx), 0.0)
+    bpy.context.view_layer.update()
+    A.parent_to_bone(obj, rig, f"wrist.{side}")
+
+
+def finish_props(acts, gold):
+    uomo, donna, tromb = acts["uomo"], acts["donna"], acts["trombettiere"]
+    # --- orologio: nella mano dell'Uomo, poi in quella della Donna
+    glow_m = C.flat_emission("BAGLIORE_OROLOGIO", "#ffd98a", 0.0)
     try:
         glow_m.surface_render_method = "BLENDED"
     except Exception:  # noqa: BLE001
         pass
-    wl = bpy.data.objects.new("luce_orologio", bpy.data.lights.new("luce_orologio", "POINT"))
-    wl.data.color = C.hexrgb("#ffd17e")[:3]
-    wl.data.shadow_soft_size = 0.02
-    wl.parent = watch
-    bpy.data.collections["LUCI"].objects.link(wl)
-    lev = ACT_CFG["uomo"]["watch_levitation"]
-    f0, f1 = lev["frames"]
-    meet = Vector((0.0, (33.0 + 33.4) / 2, 1.22))
-    pocket = Vector((-0.65, 33.0, 1.0))
     em = next(n for n in glow_m.node_tree.nodes if n.type == "EMISSION").inputs["Strength"]
-    watch.hide_render = True
-    watch.keyframe_insert("hide_render", frame=1)
-    watch.hide_render = False
-    watch.keyframe_insert("hide_render", frame=f0)
-    for f in range(f0, F_END + 1, 3):
-        t = (f - f0) / FPS
-        u = ss(f0, f0 + 72, f)
-        p = pocket.lerp(meet, u) + Vector((0, 0, lev["rise_m"] * ss(f0 + 40, f0 + 160, f)))
-        p.z += 0.02 * math.sin(2 * math.pi * t / 2.7) * ss(f0 + 60, f0 + 120, f)
-        fall = ss(f1, f1 + 140, f)
-        p.z -= (lev["rise_m"] * 0.85) * fall
-        watch.location = p
-        watch.keyframe_insert("location", frame=f)
-        watch.rotation_euler = (math.radians(90), 0, 0.45 * math.sin(t * 0.9))
-        watch.keyframe_insert("rotation_euler", frame=f)
-        g = ss(f0, f0 + 60, f) * (1 - 0.7 * fall)
-        em.default_value = 3.0 * g
+    wu, lu = make_watch("orologio_uomo", uomo.col, gold, glow_m)
+    wd, ld = make_watch("orologio_donna", donna.col, gold, glow_m)
+    in_palm(wu, uomo)
+    in_palm(wd, donna)
+    swap = UW["to_woman_frame"]
+    set_visible(wu, [(UW["out_frames"][0] + 22, swap - 1)])
+    set_visible(wd, [(swap, F_END)])
+    op = UW["open_frame"]
+    for f, g in ((1, 0.0), (op - 1, 0.0), (op + 2, 14.0), (op + 14, 5.0), (2418, 5.0), (2440, 0.0)):
+        em.default_value = g
         em.keyframe_insert("default_value", frame=f)
-        wl.data.energy = 6.0 * g
-        wl.data.keyframe_insert("energy", frame=f)
-    # --- tromba d'ottone del Trombettiere (bassa nella mano, poi alla bocca verso il cielo)
+        for lt in (lu, ld):
+            lt.data.energy = g * 1.6
+            lt.data.keyframe_insert("energy", frame=f)
+    # --- tromba: bassa nella mano, alta alla bocca (puntata sull'Uomo), di nuovo bassa, poi alta sul molo
     brass = C.toon_material("OTTONE", "#e0b04e", "#a87a2e", "#523617")
     rt = tromb.rig
     trumpets = {}
@@ -400,7 +304,7 @@ def build_props(acts):
     lips = tromb.lips[0] if tromb.lips else rt.data.bones["head"].head_local + Vector((0, -0.1, 0.0))
     ta = trumpets["alta"]
     ta.location = (lips.x, lips.y - 0.004, lips.z)
-    ta.rotation_euler = (math.radians(90), 0, 0)  # campana in avanti (-Y)
+    ta.rotation_euler = (math.radians(90), 0, 0)
     bpy.context.view_layer.update()
     A.parent_to_bone(ta, rt, "head")
     tb = trumpets["bassa"]
@@ -409,134 +313,430 @@ def build_props(acts):
     tb.rotation_euler = (math.radians(170), 0, 0)
     bpy.context.view_layer.update()
     A.parent_to_bone(tb, rt, "wrist.R")
-    r0 = ACT_CFG["trombettiere"]["trumpet_raise_frames"][0]
-    swap = r0 + 25
-    for o, vis in ((tb, (1, swap)), (ta, (swap, F_END + 1))):
-        o.hide_render = True
-        o.keyframe_insert("hide_render", frame=1)
-        if vis[0] > 1:
-            o.hide_render = True
-            o.keyframe_insert("hide_render", frame=1)
-        o.hide_render = False
-        o.keyframe_insert("hide_render", frame=vis[0])
-        if vis[1] <= F_END:
-            o.hide_render = True
-            o.keyframe_insert("hide_render", frame=vis[1])
-    return watch
+    up = (TR["raise_frames"][0] + TR["raise_frames"][1]) // 2 + 12
+    down = (TR["lower_frames"][0] + TR["lower_frames"][1]) // 2
+    set_visible(tb, [(1, up - 1), (down, TR["play_again_from"] - 1)])
+    set_visible(ta, [(up, down - 1), (TR["play_again_from"], F_END)])
+    return {"watch_u": wu, "watch_d": wd}
+
+
+def freeze_cloth(act, frozen, gust):
+    """Modificatori Wave: tempo fermo (time_offset) e raffica (ampiezza)."""
+    objs = [o for o in bpy.data.objects if o.name.startswith(act.name) or
+            (o.parent and o.parent == act.rig)]
+    for o in objs:
+        for m in o.modifiers:
+            if m.type != "WAVE":
+                continue
+            m.time_offset = 0.0
+            m.keyframe_insert("time_offset", frame=1)
+            lost = 0
+            for a, b in frozen:
+                m.time_offset = float(lost)
+                m.keyframe_insert("time_offset", frame=a)
+                lost += b - a
+                m.time_offset = float(lost)
+                m.keyframe_insert("time_offset", frame=b)
+            h0 = m.height
+            for f, k in gust:
+                m.height = h0 * k
+                m.keyframe_insert("height", frame=f)
+            m.height = h0
+
+
+# ------------------------------------------------------------------ attore v2
+ACT_VI0 = next(a for a in CFG["acts"] if a["id"] == "VI")["frames"][0]
+# l'Uomo e il Trombettiere restano fermi per tutto il tempo fermo; la Donna si risveglia all'Atto VI
+FREEZES = {"uomo": [(FRZ0, FRZ1)], "trombettiere": [(FRZ0, FRZ1)], "donna": [(FRZ0, ACT_VI0 - 1)]}
+
+
+class Act2:
+    def __init__(self, act, key):
+        self.act, self.key = act, key
+        bl = act.rig.data.bones
+        self.thigh = bl["upperleg01.L"].length + bl["upperleg02.L"].length
+        self.shin = bl["lowerleg01.L"].length + bl["lowerleg02.L"].length
+        self.head_h = bl["head"].head_local.z + 0.08
+        self.trk = M.Track(ACT_CFG[key]["blocking"], RC, RAD, FPS, F_END, self.thigh + self.shin,
+                           freeze=FREEZES[key][0] if FREEZES[key] else None)
+
+    def head(self, f):
+        return self.trk.pos3(f, self.head_h)
+
+    def legs(self, f, crouch=0.0, stance=0.0):
+        """Appoggio: l'anca arretra a velocità costante (piede fermo a terra); volo: ritorno morbido.
+        Ampiezza dalla durata reale dell'appoggio -> niente piedi che scivolano."""
+        trk = self.trk
+        ph, w, run = trk.phase[f], trk.w[f], trk.run[f]
+        spd = trk.vel[f].length
+        L = self.thigh + self.shin
+        cps = min(1.5, max(0.62, 0.55 + 0.42 * spd))
+        sf = M.lerp(0.62, 0.40, run)
+        amp = math.degrees(math.asin(min(0.6, spd * sf / cps / (2 * L)))) if spd > 0.02 else 0.0
+        out, ext = {}, []
+        for side, off in (("L", 0.0), ("R", 0.5)):
+            u = (ph + off) % 1.0
+            if u < sf:
+                k = u / sf
+                hip_n = 1 - 2 * k
+                knee_n = 0.12 * math.sin(math.pi * k)
+                foot = -12.0 * M.ss(0.75, 1.0, k)
+            else:
+                k = (u - sf) / (1 - sf)
+                hip_n = -1 + 2 * (k * k * (3 - 2 * k))
+                knee_n = math.sin(math.pi * min(1.0, k * 1.12)) ** 1.2
+                foot = M.lerp(-12.0, 6.0, k)
+            hip = amp * hip_n * w + crouch * 38.0
+            knee = (4 + M.lerp(55.0, 105.0, run) * knee_n) * w + 3 + crouch * 72.0
+            foot = foot * w - crouch * 30.0
+            ab = stance * (1 if side == "L" else -1)
+            h, kk = math.radians(hip), math.radians(knee)
+            ext.append(self.thigh * math.cos(h) + self.shin * math.cos(h - kk))
+            out[f"upperleg01.{side}"] = (None, M.roll(ab) @ M.fwd(hip))
+            out[f"lowerleg01.{side}"] = (None, M.fwd(hip - knee) @ M.fwd(hip).inverted())
+            out[f"foot.{side}"] = (None, M.roll(-ab) @ M.fwd(foot) @ M.fwd(hip - knee).inverted())
+        drop = (self.thigh + self.shin) - max(ext)
+        drop -= run * w * 0.025 * (0.5 - 0.5 * math.cos(4 * math.pi * ph))
+        return out, drop
+
+    def torso(self, f, lean, breath=1.0, bhz=0.24, sway=0.0, twist_extra=0.0, gaze=None, look_down=0.0):
+        trk = self.trk
+        t = (f - 1) / FPS
+        w, run, ph = trk.w[f], trk.run[f], trk.phase[f]
+        br = math.sin(2 * math.pi * t * bhz) * breath
+        twist = 6.0 * math.cos(2 * math.pi * ph) * w * (1 + 0.7 * run) + twist_extra
+        q = {"spine05": M.yaw(-twist * 0.5) @ M.fwd(lean * 0.35) @ M.roll(sway),
+             "spine03": M.fwd(lean * 0.3 + br * 0.6),
+             "spine01": M.yaw(twist) @ M.fwd(lean * 0.35 - br * 0.9),
+             "neck01": Quaternion(), "head": M.fwd(look_down)}
+        if gaze is not None:
+            gy, gp = M.gaze_angles(self.head(f), trk.face[f], gaze)
+            gp -= lean * 0.6   # la testa compensa l'inclinazione del busto
+            for b, sy, sp_ in M.GAZE_SHARE:
+                q[b] = M.yaw(gy * sy) @ M.fwd(gp * sp_) @ q[b]
+        return {b: (None, qq) for b, qq in q.items()}
+
+    def arms(self, f, layers_l, layers_r):
+        g = M.gait_arms(self.trk.phase[f], self.trk.w[f], self.trk.run[f])
+        sp = {}
+        for side, lay in (("L", layers_l), ("R", layers_r)):
+            u, l_ = M.blend_arm(side, [(g[side], 1.0)] + [(M.ARM[n] if isinstance(n, str) else n, wgt)
+                                                            for n, wgt in lay])
+            sp[f"upperarm01.{side}"] = (u, None, "spine01")
+            sp[f"lowerarm01.{side}"] = (l_, None, "spine01")
+        return sp
+
+
+
+
+def animate(a2, pose_fn):
+    """Chiavi su ogni frame; molle per overlap/follow-through; tempo fermo = posa tenuta."""
+    rig = a2.act.rig
+    springs = {}
+    last = None
+    frozen = FREEZES[a2.key]
+
+    def put(f, q, root):
+        for b, qq in q.items():
+            pb = rig.pose.bones[b]
+            pb.rotation_quaternion = qq
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+        x, y, drop, face = root
+        rig.location = (x, y, -drop)
+        rig.keyframe_insert("location", frame=f)
+        rig.rotation_euler = (0, 0, math.radians(180 + face))
+        rig.keyframe_insert("rotation_euler", frame=f)
+
+    for f in range(1, F_END + 1):
+        fz = next(((a, b) for a, b in frozen if a <= f <= b), None)
+        if fz:
+            if f in fz:
+                put(f, *last)
+            continue
+        spec, extra, root = pose_fn(f)
+        q = pose_tree(rig, spec)
+        q.update(extra)
+        cut = f in a2.trk.cut
+        out = {}
+        for b, qq in q.items():
+            k = M.spring_for(b)
+            if not k:
+                out[b] = qq
+                continue
+            sp = springs.get(b)
+            if sp is None:
+                sp = springs[b] = M.Spring(*k)
+            v = M.qvec(qq)
+            if cut:
+                sp.reset(v)
+            out[b] = M.vecq(sp.step(v, 1.0 / FPS))
+        put(f, out, root)
+        last = (out, root)
+
+
+def fingers(rig, l_amt, r_amt):
+    d = {}
+    d.update(P.finger_curl(rig, "L", max(0.05, min(1.0, l_amt))))
+    d.update(P.finger_curl(rig, "R", max(0.05, min(1.0, r_amt))))
+    return d
 
 
 # ------------------------------------------------------------------ recitazione
-def perform_uomo(act):
-    pf = Performer(act)
-    turns = {"incontro": -90.0, "osserva_giostra": 8.0, "sosta_duello": 1.5, "attesa_portale": 0.0}
-    pos = pf.plan(ACT_CFG["uomo"]["blocking"], cadence=1.75, turns=turns)
-    body = act.body
-    for f in range(1, F_END + 1):
-        x, y, face, w, ph = pos[f]
+def perform_all(acts):
+    U, D, T = (Act2(acts[k], k) for k in ("uomo", "donna", "trombettiere"))
+    car = Vector(CFG["set"]["carousel"]["pos"]) + Vector((0, 0, 3.0))
+
+    def uomo(f):
         t = (f - 1) / FPS
-        legs, drop = pf.legs(ph, w, amp=15.0 + 4.0 * w)
-        sp = {}
-        sp.update(legs)
-        head = (0.0, 0.0)
-        lean = 4.0 * w
-        breath = 1.0
-        if 261 <= f <= 430:
-            head = (6.0 * math.sin(t * 0.7), -3.0)   # aspetta, inquieto
-        if 701 <= f <= 1200:
-            head = (0.0, -2.0)
-            breath = 0.6
-        if 1633 <= f <= 2040:
-            head = (-4.0, 6.0)                          # alza lo sguardo verso la giostra
-        if f >= 2161:
-            head = (0.0, -6.0 * ss(2160, 2240, f) + 4.0 * ss(2480, 2560, f))  # guarda l'orologio
-        sp.update(pf.body_spec(t, w, ph, breath, head, lean))
-        sp.update(pf.arms_swing(ph, w, amp=13.0))
-        # mano guantata pronta vicino all'orologio (duello)
-        ready = ss(740, 790, f) * (1 - ss(1200, 1230, f))
-        if ready > 0:
-            up = Vector((-0.12, -0.05, -1.0)).lerp(Vector((-0.32, -0.32, -0.9)), ready)
-            fo = Vector((-0.05, -0.3, -0.95)).lerp(Vector((0.25, -0.78, -0.5)), ready)
-            sp["upperarm01.R"] = (up, None)
-            sp["lowerarm01.R"] = (fo, None)
-        if f >= 2170:   # mano aperta verso l'orologio, poi lascia andare
-            k = ss(2170, 2230, f) * (1 - ss(2470, 2540, f))
-            if k > 0:
-                sp["upperarm01.R"] = (Vector((-0.12, -0.05, -1.0)).lerp(Vector((-0.25, -0.5, -0.6)), k), None)
-                sp["lowerarm01.R"] = (Vector((-0.05, -0.3, -0.95)).lerp(Vector((0.05, -0.95, -0.1)), k), None)
-        extra = {}
-        tremor = ready * 6.0 * math.sin(t * 23.0) * (1.0 if 861 <= f <= 980 else 0.3)
-        extra.update(P.finger_curl(act.rig, "R", 0.35 + 0.25 * ready + tremor * 0.02))
-        extra.update(P.finger_curl(act.rig, "L", 0.45))
-        pf.key(f, sp, extra, drop, x, y, face)
-    # sopracciglia tese nel duello, palpebre
-    shape_key_anim(body, "eyebrows-left-down", [(700, 0.0), (760, 0.45), (1200, 0.45), (1260, 0.0)])
-    shape_key_anim(body, "eyebrows-right-down", [(700, 0.0), (760, 0.45), (1200, 0.45), (1260, 0.0)])
-    shape_key_anim(body, "eye-left-slit", [(700, 0.0), (760, 0.25), (1200, 0.25), (1260, 0.0)])
-    shape_key_anim(body, "eye-right-slit", [(700, 0.0), (760, 0.25), (1200, 0.25), (1260, 0.0)])
-    for b in ACT_CFG["uomo"]["blinks"] + [150, 330, 610, 1330, 1520, 1800, 2000, 2350, 2600, 2800]:
-        blink(body, b)
-    return pf
+        E = lambda a, b: M.ss(a, b, f)  # noqa: E731
+        B = lambda a, b, c, d: M.bump(a, b, c, d, f)  # noqa: E731
+        trk = U.trk
+        w, run = trk.w[f], trk.run[f]
+        hide, antic = B(1, 2, 106, 121), B(100, 110, 118, 126)
+        push, pant = B(250, 258, 318, 334), B(558, 572, 604, 642)
+        duel = E(705, 750) * (1 - E(2449, 2520))
+        tense = B(1586, 1630, 1945, 1950)
+        blast = B(1700, 1712, 2449, 2505)
+        reach = B(1905, 1938, 2452, 2505)
+        hold = B(2612, 2650, 2735, 2737)
+        rail = E(2736, 2737)
+        crouch = 0.12 * hide + 0.32 * antic + 0.15 * push + 0.2 * pant + 0.06 * duel * (1 - blast) + 0.24 * blast + \
+            0.05 * tense
+        lean = 3 * w + 13 * run - 5 * hide + 16 * antic + 18 * push + 26 * pant + 2 * duel + \
+            15 * blast * (1 - 0.45 * reach) + 3 * tense
+        lean += max(-6.0, min(10.0, -trk.accel(f) * 2.5))
+        stance = 4 * duel + 5 * blast
+        breath = 1.0 + 2.4 * hide + 3.0 * pant + 1.4 * B(330, 360, 560, 700)
+        bhz = 0.24 + 0.32 * max(hide, pant)
+        sway = 1.4 * math.sin(2 * math.pi * t * 0.17) * (1 - w) * (1 - blast)
+        legs, drop = U.legs(f, crouch, stance)
+        # sguardo
+        p = trk.pos3(f)
+        ahead = p + M.dir_of(trk.face[f]).to_3d() * 8 + Vector((0, 0, 1.6))
+        if f < 121:
+            g = (p + Vector((0.3, -6, 1.4))).lerp(T.head(f), E(84, 98))
+        elif f < 251:
+            g = ahead.lerp(T.head(f), B(170, 178, 192, 202))
+        elif f < 331:
+            g = Vector((0.0, 0.6, 1.5))
+        elif f < 561:
+            g = ahead.lerp(D.head(f), E(470, 520))
+        elif f < 661:
+            g = D.head(f)
+        elif f < 2449:
+            g = D.head(f).lerp(T.head(f), E(661, 690))
+        elif f < 2737:
+            g = D.head(f).lerp(T.head(f), B(2515, 2530, 2590, 2610))
+        else:
+            g = car.lerp(D.head(f), B(2795, 2815, 2860, 2880))
+        sp = dict(legs)
+        sp.update(U.torso(f, lean, breath, bhz, sway, twist_extra=-18 * push, gaze=g,
+                          look_down=6 * blast * (1 - reach)))
+        clutch = (1 - E(556, 568)) * (1 - push) + B(650, 670, 700, 740)
+        ready = B(720, 760, 1875, 1890)
+        dig = B(1878, 1890, 1900, 1910)
+        sp.update(U.arms(f, [("muro", hide), ("spinta", push), ("ginocchia", pant), ("scudo", blast * (1 - E(2449, 2500))),
+                             ("balaustra_avanti", rail)],
+                         [("tasca", clutch), ("ginocchia", pant), ("pronto", ready), ("tasca", dig), ("avanti", reach),
+                          ("mano_nella_mano", hold), ("balaustra_avanti", rail)]))
+        tremor = 0.04 * math.sin(t * 23.0) * B(861, 870, 975, 985)
+        fr = fingers(U.act.rig, 0.4 - 0.3 * hide - 0.25 * push - 0.2 * blast,
+                     0.4 + 0.45 * clutch + 0.1 * ready + tremor - 0.1 * reach + 0.1 * hold)
+        return sp, fr, (p.x, p.y, drop, trk.face[f])
 
-
-def perform_donna(act):
-    pf = Performer(act)
-    d = ACT_CFG["donna"]
-    t0, t1 = d["turn_profile_frames"]
-    n0, n1 = d["nod_frames"]
-    x, y = d["blocking"][0]["at"]
-    for f in range(1, F_END + 1, 1):
+    def donna(f):
         t = (f - 1) / FPS
-        face = 180.0 + (90.0 - 180.0) * ss(t0, t1, f)
-        nod = -9.0 * (ss(n0, (n0 + n1) / 2, f) - ss((n0 + n1) / 2, n1, f))
-        look_watch = -5.0 * ss(2170, 2230, f) * (1 - ss(2480, 2560, f))
-        head = (2.0 * math.sin(t * 0.31), nod + look_watch)
-        sp = pf.body_spec(t, 0.0, 0.0, 0.8, head, 0.0)
-        # peso su una gamba, bacino leggermente inclinato, mani appoggiate dietro alla balaustra
-        sp["spine05"] = (None, roll(3.0) @ (sp["spine05"][1] or Quaternion()))
-        for s, sx in (("L", 1), ("R", -1)):
-            sp[f"upperarm01.{s}"] = (Vector((sx * 0.25, 0.28, -1.0)), None)
-            sp[f"lowerarm01.{s}"] = (Vector((sx * 0.12, 0.3, -1.0)), None)
-        sp["upperleg01.L"] = (None, fwd(-2.0))
-        sp["upperleg01.R"] = (None, fwd(6.0) @ yaw(-4))
-        sp["lowerleg01.R"] = (None, fwd(-8.0))
-        extra = {}
-        extra.update(P.finger_curl(act.rig, "L", 0.4))
-        extra.update(P.finger_curl(act.rig, "R", 0.4))
-        if f % 2 == 1 or (1081 <= f <= 1200) or (2041 <= f):
-            pf.key(f, sp, extra, 0.0, x, y, face)
-    for b in d["blinks"] + [200, 640, 1290, 1700, 1990, 2290, 2700]:
-        blink(act.body, b)
-    shape_key_anim(act.body, "eyebrows-left-inner-up", [(1081, 0.0), (1120, 0.35), (1200, 0.35), (2100, 0.15),
-                                                        (2300, 0.4), (2600, 0.1)])
-    shape_key_anim(act.body, "eyebrows-right-inner-up", [(1081, 0.0), (1120, 0.35), (1200, 0.35), (2100, 0.15),
-                                                         (2300, 0.4), (2600, 0.1)])
-    return pf
+        E = lambda a, b: M.ss(a, b, f)  # noqa: E731
+        B = lambda a, b, c, d: M.bump(a, b, c, d, f)  # noqa: E731
+        trk = D.trk
+        w = trk.w[f]
+        front = 1 - E(556, 575)
+        back = E(600, 625) * (1 - E(1192, 1212))
+        shield = B(1702, 1716, 2041, 2066)
+        reach = B(2183, 2208, 2230, 2246)
+        chest = E(2230, 2246) * (1 - E(2326, 2350)) + E(2449, 2470) * (1 - E(2600, 2625))
+        raise_w = B(2326, 2362, 2440, 2455)
+        close = B(2394, 2416, 2436, 2452)
+        hold = B(2615, 2650, 2735, 2737)
+        rail = E(2736, 2737)
+        windhit = B(2449, 2456, 2520, 2570)
+        lean = 2 * w + 10 * windhit + 3 * shield - 3 * back
+        stance = 4 * windhit
+        sway = 1.8 * math.sin(2 * math.pi * t * 0.13) * (1 - w)
+        legs, drop = D.legs(f, 0.05 * windhit, stance)
+        if f < 561:
+            g = car
+        elif f < 1201:
+            k = 0.5 + 0.5 * math.sin(t * 0.33)
+            g = U.head(f).lerp(T.head(f), M.ss(0.25, 0.75, k) * E(700, 760))
+        elif f < 2041:
+            g = U.head(f)
+        elif f < 2075:
+            g = Vector((4.0, 15.8, 1.9)).lerp(U.head(f), E(2058, 2075))
+        elif f < 2250:
+            hand = U.trk.pos3(f, 1.35) + M.dir_of(U.trk.face[f]).to_3d() * 0.55
+            g = U.head(f).lerp(hand, B(2170, 2190, 2238, 2250))
+        elif f < 2601:
+            g = T.head(f)
+        elif f < 2737:
+            g = T.head(f).lerp(U.head(f), E(2601, 2625))
+        else:
+            g = car.lerp(U.head(f), B(2800, 2822, 2866, 2880))
+        sp = dict(legs)
+        sp.update(D.torso(f, lean, 0.8, 0.22, sway, gaze=g))
+        sp.update(D.arms(f, [("balaustra_avanti", front), ("balaustra_dietro", back), ("chiude", close),
+                             ("mano_nella_mano", hold), ("balaustra_avanti", rail)],
+                         [("balaustra_avanti", front), ("balaustra_dietro", back), ("scudo", shield),
+                          ("raggiungi", reach), ("al_petto", chest), ("avanti_alto", raise_w),
+                          ("balaustra_avanti", rail)]))
+        fr = fingers(D.act.rig, 0.4 + 0.2 * hold, 0.4 - 0.2 * reach + 0.35 * E(2215, 2225) * (1 - rail))
+        return sp, fr, (trk.p[f].x, trk.p[f].y, drop, trk.face[f])
 
-
-def perform_trombettiere(act):
-    pf = Performer(act)
-    d = ACT_CFG["trombettiere"]
-    r0, r1 = d["trumpet_raise_frames"]
-    hold = d["trumpet_hold_until"]
-    x, y = d["blocking"][0]["at"]
-    for f in range(1, F_END + 1, 2):
+    def tromb(f):
         t = (f - 1) / FPS
-        k = ss(r0, r1, f) * (1 - ss(hold, hold + 40, f))
-        sway = 1.5 * math.sin(t * 0.8) * k
-        head = (0.0, 28.0 * k)
-        sp = pf.body_spec(t, 0.0, 0.0, 1.0 + 1.5 * k, head, -6.0 * k)
-        sp["spine01"] = (None, roll(sway) @ fwd(-10.0 * k))
-        for s, sx in (("L", 1), ("R", -1)):
-            down_u, down_f = Vector((sx * 0.1, -0.03, -1.0)), Vector((sx * 0.04, -0.25, -0.95))
-            up_u = Vector((sx * 0.45, -0.8, 0.15))
-            up_f = Vector((-sx * 0.55, -0.45, 0.75))
-            sp[f"upperarm01.{s}"] = (down_u.lerp(up_u, k), None)
-            sp[f"lowerarm01.{s}"] = (down_f.lerp(up_f, k), None)
-        extra = {}
-        extra.update(P.finger_curl(act.rig, "L", 0.6))
-        extra.update(P.finger_curl(act.rig, "R", 0.6))
-        pf.key(f, sp, extra, 0.0, x, y, 0.0)
-    return pf
+        E = lambda a, b: M.ss(a, b, f)  # noqa: E731
+        B = lambda a, b, c, d: M.bump(a, b, c, d, f)  # noqa: E731
+        trk = T.trk
+        w = trk.w[f]
+        up = E(*TR["raise_frames"]) * (1 - E(*TR["lower_frames"])) + E(TR["play_again_from"] - 1,
+                                                                    TR["play_again_from"])
+        blow = B(1690, 1700, 2519, 2526)
+        inhale = B(1676, 1690, 1694, 1702)
+        bow = B(2556, 2576, 2588, 2610)
+        duel = E(705, 750) * (1 - E(2560, 2600))
+        lean = 3 * w + 6 * blow - 5 * inhale + 26 * bow + 2 * duel
+        sway = (2.0 * math.sin(2 * math.pi * t * 0.7) * blow + 1.2 * math.sin(2 * math.pi * t * 0.15)) * (1 - w)
+        legs, drop = T.legs(f, 0.04 * duel, 3 * duel)
+        if f < 2520:
+            g = U.head(f) + Vector((0, 0, 0.1 * up))
+        elif f < 2601:
+            g = trk.pos3(f, 0.0) + M.dir_of(trk.face[f]).to_3d() * 2.0
+        elif f < 2737:
+            g = trk.pos3(f, 1.0) + M.dir_of(trk.face[f]).to_3d() * 6.0
+        else:
+            g = car + Vector((0, 0, 2.0))
+        sp = dict(legs)
+        sp.update(T.torso(f, lean, 1.0 + 1.5 * inhale + 0.6 * blow, 0.25, sway, gaze=g))
+        sp.update(T.arms(f, [("tromba", up)], [("tromba_bassa", (1 - up) * (1 - 0.6 * w)), ("tromba", up)]))
+        valves = 0.08 * math.sin(t * 9.0) * blow
+        fr = fingers(T.act.rig, 0.6, 0.55 - 0.15 * up + valves)
+        return sp, fr, (trk.p[f].x, trk.p[f].y, drop, trk.face[f])
+
+    for a2, fn in ((U, uomo), (D, donna), (T, tromb)):
+        animate(a2, fn)
+        print("animato", a2.key, flush=True)
+    faces(U, D, T)
+    return {"uomo": U, "donna": D, "trombettiere": T}
+
+
+def faces(U, D, T):
+    for a2, brows, slit, inner, blinks in (
+        (U, [(700, 0), (760, 0.45), (2449, 0.45), (2520, 0.0)],
+         [(700, 0), (760, 0.25), (1700, 0.25), (1715, 0.6), (2449, 0.6), (2500, 0.0)],
+         [(2520, 0), (2600, 0.3), (2880, 0.3)],
+         ACT_CFG["uomo"]["blinks"] + [60, 200, 345, 600, 830, 1290, 1520, 1660, 2560, 2700, 2800, 2860]),
+        (T, [(700, 0), (760, 0.5), (2519, 0.5), (2580, 0.0)], [(700, 0), (760, 0.2), (2519, 0.2), (2560, 0)],
+         [(2560, 0), (2600, 0.25), (2736, 0.25)],
+         ACT_CFG["trombettiere"]["blinks"] + [400, 900, 1400, 2600, 2790]),
+        (D, [(2320, 0), (2345, 0.3), (2449, 0.3), (2520, 0.0)], [(1700, 0), (1715, 0.4), (2041, 0.4), (2070, 0)],
+         [(561, 0), (620, 0.35), (1200, 0.35), (2041, 0.25), (2320, 0.25), (2345, 0), (2600, 0), (2650, 0.15)],
+         ACT_CFG["donna"]["blinks"] + [150, 420, 980, 1640, 2290, 2520, 2690, 2850]),
+    ):
+        body = a2.act.body
+        for s in ("left", "right"):
+            shape_key_anim(body, f"eyebrows-{s}-down", brows)
+            shape_key_anim(body, f"eye-{s}-slit", slit)
+            shape_key_anim(body, f"eyebrows-{s}-inner-up", inner)
+        for b in blinks:
+            if not any(a <= b <= c for a, c in FREEZES[a2.key]):
+                blink(body, b)
+
+
+# ------------------------------------------------------------------ cappello in volo e raffica dalla tromba
+def hat_flight(U):
+    sc = bpy.context.scene
+    f0, fl = HAT["frame"], HAT["land_frame"]
+    parts = [o for o in bpy.data.objects if o.name.startswith("uomo_fedora") or o.name.startswith("uomo_nastro")]
+    sc.frame_set(f0)
+    bpy.context.view_layer.update()
+    mws = {o.name: o.matrix_world.copy() for o in parts}
+    root = bpy.data.objects.new("cappello_in_volo", None)
+    U.act.col.objects.link(root)
+    p0 = sum((m.translation for m in mws.values()), Vector()) / len(mws)
+    root.location = p0
+    bpy.context.view_layer.update()
+    for o in parts:
+        c = o.copy()
+        c.animation_data_clear()
+        c.name = o.name + "_volo"
+        U.act.col.objects.link(c)
+        c.parent = None
+        c.constraints.clear()
+        c.matrix_world = mws[o.name]
+        c.parent = root
+        c.matrix_parent_inverse = root.matrix_world.inverted()
+        set_visible(c, [(f0, F_END)])
+        set_visible(o, [(1, f0 - 1)])
+    land = Vector((*HAT["land"], 0.02))
+    w0, w1 = C.warp(f0), C.warp(fl)
+    for f in range(f0, F_END + 1):
+        s = min(1.0, (C.warp(f) - w0) / (w1 - w0))
+        xy = p0.lerp(land, 1 - (1 - s) ** 1.6)
+        z = M.lerp(p0.z, land.z, s ** 1.4) + 0.75 * math.sin(math.pi * s) ** 0.8
+        root.location = (xy.x, xy.y, z)
+        root.rotation_euler = (2 * math.pi * s ** 0.9, 0.35 * math.sin(math.pi * s), 1.4 * s)
+        root.keyframe_insert("location", frame=f)
+        root.keyframe_insert("rotation_euler", frame=f)
+
+
+def gust(T):
+    """Carte e pulviscolo che escono dalla campana della tromba verso l'Uomo (orologio del vento)."""
+    import random
+    col = bpy.data.collections.get("FX_vento") or bpy.data.collections["NOINK"]
+    paper, mote = bpy.data.meshes.get("foglio"), bpy.data.meshes.get("granello")
+    b0 = TR["blow_frames"][0]
+    t0 = T.trk.pos3(1800)
+    bell = t0 + M.dir_of(T.trk.face[1800]).to_3d() * 0.6 + Vector((0, 0, T.head_h - 0.12))
+    fwd_ = M.dir_of(T.trk.face[1800]).to_3d()
+    side = Vector((-fwd_.y, fwd_.x, 0.0))
+    end_vis = 2560
+    frames = C.fx_frames(b0, F_END, 2)
+    for k in range(70):
+        is_p = k < 34
+        r = random.Random(CFG["seeds"]["papers"] * 7 + k)
+        o = bpy.data.objects.new(f"raffica_{k:02d}", paper if is_p else mote)
+        col.objects.link(o)
+        o.visible_shadow = False
+        v = r.uniform(5.5, 8.5) if is_p else r.uniform(7.0, 10.0)
+        L = r.uniform(16.5, 18.5)
+        off = r.random()
+        ys, zs = r.uniform(-1.6, 1.6), r.uniform(-0.9, 1.1)
+        ph = [r.uniform(0, 6.28) for _ in range(4)]
+        prev_n, hide_from, shown = None, None, None
+        for f in frames:
+            tau = (C.wind_clock(f) - C.wind_clock(b0)) / FPS
+            s = off * L + v * tau
+            n = int(s // L)
+            d = s - n * L
+            u = d / L
+            pos = bell + fwd_ * d + side * (ys * u ** 0.7 + 0.25 * math.sin(1.7 * tau + ph[0])) + \
+                Vector((0, 0, zs * u + 0.22 * math.sin(2.3 * tau + ph[1])))
+            pos.z = max(0.05, pos.z)
+            o.location = pos
+            o.rotation_euler = (3.1 * tau + ph[2], 2.2 * tau + ph[3], 1.1 * tau)
+            o.keyframe_insert("location", frame=f)
+            o.keyframe_insert("rotation_euler", frame=f)
+            if prev_n is not None and n != prev_n:
+                if shown is None:
+                    shown = f
+                elif f > end_vis and hide_from is None:
+                    hide_from = f
+                for fc in _fcurves(o):
+                    for kp in fc.keyframe_points:
+                        if abs(kp.co.x - (f - 2)) < 0.5:
+                            kp.interpolation = "CONSTANT"
+            prev_n = n
+        set_visible(o, [(shown or b0, (hide_from or F_END + 1) - 1)])
 
 
 # ------------------------------------------------------------------ camere
@@ -576,222 +776,220 @@ def focus_empty(name, rig, bone, col, head_tail=1.0):
     return e
 
 
-def actor_pos(pf, f):
-    x, y, face, w, ph = pf.pos[min(max(f, 1), F_END)]
-    return Vector((x, y, 0.0)), face
+def catmull(keys, f):
+    fr = [k[0] for k in keys]
+    i = max(0, min(len(keys) - 2, max(j for j in range(len(fr)) if fr[j] <= f) if f >= fr[0] else 0))
+    u = min(1.0, max(0.0, (f - fr[i]) / (fr[i + 1] - fr[i])))
+    out = []
+    for c in range(1, len(keys[0])):
+        p0, p1 = keys[max(i - 1, 0)][c], keys[i][c]
+        p2, p3 = keys[i + 1][c], keys[min(i + 2, len(keys) - 1)][c]
+        out.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u +
+                          (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    return out
 
 
-def build_cameras(acts, perfs, watch):
+def build_cameras(acts, A2):
     sc = bpy.context.scene
     col = C.collection("CAMERE")
+    U, D, T = A2["uomo"], A2["donna"], A2["trombettiere"]
     rig_u, rig_d, rig_t = acts["uomo"].rig, acts["donna"].rig, acts["trombettiere"].rig
-    hu = rig_u.data.bones["head"].head_local.z + 0.04
-    hd = rig_d.data.bones["head"].head_local.z + 0.04
-    eye_u = acts["uomo"].eye_center["L"].z
-    eye_d = acts["donna"].eye_center["L"].z
-    pu = perfs["uomo"]
     cams = {}
     lam = bpy.data.objects["LineArt_China"].modifiers["LineArt"]
-    radius_keys = []
+    rk = []
+    V = Vector
 
-    # I — corridoio: carrellata all'indietro davanti all'Uomo, Dutch 6°, respiro
-    s = SHOTS["I"]
+    def shot(sid):
+        s = SHOTS[sid]
+        return s, s["frames"][0], s["frames"][1]
+
+    # I — corridoio: carrellata all'indietro davanti all'Uomo (Dutch 6°), poi panoramica sul portale
+    s, f0, f1 = shot("I")
     cam = cams["I"] = make_cam("CAM_01", s["lens_mm"], s["fstop"], col)
     cam.data.dof.focus_object = focus_empty("FUOCO_01", rig_u, "head", col, 0.0)
     br = s["breath"]
-    for f in range(s["frames"][0], s["frames"][1] + 1, 2):
-        p, _ = actor_pos(pu, f)
+    for f in range(f0, f1 + 1):
+        p = U.trk.pos3(f)
         t = (f - 1) / FPS
-        cy = min(p.y + 3.4, -0.9)
         n = br["amp_m"] * math.sin(2 * math.pi * br["hz"] * t)
-        look(cam, (0.35 + n, cy, 1.45 + n * 0.6), (0.0, p.y - 1.5, 1.35), s["dutch_deg"], f)
-    radius_keys.append((s["frames"][0], C.line_radius_for(24, 3.4, 2.4)))
+        cy = min(p.y + 3.4, -1.9)
+        cx = M.lerp(0.45, 0.95, M.ss(-6.0, -2.5, p.y))
+        tg = V((-0.5, -15.0, 1.35)).lerp(U.head(f) - V((0, 0, 0.15)), M.ss(96, 126, f))
+        look(cam, (cx + n, cy, 1.45 + n * 0.6), tg, s["dutch_deg"], f)
+    rk.append((f0, C.line_radius_for(24, 3.4, 2.4)))
 
-    # II — Dolly zoom: d(t) = d0 * f(t) / f0, da dietro l'Uomo
-    s = SHOTS["II"]
+    # II — dolly zoom da dietro l'Uomo, attraverso il portale
+    s, f0, f1 = shot("II")
     dz = s["dolly_zoom"]
     cam = cams["II"] = make_cam("CAM_02", s["lens_mm"][0], s["fstop"], col)
     cam.data.dof.focus_object = focus_empty("FUOCO_02", rig_u, "head", col, 0.0)
-    f0, f1 = s["frames"]
     for f in range(f0, f1 + 1):
-        u = ss(f0, f1, f)
-        lens = lerp(s["lens_mm"][0], s["lens_mm"][1], u)
+        lens = M.lerp(s["lens_mm"][0], s["lens_mm"][1], M.ss(f0, f1, f))
         dist = dz["d0_m"] * lens / dz["f0_mm"]
-        p, _ = actor_pos(pu, f)
+        p = U.trk.pos3(f)
         cam.data.lens = lens
         cam.data.keyframe_insert("lens", frame=f)
         look(cam, (0.15, p.y - dist, 1.3), (0.15, p.y + 30.0, 1.25), 0.0, f)
-    radius_keys.append((f0, C.line_radius_for(65, 6.5, 2.4)))
+    rk.append((f0, C.line_radius_for(65, 6.5, 2.4)))
 
-    # III-a — campo lunghissimo rasoterra 18mm: Uomo sul terzo sinistro, Donna sul terzo destro
-    s = SHOTS["III-a"]
+    # III-a — campo lunghissimo rasoterra 18mm: i due duellanti sui terzi, il mare sullo sfondo
+    s, f0, f1 = shot("III-a")
     cam = cams["III-a"] = make_cam("CAM_03", 18, s["fstop"], col)
-    man = Vector((0.0, 8.4, 1.0))
-    wom = Vector((0.8, 33.4, 1.0))
-    half = math.atan(18.0 / 18.0)
-    third = math.atan(math.tan(half) / 3)
+    fm = (f0 + f1) // 2
+    pm, pt = U.trk.pos3(fm, 1.0), T.trk.pos3(fm, 1.0)
+    third = math.atan(math.tan(math.atan(18.0 / 18.0)) / 3)
     best = None
-    for ix in range(0, 41):
-        for iy in range(0, 31):
-            c = Vector((0.6 + ix * 0.07, 3.0 + iy * 0.12, s["height_m"]))
-            am = math.atan2(-(man.x - c.x), man.y - c.y)
-            aw = math.atan2(-(wom.x - c.x), wom.y - c.y)
-            sep = am - aw
-            dm = (man - c).length
-            score = abs(sep - 2 * third) + 0.2 * abs(dm - 3.7)
+    for ix in range(-22, 23):
+        for iy in range(2, 66):
+            c = V((ix * 0.5, iy * 0.5, s["height_m"]))
+            dm, dt_ = (pm - c).length, (pt - c).length
+            if min(dm, dt_) < 3.5:
+                continue
+            am = math.atan2(-(pm.x - c.x), pm.y - c.y)
+            at = math.atan2(-(pt.x - c.x), pt.y - c.y)
+            sep = abs(M.wrap(math.degrees(am - at)))
+            mid = math.radians(math.degrees(at) + M.wrap(math.degrees(am - at)) / 2)
+            score = abs(math.radians(sep) - 2 * third) + 0.08 * abs(min(dm, dt_) - 4.5) + 0.35 * (1 - math.cos(mid))
             if best is None or score < best[0]:
-                best = (score, c, (am + aw) / 2)
-    _, cpos, yaw_c = best
-    tgt = cpos + Vector((-math.sin(yaw_c), math.cos(yaw_c), 0.0)) * 10 + Vector((0, 0, 1.75))
-    look(cam, cpos, tgt)
-    cam.data.dof.focus_distance = (man - cpos).length
-    radius_keys.append((s["frames"][0], C.line_radius_for(18, 3.7, 2.2)))
+                best = (score, c, mid)
+    _, cpos, yc = best
+    look(cam, cpos, cpos + V((-math.sin(yc), math.cos(yc), 0.0)) * 10 + V((0, 0, 1.75)))
+    cam.data.dof.focus_distance = min((pm - cpos).length, (pt - cpos).length)
+    print("III-a camera", tuple(round(c, 2) for c in cpos))
+    rk.append((f0, C.line_radius_for(18, 5.0, 2.2)))
 
-    # III-b — dettaglio 85mm sulla mano guantata vicino all'orologio
-    s = SHOTS["III-b"]
+    # III-b — dettaglio 85mm sulla mano che stringe l'orologio in tasca
+    s, f0, f1 = shot("III-b")
     cam = cams["III-b"] = make_cam("CAM_04", 85, s["fstop"], col)
-    hand_e = focus_empty("FUOCO_04", rig_u, "wrist.R", col, 1.0)
-    cam.data.dof.focus_object = hand_e
-    bpy.context.scene.frame_set(900)
+    he = focus_empty("FUOCO_04", rig_u, "wrist.R", col, 1.0)
+    cam.data.dof.focus_object = he
+    fm = (f0 + f1) // 2
+    sc.frame_set(fm)
     bpy.context.view_layer.update()
-    hp = hand_e.matrix_world.translation.copy()
-    if not (0.0 < hp.x < 0.8 and 7.8 < hp.y < 9.4):
-        hp = Vector((0.34, 8.72, 0.97))
-    print("mano destra a", tuple(round(c, 3) for c in hp))
-    look(cam, hp + Vector((1.0, 0.5, 0.14)), hp)
-    radius_keys.append((s["frames"][0], C.line_radius_for(85, 1.2, 2.6)))
+    hp = he.matrix_world.translation.copy()
+    fc = U.trk.face[fm]
+    fw = M.dir_of(fc).to_3d()
+    right = V((fw.y, -fw.x, 0.0))
+    look(cam, hp + right * 0.95 + fw * 0.5 + V((0, 0, 0.14)), hp)
+    rk.append((f0, C.line_radius_for(85, 1.1, 2.6)))
 
-    # III-c / III-d — ECU 135mm sugli occhi, f/1.6
-    for sid, cname, act, eyez, facing in (("III-c", "CAM_05", acts["uomo"], eye_u, +1),
-                                           ("III-d", "CAM_06", acts["donna"], eye_d, -1)):
-        s = SHOTS[sid]
+    # III-c / III-d — ECU 135mm sugli occhi dell'Uomo e del Trombettiere
+    for sid, cname, act in (("III-c", "CAM_05", acts["uomo"]), ("III-d", "CAM_06", acts["trombettiere"])):
+        s, f0, f1 = shot(sid)
         cam = cams[sid] = make_cam(cname, 135, s["fstop"], col)
         rig = act.rig
         cam.data.dof.focus_object = focus_empty(f"FUOCO_{cname[-2:]}", rig, "eye.L", col, 0.0)
-        # posizione reale degli occhi a metà inquadratura (il corpo ondeggia)
-        fm = (s["frames"][0] + s["frames"][1]) // 2
-        bpy.context.scene.frame_set(fm)
+        fm = (f0 + f1) // 2
+        sc.frame_set(fm)
         bpy.context.view_layer.update()
         mw = rig.matrix_world
-        eL = mw @ rig.pose.bones["eye.L"].head
-        eR = mw @ rig.pose.bones["eye.R"].head
-        mid = (eL + eR) / 2
-        fwd_w = (mw.to_3x3() @ Vector((0, -1, 0))).normalized()
-        look(cam, mid + fwd_w * 0.74 + Vector((0, 0, 0.004)), mid)
-        radius_keys.append((s["frames"][0], C.line_radius_for(135, 0.74, 3.0)))
+        mid = (mw @ rig.pose.bones["eye.L"].head + mw @ rig.pose.bones["eye.R"].head) / 2
+        fwd_w = (mw.to_3x3() @ V((0, -1, 0)))
+        fwd_w.z = 0
+        fwd_w.normalize()
+        look(cam, mid + fwd_w * 0.74 + V((0, 0, 0.004)), mid)
+        rk.append((f0, C.line_radius_for(135, 0.74, 3.0)))
+        if sid == "III-d":
+            kd = bpy.data.objects.new("chiave_volto_tromb", bpy.data.lights.new("chiave_volto_tromb", "SPOT"))
+            kd.data.spot_size = math.radians(30)
+            kd.data.color = C.hexrgb("#ffd2a6")[:3]
+            kd.data.shadow_soft_size = 0.4
+            bpy.data.collections["LUCI"].objects.link(kd)
+            look(kd, mid + fwd_w * 1.4 + V((0.3, 0.3, 0.55)), mid)
+            for f, e in ((1, 0), (f0 - 1, 0), (f0, 140), (f1, 140), (f1 + 1, 0)):
+                kd.data.energy = e
+                kd.data.keyframe_insert("energy", frame=f)
 
-    # IV — orbita continua 360° a 45mm attorno all'Uomo che attraversa la piazza
-    s = SHOTS["IV"]
+    # IV — orbita 360° a 45mm attorno all'Uomo che gira intorno alla rosa
+    s, f0, f1 = shot("IV")
     cam = cams["IV"] = make_cam("CAM_07", 45, s["fstop"], col)
     cam.data.dof.focus_object = focus_empty("FUOCO_07", rig_u, "head", col, 0.0)
-    f0, f1 = s["frames"]
     R = s["orbit"]["radius_m"]
-    for f in range(f0, f1 + 1, 2):
-        p, _ = actor_pos(pu, f)
-        a = math.radians(-90 + 360 * (f - f0) / (f1 - f0))
-        c = p + Vector((R * math.cos(a), R * math.sin(a), 1.62))
-        look(cam, c, p + Vector((0, 0, 1.45)), 0.0, f)
-    radius_keys.append((f0, C.line_radius_for(45, R, 2.4)))
+    for f in range(f0, f1 + 1):
+        p = U.trk.pos3(f)
+        a = math.radians(-90 + 360 * M.ss(f0 - 60, f1 + 60, f))
+        look(cam, p + V((R * math.cos(a), R * math.sin(a), 1.62)), p + V((0, 0, 1.45)), 0.0, f)
+    rk.append((f0, C.line_radius_for(45, R, 2.4)))
 
-    # V — gru ascendente 1,6 -> 13,5 m (32mm): scavalca il Trombettiere e svela la giostra
-    s = SHOTS["V"]
-    cam = cams["V"] = make_cam("CAM_08", 32, s["fstop"], col)
-    f0, f1 = s["frames"]
-    tp = Vector(ACT_CFG["trombettiere"]["blocking"][0]["at"] + [0.0])
-    car = Vector(CFG["set"]["carousel"]["pos"])
-    for f in range(f0, f1 + 1, 2):
-        u = ss(f0, f1, f)
-        c = Vector((lerp(tp.x + 0.6, tp.x + 3.5, u), lerp(tp.y - 3.2, tp.y + 1.5, u),
-                    lerp(s["crane"]["z_from"], s["crane"]["z_to"], u)))
-        tg = (tp + Vector((0, 0, 1.75))).lerp(car + Vector((0, 0, 3.0)), ss(f0, f0 + 260, f))
-        look(cam, c, tg, 0.0, f)
-    cam.data.dof.focus_distance = 25.0
-    cam.data.dof.aperture_fstop = 8.0
-    radius_keys.append((f0, C.line_radius_for(32, 3.5, 2.6)))
-    radius_keys.append((f0 + 200, C.line_radius_for(32, 20.0, 2.4)))
+    # V — la raffica: da dietro il Trombettiere, gru laterale; nel tempo fermo la camera continua a muoversi
+    s, f0, f1 = shot("V")
+    cam = cams["V"] = make_cam("CAM_08", 32, 4.0, col)
+    cam.data.dof.focus_object = focus_empty("FUOCO_08", rig_u, "head", col, 0.0)
+    tp, up_ = T.trk.pos3(1700), U.trk.pos3(1800)
+    keys = [(f0, tp + V((-2.3, -1.4, 1.62)), up_ + V((-0.5, 0.4, 1.45))),
+            (1700, tp + V((-2.1, -1.6, 1.70)), up_ + V((-0.5, 0.4, 1.45))),
+            (1830, tp + V((2.5, -5.0, 3.2)), up_ + V((-2.5, 0.3, 1.3))),
+            (FRZ0, tp + V((7.5, -5.3, 2.6)), up_ + V((0.6, 0.5, 1.35))),
+            (f1, tp + V((11.2, -3.9, 1.9)), up_ + V((1.8, 0.5, 1.45)))]
+    for f in range(f0, f1 + 1):
+        pos, tg = catmull(keys, f)
+        look(cam, pos, tg, 0.0, f)
+    rk.append((f0, C.line_radius_for(32, 7.0, 2.4)))
+    rk.append((1830, C.line_radius_for(32, 6.0, 2.4)))
 
-    # VI — profilo a due 95mm contro le luci della giostra, carrello in avanti
-    s = SHOTS["VI"]
-    cam = cams["VI"] = make_cam("CAM_09", 95, s["fstop"], col)
-    f0, f1 = s["frames"]
-    mid = Vector((0.0, 33.2, 1.62))
-    cam.data.dof.focus_object = watch
-    for f in range(f0, f1 + 1, 4):
-        u = ss(f0, f1, f)
-        dist = 6.6 - s["travel_m"] * u
-        look(cam, mid + Vector((0.0, -dist, -0.05)), mid + Vector((0, 0, -0.02)), 0.0, f)
-    radius_keys.append((f0, C.line_radius_for(95, 6.0, 2.4)))
+    # VI — nel tempo fermo: carrello che accompagna la Donna fino all'orologio e verso la tromba
+    s, f0, f1 = shot("VI")
+    cam = cams["VI"] = make_cam("CAM_09", s["lens_mm"], s["fstop"], col)
+    cam.data.dof.focus_object = focus_empty("FUOCO_09", rig_d, "head", col, 0.0)
+    keys = [(f0, V((8.6, 11.2, 1.45)), V((7.9, 20.0, 1.5))),
+            (2140, V((8.0, 12.2, 1.5)), V((8.4, 16.8, 1.45))),
+            (2250, V((7.0, 12.8, 1.5)), V((8.6, 16.4, 1.4))),
+            (2330, V((5.6, 13.6, 1.5)), V((8.0, 15.7, 1.5))),
+            (f1, V((5.0, 14.2, 1.55)), V((7.9, 15.6, 1.6)))]
+    for f in range(f0, f1 + 1):
+        pos, tg = catmull(keys, f)
+        look(cam, pos, tg, 0.0, f)
+    rk.append((f0, C.line_radius_for(50, 4.5, 2.4)))
 
-    # VII — zenitale a piombo, salita 5 -> 24 m con rotazione di 38°
-    s = SHOTS["VII"]
+    # VII — zenitale sulla rosa dei venti: le tre figure come lancette
+    s, f0, f1 = shot("VII")
     cam = cams["VII"] = make_cam("CAM_10", 28, s["fstop"], col)
-    f0, f1 = s["frames"]
     zc = s["zenith"]
-    for f in range(f0, f1 + 1, 2):
-        u = ss(f0, f1, f)
-        z = lerp(zc["z_from"], zc["z_to"], u)
-        cx, cy = 0.0, lerp(33.2, 21.0, u)
-        cam.location = (cx, cy, z)
-        cam.rotation_mode = "XYZ"
+    cam.rotation_mode = "XYZ"
+    for f in range(f0, f1 + 1):
+        u = M.ss(f0 - 20, f1 + 20, f)
+        cam.location = (RC.x + 1.0, RC.y, M.lerp(16.0, 30.0, u))
         cam.rotation_euler = (0.0, 0.0, math.radians(zc["rotate_deg"] * u))
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_euler", frame=f)
     cam.data.dof.use_dof = False
-    radius_keys.append((f0, C.line_radius_for(28, 5.0, 2.6)))
-    radius_keys.append((f1, C.line_radius_for(28, 24.0, 2.2)))
+    rk.append((f0, C.line_radius_for(28, 16.0, 2.4)))
+    rk.append((f1, C.line_radius_for(28, 30.0, 2.2)))
 
-    # VIII — quadro fisso pittorico sull'orizzonte e la giostra
-    s = SHOTS["VIII"]
-    cam = cams["VIII"] = make_cam("CAM_11", 40, s["fstop"], col)
-    look(cam, (6.0, 33.6, 1.85), (car.x, car.y, 2.6))
-    cam.data.dof.focus_distance = 33.0
-    radius_keys.append((s["frames"][0], C.line_radius_for(40, 30.0, 2.0)))
+    # VIII — da dietro la coppia alla balaustra: il molo con la tromba e la giostra illuminata
+    s, f0, f1 = shot("VIII")
+    cam = cams["VIII"] = make_cam("CAM_11", 28, 8.0, col)
+    look(cam, (2.5, 27.5, 1.75), (-3.0, 45.0, 2.4))
+    cam.data.dof.focus_distance = 6.0
+    rk.append((f0, C.line_radius_for(28, 8.0, 2.2)))
 
-    # marker -> camera (stacchi netti)
     sc.timeline_markers.clear()
     for sid, cam in cams.items():
         m = sc.timeline_markers.new(sid, frame=SHOTS[sid]["frames"][0])
         m.camera = cam
     sc.camera = cams["I"]
-    # spessore del tratto per inquadratura (costante entro lo shot, lineare nelle salite)
-    for f, r in sorted(radius_keys):
+    for f, r in sorted(rk):
         lam.radius = r
         lam.keyframe_insert("radius", frame=f)
     ob = bpy.data.objects["LineArt_China"]
-    ad = ob.animation_data
-    if ad and ad.action:
-        for fc in _fcurves(ob):
-            for kp in fc.keyframe_points:
-                kp.interpolation = "CONSTANT"
-                if SHOTS["VII"]["frames"][0] <= kp.co.x < SHOTS["VII"]["frames"][1] or \
-                        SHOTS["V"]["frames"][0] <= kp.co.x < SHOTS["V"]["frames"][1]:
-                    kp.interpolation = "LINEAR"
-    # luci-chiave per i volti in controluce (ECU Donna e profilo a due)
-    lc = bpy.data.collections["LUCI"]
-    kd = bpy.data.objects.new("chiave_volto_donna", bpy.data.lights.new("chiave_volto_donna", "SPOT"))
-    kd.data.spot_size = math.radians(30)
-    kd.data.color = C.hexrgb("#ffd2a6")[:3]
-    kd.data.shadow_soft_size = 0.4
-    lc.objects.link(kd)
-    look(kd, (0.35, 31.6, 1.95), (0.8, 33.4, eye_d))
+    for fcv in _fcurves(ob):
+        for kp in fcv.keyframe_points:
+            kp.interpolation = "CONSTANT"
+            if SHOTS["VII"]["frames"][0] <= kp.co.x < SHOTS["VII"]["frames"][1]:
+                kp.interpolation = "LINEAR"
+    # luce-chiave morbida per la Donna e la coppia nel tempo fermo e nella scelta
     k2 = bpy.data.objects.new("chiave_coppia", bpy.data.lights.new("chiave_coppia", "AREA"))
     k2.data.size = 2.0
     k2.data.color = C.hexrgb("#ffc99a")[:3]
-    lc.objects.link(k2)
-    look(k2, (0.0, 30.2, 2.4), (0.0, 33.2, 1.6))
-    for light, on in ((kd, [(1081, 1200)]), (k2, [(2041, 2880)])):
-        light.data.energy = 0.0
-        light.data.keyframe_insert("energy", frame=1)
-        for a, b in on:
-            light.data.energy = 0.0
-            light.data.keyframe_insert("energy", frame=a - 1)
-            light.data.energy = 140.0 if light is kd else 260.0
-            light.data.keyframe_insert("energy", frame=a)
-            light.data.keyframe_insert("energy", frame=b)
-            light.data.energy = 0.0
-            light.data.keyframe_insert("energy", frame=min(b + 1, F_END))
-        for fc in _fcurves(light.data):
-            for kp in fc.keyframe_points:
+    bpy.data.collections["LUCI"].objects.link(k2)
+    look(k2, (5.2, 13.0, 2.8), (8.2, 15.9, 1.5))
+    a, b = SHOTS["VI"]["frames"][0], SHOTS["VII"]["frames"][1]
+    for f, e in ((1, 0), (a - 1, 0), (a, 260), (b, 260), (b + 1, 0)):
+        k2.data.energy = e
+        k2.data.keyframe_insert("energy", frame=f)
+    for lt in (k2,) + tuple(o for o in bpy.data.objects if o.name == "chiave_volto_tromb"):
+        for fcv in _fcurves(lt.data):
+            for kp in fcv.keyframe_points:
                 kp.interpolation = "CONSTANT"
     return cams
 
@@ -814,19 +1012,25 @@ def _fcurves(idb):
 def main():
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "cache" / "set.blend"))
     C.enable_addons()
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
     ink = bpy.data.collections["INK"]
     acts = {}
     for key in ("uomo", "donna", "trombettiere"):
         act = A.build_actor(key, ink)
         P.prep(act.rig)
         acts[key] = act
-        print("attore", key)
-    watch = build_props(acts)
-    perfs = {"uomo": perform_uomo(acts["uomo"]), "donna": perform_donna(acts["donna"]),
-             "trombettiere": perform_trombettiere(acts["trombettiere"])}
-    print("recitazione animata")
-    build_cameras(acts, perfs, watch)
-    print("camere pronte")
+        print("attore", key, flush=True)
+    build_props(acts)
+    gust_k = [(1, 1.0), (1700, 1.0), (1716, 2.6), (2449, 2.6), (2560, 1.0)]
+    freeze_cloth(acts["uomo"], [(FRZ0, FRZ1)], gust_k)
+    freeze_cloth(acts["trombettiere"], [(FRZ0, FRZ1)], [(1, 1.0)])
+    freeze_cloth(acts["donna"], FREEZES["donna"], [(1, 1.0), (2449, 1.0), (2458, 2.8), (2540, 2.8), (2620, 1.0)])
+    A2 = perform_all(acts)
+    print("recitazione animata", flush=True)
+    hat_flight(A2["uomo"])
+    gust(A2["trombettiere"])
+    build_cameras(acts, A2)
+    print("camere pronte", flush=True)
     sc = bpy.context.scene
     sc.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "La_Soglia_del_Vento.blend"))

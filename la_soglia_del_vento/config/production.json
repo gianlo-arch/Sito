@@ -286,7 +286,7 @@
           ],
           "to": [
             0.0,
-            -3.0
+            -0.55
           ],
           "action": "corsa"
         },
@@ -297,7 +297,7 @@
           ],
           "at": [
             0.0,
-            -3.0
+            -0.55
           ],
           "facing": 0,
           "action": "spinge_portale"
@@ -309,7 +309,7 @@
           ],
           "from": [
             0.0,
-            -3.0
+            -0.55
           ],
           "to": [
             0.0,
@@ -458,12 +458,12 @@
         1062
       ],
       "hat_off": {
-        "frame": 1720,
+        "frame": 1928,
         "land": [
-          10.8,
-          16.6
+          10.6,
+          16.9
         ],
-        "land_frame": 2520
+        "land_frame": 2492
       },
       "watch": {
         "out_frames": [
@@ -583,7 +583,7 @@
             8.4,
             17.0
           ],
-          "facing": 160,
+          "facing": 205,
           "action": "prende_orologio"
         },
         {
@@ -1090,7 +1090,7 @@
           "campana_tubolare@361",
           "crescendo_archi",
           "timpano",
-          "cigolio_portale@240-420",
+          "cigolio_portale@250-330",
           "vento_marino_stereo"
         ]
       },
@@ -1361,11 +1361,11 @@
       },
       {
         "f": 1700,
-        "b": "Squillo: la tromba scatena il vento di ponente. Carte, polvere, il cappello vola via; l'uomo e' spinto indietro."
+        "b": "Squillo: la tromba scatena il vento di ponente. Carte e polvere investono l'uomo, che e' spinto indietro."
       },
       {
         "f": 1880,
-        "b": "L'uomo estrae l'orologio e lo apre: lampo d'oro."
+        "b": "L'uomo estrae l'orologio e lo apre; la raffica gli strappa il cappello. Lampo d'oro."
       },
       {
         "f": 1950,

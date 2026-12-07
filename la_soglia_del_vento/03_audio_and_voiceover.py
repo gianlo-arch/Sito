@@ -1210,6 +1210,138 @@ def build_sfx():
     return sfx * g
 
 
+# ============================================================================= SFX v2 «Il duello»
+
+def build_sfx_duel():
+    """Passi presi dal ciclo del passo reale degli attori (lib/motion.py), spinta al portale, raffica della
+    tromba, cappello, orologio, tempo fermo (silenzio + armonico di vetro) e ripartenza.
+    Ritorna (mondo, fuori_dal_tempo): il primo si zittisce nel tempo fermo, il secondo no."""
+    import bpy  # noqa: F401  (rende disponibile mathutils)
+    from mathutils import Vector
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from lib import motion as MO
+    log("SFX duello: passi, portale, raffica, orologio, tempo fermo")
+    st = CFG["story"]
+    fz0, fz1 = st["freeze"]
+    F_END = CFG["format"]["frame_end"]
+    tz0, tz1 = f2s(fz0), f2s(fz1 + 1)
+    world, free, room = np.zeros((2, N)), np.zeros((2, N)), np.zeros((2, N))
+    r = rng_for(30)
+
+    def step_sound(heavy):
+        n = int(0.18 * SR)
+        k = np.arange(n)
+        x = r.standard_normal(n) * np.exp(-k / (0.010 * SR))
+        heel = filt(sos_bp(90, 1100), x)
+        scuff = filt(sos_bp(1600, 6500), r.standard_normal(n)) * np.exp(-k / (0.035 * SR)) * 0.4
+        thump = resonator(x, 65 + 35 * heavy, 5) * 0.6 * heavy
+        y = heel + scuff + thump
+        return y / (np.max(np.abs(y)) + 1e-9)
+
+    act_vi0 = next(a for a in CFG["acts"] if a["id"] == "VI")["frames"][0]
+    for key, heavy, base in (("uomo", 0.55, 0.10), ("trombettiere", 1.0, 0.075), ("donna", 0.15, 0.06)):
+        frz = (fz0, fz1) if key != "donna" else (fz0, act_vi0 - 1)
+        trk = MO.Track(CFG["actors"][key]["blocking"], Vector(st["rose_center"]), st["duel_radius_m"], FPS,
+                       F_END, 0.9, freeze=frz)
+        for f in range(2, F_END + 1):
+            if trk.w[f] < 0.25 or f in trk.cut:
+                continue
+            if np.floor(trk.phase[f - 1] * 2) == np.floor(trk.phase[f] * 2):
+                continue
+            p, spd = trk.p[f], trk.vel[f].length
+            amp = base * (0.55 + 0.6 * min(1.0, spd / 2.6)) * r.uniform(0.85, 1.1)
+            sig = to_stereo(step_sound(heavy) * amp, float(np.clip(p.x / 12.0, -0.8, 0.8)))
+            bus = free if (key == "donna" and fz0 <= f <= fz1) else world
+            place(bus, sig, f2s(f))
+            if p.y < 0.5:      # corridoio: coda riverberante
+                place(room, sig * 0.9, f2s(f))
+
+    # spallata al portale: tonfo di legno + ferramenta
+    n = int(0.9 * SR)
+    x = r.standard_normal(n) * np.exp(-np.arange(n) / (0.02 * SR))
+    door = resonator(x, 105, 8) + 0.6 * resonator(x, 230, 10) + 0.25 * resonator(x, 1900, 30)
+    door /= np.max(np.abs(door))
+    t_door = f2s(CFG["set"]["portal"]["open_frames"][0] + 4)
+    place(world, to_stereo(door * 0.32, 0.05), t_door)
+    place(room, to_stereo(door * 0.3, 0.05), t_door)
+
+    # raffica della tromba: ruggito che cresce, si taglia di netto nel tempo fermo, riparte e si placa
+    t = np.arange(N) / SR
+    b0 = f2s(CFG["actors"]["trombettiere"]["trumpet"]["blow_frames"][0])
+    env = np.clip((t - b0) / 0.35, 0, 1) ** 1.5 * (t < tz0)
+    env += (t >= tz1) * np.exp(-np.maximum(t - tz1, 0) / 1.6)
+    gust = 0.55 + 0.45 * np.clip(0.5 + 0.5 * smooth_noise(N, 0.9, r), 0, 1)
+    nz = r.standard_normal(N)
+    roar = filt(sos_bp(70, 2600), nz) + 0.5 * resonator(nz, 880, 25) * gust + 0.35 * resonator(nz, 1320, 30) * gust
+    flutter = filt(sos_bp(2200, 7500), r.standard_normal(N)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 13 * t)))
+    blast = (roar * 0.30 + flutter * 0.07) * env * gust
+    world += np.vstack([blast * 0.9, blast * 1.0])
+    # cappello strappato via
+    th = f2s(CFG["actors"]["uomo"]["hat_off"]["frame"])
+    n = int(0.6 * SR)
+    sw = filt(sos_bp(500, 3000), r.standard_normal(n)) * np.sin(np.linspace(0, np.pi, n)) ** 2
+    place(world, to_stereo(sw * 0.12, 0.4), th)
+
+    def click(amp):
+        n = int(0.05 * SR)
+        y = r.standard_normal(n) * np.exp(-np.arange(n) / (0.002 * SR))
+        y = resonator(y, 3600, 25) + 0.7 * resonator(y, 5400, 30)
+        return y / np.max(np.abs(y)) * amp
+
+    def chime(amp, dur=3.5):
+        n = int(dur * SR)
+        k = np.arange(n) / SR
+        y = sum(a * np.sin(2 * np.pi * fr * k) * np.exp(-k / d)
+                for fr, a, d in ((1568.0, 1.0, 1.6), (2349.3, 0.6, 1.1), (3136.0, 0.35, 0.8), (4186.0, 0.15, 0.5)))
+        return y * amp * np.clip(k / 0.004, 0, 1)
+
+    t_open = f2s(CFG["actors"]["uomo"]["watch"]["open_frame"])
+    place(world, to_stereo(click(0.12), 0.3), t_open - 0.02)
+    place(free, to_stereo(chime(0.06), 0.2), t_open)
+    # tempo fermo: armonico di vetro sospeso (A5-A6-E7) con tremolo lento
+    k = (t >= tz0) & (t < tz1)
+    tone = (0.5 * np.sin(2 * np.pi * 880 * t) + 0.35 * np.sin(2 * np.pi * 1760 * t) + 0.2 * np.sin(2 * np.pi * 2637 * t))
+    trem = 0.75 + 0.25 * np.sin(2 * np.pi * 0.3 * t)
+    e = np.clip((t - tz0) / 1.5, 0, 1) * np.clip((tz1 - t) / 0.4, 0, 1) * k
+    free += np.vstack([tone * trem * e, tone * (1.5 - trem) * e]) * 0.018
+    # la Donna chiude l'orologio: scatto + risucchio al contrario fino alla ripartenza
+    t_close = f2s(2420)
+    place(free, to_stereo(click(0.10), -0.1), t_close)
+    n = int((tz1 - t_close) * SR)
+    sw = filt(sos_bp(300, 5000), r.standard_normal(n)) * np.linspace(0, 1, n) ** 3
+    place(free, to_stereo(sw * 0.16, 0.0), t_close)
+    ir = make_ir(rt60=1.4, length=2.0, predelay=0.01, rng=rng_for(8003), hf_ratio=0.5)
+    world += 0.5 * convolve_stereo(room, ir)
+    return world, free
+
+
+def freeze_mask():
+    """1 fuori dal tempo fermo, 0 dentro (rampe di 25 ms): il mondo si zittisce."""
+    fz0, fz1 = CFG["story"]["freeze"]
+    t = np.arange(N) / SR
+    a, b = f2s(fz0), f2s(fz1 + 1)
+    return np.clip(np.maximum((a - t) / 0.025, (t - b) / 0.025), 0, 1)
+
+
+def music_freeze_env():
+    """La tromba della partitura è quella del Trombettiere: si ferma col tempo e la musica riprende all'Atto VI."""
+    fz0 = CFG["story"]["freeze"][0]
+    a = f2s(fz0)
+    vi = S[5]["t0"]
+    return undb(keyframes([(0, 0), (a - 0.03, 0), (a + 0.02, -60), (vi - 0.6, -60), (vi + 0.4, -2), (DUR, -2)]))
+
+
+def write_cartelli():
+    """Niente voce narrante: i due cartelli della storia come sottotitoli."""
+    os.makedirs(os.path.dirname(SUBS_PATH), exist_ok=True)
+    with open(SUBS_PATH, "w", encoding="utf-8") as f:
+        for i, k in enumerate(CFG["story"]["cartelli"], 1):
+            a, b = f2s(k["frames"][0]), k["frames"][1] / FPS
+            f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{k['text']}\n\n")
+    return CFG["story"]["cartelli"]
+
+
 # ============================================================================= MIX / QA
 
 def duck_curve(vo):
@@ -1319,10 +1451,14 @@ def spectrogram_png(mix, music, sfx, vo, lines, path):
 def main():
     os.makedirs(VO_DIR, exist_ok=True)
     vo, lines = build_voiceover()
-    events = write_srt(lines)
+    events = write_srt(lines) if VO_CFG.get("enabled", True) else write_cartelli()
     log(f"SRT: {len(events)} sottotitoli -> {SUBS_PATH}")
     music = build_music(lines)
     sfx = build_sfx()
+    if "story" in CFG:
+        duel_world, duel_free = build_sfx_duel()
+        sfx = (sfx + duel_world) * freeze_mask() + duel_free
+        music = music * music_freeze_env()
 
     # section level report (pre-duck)
     log("Livelli RMS musica per sezione (pre-ducking):")
