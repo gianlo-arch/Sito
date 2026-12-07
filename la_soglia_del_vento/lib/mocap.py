@@ -215,10 +215,13 @@ def pose(phase, run, k):
         a["gap"] = 0.0
     P = a["pelvis"]
     Pi = P.inverted()
+    # passi corti (girarsi sul posto, partenze): anche la flessione del ginocchio cala, altrimenti il piede
+    # schizza indietro e in alto come in una falcata piena; a k=0 resta un passetto alto ~6 cm
+    kb = min(1.0, 0.5 + 0.8 * k)
     for side in ("L", "R"):
         th, sh = a[f"thigh.{side}"], a[f"shin.{side}"]
         th2 = P @ scale_rot(Pi @ th, k)
         # il ginocchio segue la coscia scalata; il piede tiene l'orientamento del mocap (piatto in appoggio)
-        a[f"thigh.{side}"], a[f"shin.{side}"] = th2, th2 @ th.inverted() @ sh
+        a[f"thigh.{side}"], a[f"shin.{side}"] = th2, th2 @ scale_rot(th.inverted() @ sh, kb)
     a["off"] = a["off"] * min(1.0, k)
     return a
