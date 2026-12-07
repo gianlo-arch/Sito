@@ -162,7 +162,18 @@ def master():
     fo0 = (CFG["format"]["fade_out"][0] - 1) / FPS
     fo_d = (CFG["format"]["fade_out"][1] - CFG["format"]["fade_out"][0] + 1) / FPS
     fi_d = (CFG["format"]["fade_in"][1] - CFG["format"]["fade_in"][0] + 1) / FPS
-    vf = (f"noise=alls=3:allf=t,vignette=angle=PI/5:mode=forward,"
+    cards = ""
+    font = "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"
+    for k in CFG.get("story", {}).get("cartelli", []):
+        a, b = (k["frames"][0] - 1) / FPS, k["frames"][1] / FPS
+        al = f"if(lt(t,{a + 0.7:.3f}),(t-{a:.3f})/0.7,if(gt(t,{b - 0.7:.3f}),({b:.3f}-t)/0.7,1))"
+        lines = k["text"].split("\n")
+        for i, line in enumerate(lines):
+            y = f"h*0.78+{i}*th*1.35-{len(lines) - 1}*th*0.675"
+            cards += (f"drawtext=fontfile={font}:text='{line}':fontsize=46:fontcolor=0xf3e6cc:"
+                      f"shadowcolor=0x16121c@0.8:shadowx=2:shadowy=2:x=(w-tw)/2:y={y}:"
+                      f"enable='between(t,{a:.3f},{b:.3f})':alpha='{al}',")
+    vf = (f"noise=alls=3:allf=t,vignette=angle=PI/5:mode=forward,{cards}"
           f"fade=t=in:st=0:d={fi_d:.4f}:color=0x16121c,fade=t=out:st={fo0:.4f}:d={fo_d:.4f}:color=0x16121c,"
           f"format=yuv420p")
     out = (ROOT / CFG["paths"]["final"]).resolve()

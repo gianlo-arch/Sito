@@ -29,7 +29,7 @@ sezioni e seed (`seeds.music` = 7108) sono letti da `config/production.json`. Tu
    dopo VO4.
 7. 1:42-2:00 Gm - Asus4 - A - **Re maggiore add6** (D-F#-A-B) con archi, chitarra e fischio in maggiore;
    onde del mare (rumore filtrato con swell, stereo); campana finale a 112.0 s; tutto a
-   silenzio entro 119.8 s (ultimo campione > -90 dBFS: 119.18 s).
+   silenzio entro 119.8 s (ultimo campione > -90 dBFS: 119.189 s).
 Fade-in globale di 1.0 s. Riverbero a convoluzione (IR sintetica di rumore decrescente,
 RT60 3.0 s per la musica, 0.35 s per la stanza dell'orologio).
 
@@ -44,17 +44,13 @@ de-esser dinamico 5.2-7.9 kHz, compressione 2.5:1, riverbero stanza grande ~1.1 
 
 | VO | cue s | inizio s | fine s | durata s | limite s | length-scale | esito |
 |---|---|---|---|---|---|---|---|
-| VO1 | 4.000 | 4.000 | 10.405 | 6.41 | 34.75 | 1.120 | ok |
-| VO2 | 35.000 | 35.000 | 41.895 | 6.89 | 70.75 | 1.120 | ok |
-| VO3 | 71.000 | 71.000 | 79.045 | 8.04 | 88.75 | 1.120 | ok |
-| VO4 | 89.000 | 89.000 | 94.130 | 5.13 | 113.75 | 1.120 | ok |
-| VO5 | 114.000 | 114.000 | 116.510 | 2.51 | 119.00 | 1.120 | ok |
+
 
 ## Misure
-- Mix integrato (ffmpeg ebur128): **-17.0 LUFS**, LRA 11.6 LU,
-  true peak -1.8 dBFS; picco campione -1.82 dBFS.
-- Stem: music -18.1 LUFS, sfx -30.7 LUFS,
-  vo -16.7 LUFS.
+- Mix integrato (ffmpeg ebur128): **-17.0 LUFS**, LRA 17.6 LU,
+  true peak -1.3 dBFS; picco campione -1.31 dBFS.
+- Stem: music -17.7 LUFS, sfx -21.7 LUFS,
+  vo -70.0 LUFS.
 - Mastering a -14.0 LUFS / -1.0 dBTP
   lasciato all'agente successivo (qui headroom).
 

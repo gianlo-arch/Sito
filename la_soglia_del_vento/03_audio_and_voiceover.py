@@ -1335,11 +1335,13 @@ def music_freeze_env():
 def write_cartelli():
     """Niente voce narrante: i due cartelli della storia come sottotitoli."""
     os.makedirs(os.path.dirname(SUBS_PATH), exist_ok=True)
+    events = [(f2s(k["frames"][0]), k["frames"][1] / FPS, k["text"].replace("\n", " "))
+              for k in CFG["story"]["cartelli"]]
     with open(SUBS_PATH, "w", encoding="utf-8") as f:
         for i, k in enumerate(CFG["story"]["cartelli"], 1):
-            a, b = f2s(k["frames"][0]), k["frames"][1] / FPS
+            a, b = events[i - 1][:2]
             f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{k['text']}\n\n")
-    return CFG["story"]["cartelli"]
+    return events
 
 
 # ============================================================================= MIX / QA

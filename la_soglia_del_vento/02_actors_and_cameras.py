@@ -379,7 +379,7 @@ class Act2:
             if u < sf:
                 k = u / sf
                 hip_n = 1 - 2 * k
-                knee_n = 0.12 * math.sin(math.pi * k)
+                knee_n = 0.0
                 foot = -12.0 * M.ss(0.75, 1.0, k)
             else:
                 k = (u - sf) / (1 - sf)
