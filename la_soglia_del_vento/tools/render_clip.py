@@ -30,9 +30,15 @@ def main():
     bpy.ops.render.render(animation=True)
     fps = m04.FPS
     audio = ROOT / m04.CFG["music"]["output"]
+    src, vf = out, "format=yuv420p"
+    if "--fx" in sys.argv:   # segni d'inchiostro e grana/vignetta come nel master
+        from lib import ink_fx
+        src = Path(str(out) + "_fx")
+        ink_fx.run(m04.CFG["ink_fx"], ROOT / "cache" / "fx_track.json", out, src, range(a, b + 1))
+        vf = "noise=alls=3:allf=t,vignette=angle=PI/5:mode=forward,format=yuv420p"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-start_number", str(a),
-                    "-i", str(out / "%04d.png"), "-ss", f"{(a - 1) / fps:.3f}", "-t", f"{(b - a + 1) / fps:.3f}",
-                    "-i", str(audio), "-map", "0:v", "-map", "1:a", "-vf", "format=yuv420p",
+                    "-i", str(src / "%04d.png"), "-ss", f"{(a - 1) / fps:.3f}", "-t", f"{(b - a + 1) / fps:.3f}",
+                    "-i", str(audio), "-map", "0:v", "-map", "1:a", "-vf", vf,
                     "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "160k",
                     "-shortest", str(out) + ".mp4"], check=True)
     print("CLIP", str(out) + ".mp4")

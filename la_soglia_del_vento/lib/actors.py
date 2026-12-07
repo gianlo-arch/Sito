@@ -17,9 +17,7 @@ DESIGNS = {
         "macro": {"gender": 1.0, "age": 0.62, "muscle": 0.62, "weight": 0.42, "proportions": 0.8,
                   "height": 0.68, "cupsize": 0.5, "firmness": 0.5,
                   "race": {"asian": 0.0, "caucasian": 0.92, "african": 0.08}},
-        "face": {"nose/nose-hump-incr": 0.55, "nose/nose-scale-vert-incr": 0.35, "nose/nose-point-width-decr": 0.3,
-                 "chin/chin-prominent-incr": 0.45, "chin/chin-width-incr": 0.3, "head/head-rectangular": 0.5,
-                 "cheek/l-cheek-bones-incr": 0.5, "cheek/r-cheek-bones-incr": 0.5,
+        "face": {"chin/chin-prominent-incr": 0.3, "head/head-rectangular": 0.35,
                  "cheek/l-cheek-volume-decr": 0.45, "cheek/r-cheek-volume-decr": 0.45,
                  "eyebrows/eyebrows-trans-down": 0.35, "eyebrows/eyebrows-trans-forward": 0.4,
                  "forehead/forehead-temple-decr": 0.3, "mouth/mouth-lowerlip-volume-decr": 0.2,
@@ -32,10 +30,7 @@ DESIGNS = {
         "macro": {"gender": 0.0, "age": 0.48, "muscle": 0.45, "weight": 0.4, "proportions": 0.85,
                   "height": 0.55, "cupsize": 0.45, "firmness": 0.6,
                   "race": {"asian": 0.1, "caucasian": 0.85, "african": 0.05}},
-        "face": {"nose/nose-scale-horiz-decr": 0.3, "nose/nose-point-up": 0.25, "nose/nose-volume-decr": 0.25,
-                 "chin/chin-width-decr": 0.3, "head/head-oval": 0.6, "cheek/l-cheek-bones-incr": 0.35,
-                 "cheek/r-cheek-bones-incr": 0.35, "mouth/mouth-upperlip-volume-incr": 0.35,
-                 "mouth/mouth-lowerlip-volume-incr": 0.3, "mouth/mouth-cupidsbow-incr": 0.4,
+        "face": {"nose/nose-point-up": 0.35, "head/head-oval": 0.6, "mouth/mouth-cupidsbow-incr": 0.4,
                  "eyebrows/eyebrows-angle-up": 0.2, "neck/neck-scale-horiz-decr": 0.25},
         "skin": ("#f7d5bc", "#dda58c", "#946166"), "lips": "#b23a48", "blush": 0.22,
         "brow": "#3a2620", "hair": ("#4a2c22", "#2e1a16", "#160d10"), "iris": ("#6b5236", "#2f2116"),
@@ -45,7 +40,7 @@ DESIGNS = {
         "macro": {"gender": 1.0, "age": 0.8, "muscle": 0.45, "weight": 0.62, "proportions": 0.6,
                   "height": 0.42, "cupsize": 0.5, "firmness": 0.5,
                   "race": {"asian": 0.0, "caucasian": 0.95, "african": 0.05}},
-        "face": {"nose/nose-volume-incr": 0.5, "nose/nose-point-down": 0.3, "head/head-round": 0.5,
+        "face": {"nose/nose-point-down": 0.3, "head/head-round": 0.5,
                  "cheek/l-cheek-volume-incr": 0.4, "cheek/r-cheek-volume-incr": 0.4},
         "skin": ("#e6b898", "#c48a70", "#80524f"), "lips": "#a3695e", "blush": 0.15,
         "brow": "#8d8580", "hair": ("#9a938e", "#5d5753", "#2a2629"), "iris": ("#55606a", "#272d33"),
@@ -63,8 +58,20 @@ EXPRESSIONS = ["eye-left-closure", "eye-right-closure", "eye-left-opened-up", "e
                "mouth-pursing", "mouth-retraction", "mouth-upward-retraction", "neck-platysma",
                "nose-compression", "nose-depression", "nose-left-dilatation", "nose-left-elevation",
                "nose-right-dilatation", "nose-right-elevation"]
-# occhi un po' più grandi: grandi occhi a mandorla, leggibili da lontano (e nel registro di Botticelli)
-EYE_SCALE = {"uomo": 0.3, "donna": 0.45, "trombettiere": 0.25}
+# v6, disegno da anime: occhi grandi e un po' più bassi nel viso, naso e bocca piccoli, mento a punta,
+# zigomi lisci, fronte più alta, gambe più lunghe. Il carattere resta nella forma della testa, nell'età,
+# nei colori, nelle ciocche e nel cappello.
+EYE_SCALE = {"uomo": 0.8, "donna": 1.0, "trombettiere": 0.55}
+ANIME_FACE = {
+    "eyes/{s}-eye-height2-incr": 0.6, "eyes/{s}-eye-trans-down": 0.3,
+    "nose/nose-scale-horiz-decr": 0.6, "nose/nose-scale-vert-decr": 0.35, "nose/nose-volume-decr": 0.7,
+    "nose/nose-flaring-decr": 0.6, "nose/nose-scale-depth-decr": 0.35, "nose/nose-point-width-decr": 0.5,
+    "mouth/mouth-scale-horiz-decr": 0.4, "mouth/mouth-lowerlip-volume-decr": 0.3,
+    "chin/chin-width-decr": 0.45, "chin/chin-triangle": 0.5,
+    "cheek/{s}-cheek-bones-decr": 0.5, "forehead/forehead-scale-vert-incr": 0.3,
+    "legs/lowerlegs-height-incr": 0.35, "legs/{s}-upperleg-scale-vert-incr": 0.3,
+}
+ANIME_AMT = {"uomo": 1.0, "donna": 1.1, "trombettiere": 0.6}
 
 HAND_PREFIX = ("wrist", "finger", "metacarpal")
 FOOT_PREFIX = ("foot", "toe")
@@ -313,6 +320,10 @@ def build_actor(key, col_parent=None):
     face = dict(d["face"])
     for sd in ("l", "r"):
         face[f"eyes/{sd}-eye-scale-incr"] = EYE_SCALE.get(key, 0.0)
+    for t, w in ANIME_FACE.items():
+        for sd in (("l", "r") if "{s}" in t else (None,)):
+            n = t.format(s=sd) if sd else t
+            face[n] = min(1.0, face.get(n, 0.0) + w * ANIME_AMT[key])
     for t, w in face.items():
         if w > 0.0:
             TargetService.load_target(base, str(TARGETS / f"{t}.target.gz"), weight=w)
@@ -385,6 +396,12 @@ def build_actor(key, col_parent=None):
             p.material_index = 1
         p.use_smooth = True
     _add_mods(base, subsurf=2)
+    # china da anime sul corpo: solo sagoma e intersezioni, niente pieghe "anatomiche" sul viso
+    try:
+        base.lineart.use_crease_override = True
+        base.lineart.crease_threshold = math.radians(70)
+    except AttributeError:
+        pass
 
     # occhi
     for side, c in (("L", eye_l), ("R", eye_r)):
@@ -534,6 +551,7 @@ def _build_costume(act, d, srcs):
     srcs.pop("hair", None)
     if d["hair_style"] == "chignon":
         _chignon(act, hair_mat)
+    _locks(act, hair_mat, LOCKS[key])
 
     # cappello
     top_z = max(v.co.z for v in act.body.data.vertices)
@@ -551,6 +569,110 @@ def _build_costume(act, d, srcs):
                                                 (0.10, 0.01)], col)
         _hat_place(act, [crown, brim], top_z - 0.075, C.toon_material("BOWLER", "#1f1b1d", "#141113", "#09080a"),
                    band=None, scale_y=1.15)
+
+
+# ciocche da anime: lame affusolate che spuntano dall'attaccatura (frangia, basette, nuca)
+# (gruppo, numero, lunghezza m, larghezza m, arco orizzontale in gradi, altezza della radice rispetto agli occhi)
+LOCKS = {
+    "uomo": [("frangia", 7, 0.085, 0.030, (-55, 55), 0.060, 0.55),
+             ("basette", 4, 0.070, 0.026, (-100, -70, 70, 100), 0.035, 0.2),
+             ("nuca", 6, 0.075, 0.034, (130, 230), 0.02, 0.1)],
+    "donna": [("frangia", 9, 0.105, 0.030, (-60, 60), 0.062, 0.7),
+              ("ciocche_viso", 2, 0.200, 0.034, (-82, 82), 0.045, 0.15)],
+    "trombettiere": [("basette", 6, 0.055, 0.026, (-110, -75, 75, 110), 0.03, 0.15),
+                     ("nuca", 5, 0.06, 0.03, (140, 220), 0.02, 0.05)],
+}
+
+
+def _locks(act, mat, spec):
+    """Ciocche di capelli a lama (sezione a rombo appiattita, punta aguzza) posate su un ellissoide che
+    approssima la testa; la frangia scende sulla fronte e si apre ai lati, come nel disegno anime."""
+    import random
+    rng = random.Random(C.CFG["seeds"]["global"] + len(act.name))
+    me0 = act.body.data
+    ez = act.eye_center["L"].z
+    ey = act.eye_center["L"].y
+    # ellissoide misurato sulla fascia della fronte (sopra orecchie e naso), riportato all'equatore
+    top = max(v.co.z for v in me0.vertices)
+    band = [v.co for v in me0.vertices if ez + 0.03 < v.co.z < ez + 0.08]
+    cz = ez + 0.02
+    rz = top - cz + 0.008
+    zb = ez + 0.055
+    kb = max(0.3, 1 - ((zb - cz) / rz) ** 2) ** 0.5
+    rx = (max(abs(c.x) for c in band) + 0.008) / kb
+    ymin, ymax = min(c.y for c in band), max(c.y for c in band)
+    cy = (ymin + ymax) / 2
+    ry = ((ymax - ymin) / 2 + 0.008) / kb
+    center = Vector((0.0, cy, cz))
+
+    def surf(az, h):
+        """Punto sull'ellissoide: az=0 davanti (verso -Y), positivo verso +X; h = quota sopra gli occhi."""
+        z = ez + h
+        k = max(0.0, 1 - ((z - cz) / rz) ** 2) ** 0.5
+        a = math.radians(az)
+        p = Vector((rx * k * math.sin(a), cy - ry * k * math.cos(a), z))
+        n = Vector(((p.x - center.x) / rx ** 2, (p.y - center.y) / ry ** 2, (p.z - center.z) / rz ** 2)).normalized()
+        return p, n
+
+    verts, faces = [], []
+    for name, n, L, w, arc, h, splay in spec:
+        if len(arc) == 4:   # due archi (lato sinistro e destro)
+            azs = [M_lerp(arc[0], arc[1], (i + 0.5) / (n // 2)) for i in range(n // 2)] + \
+                  [M_lerp(arc[2], arc[3], (i + 0.5) / (n - n // 2)) for i in range(n - n // 2)]
+        else:
+            azs = [M_lerp(arc[0], arc[1], (i + 0.5) / n) for i in range(n)]
+        for az in azs:
+            az += rng.uniform(-4, 4)
+            Ll = L * rng.uniform(0.85, 1.15)
+            if name == "frangia":   # al centro corta (sopra le sopracciglia), più lunga verso le tempie
+                Ll *= 0.5 + 0.5 * abs(az) / max(abs(x) for x in arc)
+            ww = w * rng.uniform(0.85, 1.15)
+            p0, nrm = surf(az, h + rng.uniform(-0.006, 0.006))
+            # giù lungo la testa, aperta verso l'esterno secondo l'azimut (la frangia si divide al centro)
+            side = Vector((math.cos(math.radians(az)), math.sin(math.radians(az)), 0.0))
+            down = Vector((0, 0, -1))
+            tang = (down - nrm * down.dot(nrm)).normalized()
+            K = 9
+            ring_prev = None
+            base_i = len(verts)
+            for j in range(K):
+                t = j / (K - 1)
+                sway = side * (splay * Ll * 0.35 * t * t) * (1 if az >= 0 else -1) * (1 if abs(az) < 120 else 0)
+                c = p0 + tang * (Ll * t) + nrm * (0.012 * math.sin(math.pi * min(1.0, t * 1.2)) + 0.004) + sway
+                wt = ww * (1 - t) ** 0.75
+                th = wt * 0.32
+                bt = tang.cross(nrm).normalized()
+                if j == K - 1:
+                    verts.append(c)
+                    tip = len(verts) - 1
+                    for q in range(4):
+                        faces.append((ring_prev + q, ring_prev + (q + 1) % 4, tip))
+                    break
+                ring = len(verts)
+                verts.extend([c + bt * wt / 2, c + nrm * th, c - bt * wt / 2, c - nrm * th * 0.4])
+                if ring_prev is not None:
+                    for q in range(4):
+                        faces.append((ring_prev + q, ring_prev + (q + 1) % 4, ring + (q + 1) % 4, ring + q))
+                else:   # radice chiusa
+                    faces.append((ring + 3, ring + 2, ring + 1, ring))
+                ring_prev = ring
+    me = bpy.data.meshes.new(f"{act.name}_ciocche")
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
+    ob = bpy.data.objects.new(f"{act.name}_ciocche", me)
+    act.col.objects.link(ob)
+    for p in me.polygons:
+        p.use_smooth = True
+    C.set_material(ob, mat)
+    ss = ob.modifiers.new("Subsurf", "SUBSURF")
+    ss.levels = ss.render_levels = 1
+    bpy.context.view_layer.update()
+    parent_to_bone(ob, act.rig, "head")
+    act.parts["ciocche"] = ob
+
+
+def M_lerp(a, b, t):
+    return a + (b - a) * t
 
 
 def _hat_place(act, objs, z, mat, band=None, scale_y=1.15):

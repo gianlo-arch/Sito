@@ -357,9 +357,9 @@ ACT_VI0 = next(a for a in CFG["acts"] if a["id"] == "VI")["frames"][0]
 # l'Uomo e il Trombettiere restano fermi per tutto il tempo fermo; la Donna si risveglia all'Atto VI
 # andatura di ciascuno: stesso motion capture, tre persone diverse
 WALK_STYLE = {
-    "uomo": {"arm": 1.0, "hip": 1.0, "chest": 1.0, "lean": 1.0, "bounce": 1.0},          # nervoso, normale
-    "donna": {"arm": 0.85, "hip": 1.35, "chest": 0.9, "lean": -1.5, "bounce": 0.85},     # eretta, d'anca
-    "trombettiere": {"arm": 0.6, "hip": 0.75, "chest": 1.3, "lean": 5.0, "bounce": 0.7},  # pesante, minaccioso
+    "uomo": {"arm": 1.35, "hip": 1.15, "chest": 1.35, "lean": 1.5, "bounce": 1.1},        # nervoso, normale
+    "donna": {"arm": 1.15, "hip": 1.5, "chest": 1.15, "lean": -1.5, "bounce": 0.95},     # eretta, d'anca
+    "trombettiere": {"arm": 0.9, "hip": 0.9, "chest": 1.5, "lean": 5.0, "bounce": 0.8},   # pesante, minaccioso
 }
 FREEZES = {"uomo": [(FRZ0, FRZ1)], "trombettiere": [(FRZ0, FRZ1)], "donna": [(FRZ0, ACT_VI0 - 1)]}
 
@@ -413,7 +413,7 @@ class Act2:
         _, k = MC.cadence(spd, run, self.L)
         # ampiezza delle braccia con la velocità: piena alla velocità naturale del ciclo, metà da fermi
         v_nat = (1 - run) * MC.nat("walk", self.L)[0] + run * MC.nat("run", self.L)[0]
-        arm_amp = min(1.0, max(0.45, spd / max(0.1, v_nat))) ** 0.7
+        arm_amp = min(1.0, max(0.6, spd / max(0.1, v_nat))) ** 0.6
         st = WALK_STYLE[self.key]
         mp = MC.pose(ph, run, k, arm_amp * st["arm"], st["hip"], st["chest"])
         I = Quaternion()
@@ -523,8 +523,10 @@ class Act2:
             u = Ci @ mp[f"uparm.{side}"] @ Vector((0, 0, -1))
             lo = Ci @ mp[f"forearm.{side}"] @ Vector((0, 0, -1))
             mo = ((u.x * sx + 0.10, u.y, u.z), (lo.x * sx + 0.04, lo.y, lo.z))
-            idle = M.noise(t * 0.19, self.seed + (31 if side == "L" else 37)) * 0.05 * (1 - w)
-            rel = ((0.13, -0.02 + idle, -1.0), (0.06, -0.22 + 1.6 * idle, -0.97))
+            # posa di riposo da disegno animato: gomito piegato, braccio staccato dal fianco, mai fermo
+            idle = M.noise(t * 0.19, self.seed + (31 if side == "L" else 37)) * 0.09 * (1 - 0.6 * w)
+            idle2 = M.noise(t * 0.43, self.seed + (41 if side == "L" else 43)) * 0.05
+            rel = ((0.17 + 0.5 * idle2, -0.05 + idle, -1.0), (0.12, -0.42 + 1.6 * idle + idle2, -0.9))
             u_, l_ = M.blend_arm(side, [(rel, 1.0), (mo, w)] + [(M.ARM[n] if isinstance(n, str) else n, wgt)
                                                                for n, wgt in lay])
             sp[f"upperarm01.{side}"] = (u_, None, "spine01")
