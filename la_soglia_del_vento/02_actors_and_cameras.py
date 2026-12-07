@@ -1860,6 +1860,28 @@ def camera_key(A2):
         for kp in fc.keyframe_points:
             kp.interpolation = "CONSTANT"
     print("luce-chiave sulla camera attiva (solo attori)", flush=True)
+    split_sun(col)
+
+
+def split_sun(col_actors):
+    """v6: il sole diviso in due. «Sole» illumina il set con tutte le ombre (anche quelle degli attori a terra);
+    «Sole_attori», stessa direzione, illumina solo gli attori e prende ombra solo dal set. Niente auto-ombra
+    sui corpi: con 3 campioni era grana sulla pelle; il cel-shading resta (soglie sul N·L)."""
+    excl = bpy.data.collections.new("senza_attori")
+    for c in col_actors.children:
+        excl.children.link(c)
+    for it in excl.collection_children:
+        it.light_linking.link_state = "EXCLUDE"
+    sole = bpy.data.objects["Sole"]
+    sa = sole.copy()
+    sa.data = sole.data.copy()
+    sa.name = sa.data.name = "Sole_attori"
+    for c in sole.users_collection:
+        c.objects.link(sa)
+    sole.light_linking.receiver_collection = excl
+    sa.light_linking.receiver_collection = col_actors
+    sa.light_linking.blocker_collection = excl
+    print("sole diviso: set con ombre, attori senza auto-ombra", flush=True)
 
 
 def _fcurves(idb):

@@ -578,7 +578,7 @@ LOCKS = {
              ("basette", 4, 0.070, 0.026, (-100, -70, 70, 100), 0.035, 0.2),
              ("nuca", 6, 0.075, 0.034, (130, 230), 0.02, 0.1)],
     "donna": [("frangia", 9, 0.105, 0.030, (-60, 60), 0.062, 0.7),
-              ("ciocche_viso", 2, 0.200, 0.034, (-82, 82), 0.045, 0.15)],
+              ("ciocche_viso", 2, 0.180, 0.052, (-82, 82), 0.045, 0.15)],
     "trombettiere": [("basette", 6, 0.055, 0.026, (-110, -75, 75, 110), 0.03, 0.15),
                      ("nuca", 5, 0.06, 0.03, (140, 220), 0.02, 0.05)],
 }
@@ -727,7 +727,7 @@ def _chignon(act, mat):
     strands = []
     rng = __import__("random").Random(C.CFG["seeds"]["global"])
     ex = abs(act.eye_center["L"].x)
-    for i in range(8):
+    for i in range(4):  # v6: meno fili sottili, le ciocche anime fanno il lavoro
         side = 1 if i % 2 else -1
         cu = bpy.data.curves.new(f"ciocca_{i}", "CURVE")
         cu.dimensions = "3D"

@@ -1,4 +1,4 @@
-# LA SOGLIA DEL VENTO — Report di produzione (v5)
+# LA SOGLIA DEL VENTO — Report di produzione (v6)
 
 Cortometraggio di 120 s, 2880 frame a 24 fps, 1920×816 (2,35:1). La storia è «Il duello», senza voce: musica, effetti e due cartelli.
 Lo stile è la mano di Botticelli (china seppia, tempera, oro, il vento di Zefiro) sulla grammatica dell'animazione d'azione giapponese.
@@ -19,6 +19,7 @@ Lo stile è la mano di Botticelli (china seppia, tempera, oro, il vento di Zefir
 | v3 | Motion capture reale (camminata e corsa CMU via DeepMimic) sui rig MPFB, mescolato per velocità; piedi piantati con IK; idle a rumore coerente; svolte senza piroette. |
 | v4 | Volto vivo (ammiccamenti naturali e legati alle saccadi, palpebre che seguono lo sguardo, bocca che respira); andatura diversa per personaggio; falde del cappotto con inerzia. |
 | v5 | Il salto verso l'animazione d'azione, descritto sotto. |
+| v6 | Personaggi ridisegnati da anime e braccia più vive, descritto sotto. |
 
 ## v5 — recitazione, montaggio e segni da anime
 - **Volti.** Sono caricate tutte le 34 unità d'espressione FACS di MPFB e gli occhi sono più grandi. Una libreria di 17 espressioni (paura, terrore, sorpresa, rabbia, sfida, minaccia, ghigno, sforzo, soffio, fierezza, pena, sollievo, dolcezza…) è composta dalle unità e spinta oltre il 100% (×1,45). Ogni personaggio ha la sua linea temporale. I cambi d'espressione durano 3-20 frame e hanno un piccolo rimbalzo (ease-out-back). Le espressioni a bocca aperta abbassano anche la mandibola.
@@ -33,6 +34,13 @@ Lo stile è la mano di Botticelli (china seppia, tempera, oro, il vento di Zefir
   Tutti i tratti cambiano disegno ogni 2 frame, come i disegni a mano.
 - **China più decisa** (×1,3), con lo spessore calibrato per ogni taglio.
 - **Luce-chiave da anime.** Un sole segue la camera attiva, arriva dall'alto a sinistra e illumina solo gli attori (light linking): i volti si leggono anche sotto i portici senza appiattire il set.
+
+## v6 — personaggi da anime, non manichini
+- **Volti ridisegnati.** Sui modelli MPFB si sommano i target di un volto da anime: occhi più alti e grandi (più grandi per la donna, meno per il trombettiere anziano), naso piccolo e stretto, bocca più piccola, mento a punta, zigomi meno marcati, fronte più alta, gambe più lunghe. Sono stati tolti i target da ritratto realistico (labbra e nasi scolpiti).
+- **Capelli a ciocche.** Ciocche a lama con la punta aguzza, posate su un ellissoide che approssima la testa: frangia sotto il cappello e nuca per l'uomo, frangia e ciocche lungo il viso per la donna, basette e nuca per il trombettiere. Ogni ciocca è legata all'osso della testa.
+- **Linee del corpo più pulite.** La china segna solo gli spigoli netti (sopra i 70°), non ogni piega della mesh.
+- **Pelle piatta.** Il sole è diviso in due: uno illumina il set con tutte le ombre, comprese quelle degli attori a terra; l'altro, nella stessa direzione, illumina solo gli attori e prende ombra solo dal set. Così sui corpi non c'è più l'auto-ombra che con 3 campioni diventava grana sulla pelle, e il cel-shading resta netto.
+- **Braccia e busto.** Le braccia oscillano di più anche a passo lento. Da fermi non pendono più dritte: si muovono con due rumori lenti sovrapposti. Il busto e l'inclinazione sono più marcati per ogni personaggio.
 
 ## Pipeline
 1. `00_probe_env.py`: sonda dell'ambiente.
