@@ -7,3 +7,4 @@ la_soglia_del_vento/logs/render_all.log
 la_soglia_del_vento/logs/qa_v2.log
 la_soglia_del_vento/logs/clip_*.log
 la_soglia_del_vento/logs/clips*.progress
+la_soglia_del_vento/logs/stills_*.log
