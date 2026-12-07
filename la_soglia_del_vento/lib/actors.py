@@ -668,7 +668,7 @@ def _locks(act, mat, spec):
     ss.levels = ss.render_levels = 1
     bpy.context.view_layer.update()
     parent_to_bone(ob, act.rig, "head")
-    act.parts["ciocche"] = ob
+    act.parts["ciocche_anime"] = ob
 
 
 def M_lerp(a, b, t):

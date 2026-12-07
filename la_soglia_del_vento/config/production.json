@@ -1959,15 +1959,14 @@
         1902,
         1927
       ],
-      "cam": "mano",
       "who": "uomo",
-      "side": "R",
-      "lens": 85,
-      "dist": 1.0,
-      "yaw": -70,
-      "ref": 1915,
       "id": "T48",
-      "h": 0.12
+      "cam": "fianco",
+      "aim": "petto",
+      "lens": 50,
+      "dist": 1.7,
+      "yaw": 35,
+      "h": 1.35
     },
     {
       "f": [
