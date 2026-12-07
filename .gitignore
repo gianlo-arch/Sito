@@ -3,3 +3,5 @@ La_Soglia_del_Vento_FINAL.mp4
 la_soglia_del_vento/logs/build_*.log
 la_soglia_del_vento/logs/audio_v2.log
 la_soglia_del_vento/logs/motion_check.log
+la_soglia_del_vento/logs/render_all.log
+la_soglia_del_vento/logs/qa_v2.log

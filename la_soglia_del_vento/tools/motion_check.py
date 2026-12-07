@@ -61,7 +61,10 @@ def main():
                      "picchi": [(int(fr_ok[i]), round(float(acc_ok[i]), 1)) for i in top]}
             if p.startswith("piede"):
                 v = np.linalg.norm(np.diff(a[:, :2], axis=0), axis=1) * FPS
-                contact = a[1:, 2] < (np.percentile(a[:, 2], 5) + 0.03)
+                z = a[:, 2]
+                zmin = np.array([z[max(0, i - 12):i + 13].min() for i in range(len(z))])
+                vz = np.abs(np.diff(z)) * FPS
+                contact = (z[1:] < zmin[1:] + 0.012) & (vz < 0.15)
                 cf = np.arange(2, F_END + 1)
                 okc = contact & np.array([f not in skip for f in cf])
                 rk[p]["scivolamento_medio_ms"] = round(float(v[okc].mean()), 3) if okc.any() else None

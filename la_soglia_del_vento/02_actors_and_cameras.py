@@ -1009,6 +1009,60 @@ def _fcurves(idb):
     return out
 
 
+def clear_lens():
+    """Obiettivo pulito: carte e granelli che in un'inquadratura passano a ridosso della camera
+    (più grandi del 15% / 2.5% della larghezza del quadro) restano nascosti per tutta quell'inquadratura."""
+    fx = [o for o in bpy.data.objects if o.name.startswith(("foglio_", "raffica_", "granello_"))]
+    size = {o.name: (0.21 if o.data.name == "foglio" else 0.03) for o in fx}
+    thr = {o.name: (0.15 if o.data.name == "foglio" else 0.025) for o in fx}
+    loc_fc = {o.name: [next(fc for fc in _fcurves(o) if fc.data_path == "location" and fc.array_index == i)
+                       for i in range(3)] for o in fx}
+    sc = bpy.context.scene
+    aspect = CFG["format"]["resolution"][1] / CFG["format"]["resolution"][0]
+    hidden_meshes = [o for o in bpy.data.objects if o.type == "MESH" and o not in fx and not o.hide_viewport]
+    for o in hidden_meshes:
+        o.hide_viewport = True
+    hide = {o.name: [] for o in fx}
+    for s in CFG["shots"]:
+        a, b = s["frames"]
+        cam = bpy.data.objects[s["camera"]]
+        hit = set()
+        for f in range(a, b + 1):
+            sc.frame_set(f)
+            inv = cam.matrix_world.inverted()
+            k = cam.data.lens / cam.data.sensor_width
+            for o in fx:
+                if o.name in hit:
+                    continue
+                p = inv @ Vector([fc.evaluate(f) for fc in loc_fc[o.name]])
+                d = -p.z
+                if d < 0.02:
+                    continue
+                frac = size[o.name] * k / d
+                if frac > thr[o.name] and abs(p.x * k / d) < 0.5 + frac and abs(p.y * k / d) < aspect / 2 + frac:
+                    hit.add(o.name)
+        for n in hit:
+            hide[n].append((a, b))
+        if hit:
+            print(f"  obiettivo pulito {s['id']}: {len(hit)} FX nascosti", flush=True)
+    for o in hidden_meshes:
+        o.hide_viewport = False
+    for o in fx:
+        if not hide[o.name]:
+            continue
+        fc = next(fc for fc in _fcurves(o) if fc.data_path == "hide_render")
+        orig = [fc.evaluate(f) > 0.5 for f in range(F_END + 2)]
+        new = [orig[f] or any(a <= f <= b for a, b in hide[o.name]) for f in range(F_END + 2)]
+        while fc.keyframe_points:
+            fc.keyframe_points.remove(fc.keyframe_points[0])
+        prev = None
+        for f in range(1, F_END + 2):
+            if new[f] != prev:
+                o.hide_render = new[f]
+                o.keyframe_insert("hide_render", frame=f)
+                prev = new[f]
+
+
 def main():
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "cache" / "set.blend"))
     C.enable_addons()
@@ -1031,6 +1085,7 @@ def main():
     gust(A2["trombettiere"])
     build_cameras(acts, A2)
     print("camere pronte", flush=True)
+    clear_lens()
     sc = bpy.context.scene
     sc.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "La_Soglia_del_Vento.blend"))
