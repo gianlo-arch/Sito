@@ -1428,7 +1428,7 @@ def build_cameras(acts, A2):
     # I — corridoio: carrellata all'indietro davanti all'Uomo (Dutch 6°), poi panoramica sul portale
     s, f0, f1 = shot("I")
     cam = cams["I"] = make_cam("CAM_01", s["lens_mm"], s["fstop"], col)
-    cam.data.dof.focus_object = focus_empty("FUOCO_01", rig_u, "head", col, 0.0)
+    cam.data.dof.focus_object = focus_empty("FUOCO_01", rig_u, "eye.L", col, 0.0)
     br = s["breath"]
     for f in range(f0, f1 + 1):
         p = U.trk.pos3(f)
@@ -1444,7 +1444,7 @@ def build_cameras(acts, A2):
     s, f0, f1 = shot("II")
     dz = s["dolly_zoom"]
     cam = cams["II"] = make_cam("CAM_02", s["lens_mm"][0], s["fstop"], col)
-    cam.data.dof.focus_object = focus_empty("FUOCO_02", rig_u, "head", col, 0.0)
+    cam.data.dof.focus_object = focus_empty("FUOCO_02", rig_u, "eye.L", col, 0.0)
     for f in range(f0, f1 + 1):
         lens = M.lerp(s["lens_mm"][0], s["lens_mm"][1], M.ss(f0, f1, f))
         dist = dz["d0_m"] * lens / dz["f0_mm"]
@@ -1525,7 +1525,7 @@ def build_cameras(acts, A2):
     # IV — orbita 360° a 45mm attorno all'Uomo che gira intorno alla rosa
     s, f0, f1 = shot("IV")
     cam = cams["IV"] = make_cam("CAM_07", 45, s["fstop"], col)
-    cam.data.dof.focus_object = focus_empty("FUOCO_07", rig_u, "head", col, 0.0)
+    cam.data.dof.focus_object = focus_empty("FUOCO_07", rig_u, "eye.L", col, 0.0)
     R = s["orbit"]["radius_m"]
     for f in range(f0, f1 + 1):
         p = U.trk.pos3(f)
@@ -1536,7 +1536,7 @@ def build_cameras(acts, A2):
     # V — la raffica: da dietro il Trombettiere, gru laterale; nel tempo fermo la camera continua a muoversi
     s, f0, f1 = shot("V")
     cam = cams["V"] = make_cam("CAM_08", 32, 4.0, col)
-    cam.data.dof.focus_object = focus_empty("FUOCO_08", rig_u, "head", col, 0.0)
+    cam.data.dof.focus_object = focus_empty("FUOCO_08", rig_u, "eye.L", col, 0.0)
     tp, up_ = T.trk.pos3(1700), U.trk.pos3(1800)
     keys = [(f0, tp + V((-2.3, -1.4, 1.62)), up_ + V((-0.5, 0.4, 1.45))),
             (1700, tp + V((-2.1, -1.6, 1.70)), up_ + V((-0.5, 0.4, 1.45))),
@@ -1552,7 +1552,7 @@ def build_cameras(acts, A2):
     # VI — nel tempo fermo: carrello che accompagna la Donna fino all'orologio e verso la tromba
     s, f0, f1 = shot("VI")
     cam = cams["VI"] = make_cam("CAM_09", s["lens_mm"], s["fstop"], col)
-    cam.data.dof.focus_object = focus_empty("FUOCO_09", rig_d, "head", col, 0.0)
+    cam.data.dof.focus_object = focus_empty("FUOCO_09", rig_d, "eye.L", col, 0.0)
     keys = [(f0, V((8.6, 11.2, 1.45)), V((7.9, 20.0, 1.5))),
             (2140, V((8.0, 12.2, 1.5)), V((8.4, 16.8, 1.45))),
             (2250, V((7.0, 12.8, 1.5)), V((8.6, 16.4, 1.4))),
@@ -1706,7 +1706,7 @@ def _recipe_cam(e, A2, col):
         side = V((dab.y, -dab.x, 0.0))
         poss = [s_ - dab * 0.85 + side * 0.42 + V((0, 0, 0.1)) for s_ in src]
         tg = tgt
-        fo = focus_empty(f"FUOCO_{e['id']}", to.act.rig, "head", col, 0.0)
+        fo = focus_empty(f"FUOCO_{e['id']}", to.act.rig, "eye.L", col, 0.0)
         dist_ref = (tgt[i] - poss[i]).length
     else:
         if e.get("follow"):
@@ -1733,7 +1733,7 @@ def _recipe_cam(e, A2, col):
             tg.append(pt)
         if kind == "basso" and not e.get("follow"):
             poss = [poss[frames.index(ref)]] * len(frames)   # macchina ferma a terra, solo panoramica
-        bone = {"mano": f"wrist.{e.get('side', 'R')}"}.get(kind, "head")
+        bone = {"mano": f"wrist.{e.get('side', 'R')}"}.get(kind, "eye.L")  # v6: fuoco sugli occhi, non sulla nuca
         fo = focus_empty(f"FUOCO_{e['id']}", who.act.rig, bone, col, 1.0 if kind == "mano" else 0.0)
         dist_ref = dist0
     cam.data.dof.focus_object = fo
