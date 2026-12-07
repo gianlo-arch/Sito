@@ -134,10 +134,21 @@ class Cycle:
         self._np = np
         self.K = K
 
-        def fit(arr):
-            X = np.fft.rfft(np.asarray(arr, dtype=float), axis=0)[:K + 1]
-            return X / n
-        self.four = {k_: fit([list(self.seg[j][k_]) for j in range(n)]) for k_ in SEG}
+        def fit(arr, kk=K):
+            X = np.fft.rfft(np.asarray(arr, dtype=float), axis=0)[:K + 1] / n
+            if kk < K:
+                # meno armoniche e attenuazione di Lanczos: niente scatti ad alta frequenza, niente ondulazioni
+                sig = np.array([1.0] + [math.sin(math.pi * h / (kk + 1)) / (math.pi * h / (kk + 1))
+                                        for h in range(1, K + 1)])
+                sig[kk + 1:] = 0.0
+                X = X * sig[:, None]
+            return X
+        # le gambe tengono tutto (appoggi netti); braccia e busto solo le armoniche che si vedono davvero:
+        # lo sprint del mocap ha braccia che "pompano" con armoniche fino a 7 Hz
+        k_arm, k_trunk = (4, 5) if name == "walk" else (3, 4)
+        kseg = {"uparm.L": k_arm, "uparm.R": k_arm, "forearm.L": k_arm, "forearm.R": k_arm,
+                "chest": k_trunk, "neck": k_trunk, "pelvis": k_trunk}
+        self.four = {k_: fit([list(self.seg[j][k_]) for j in range(n)], kseg.get(k_, K)) for k_ in SEG}
         self.four["off"] = fit([list(o) for o in self.off])
         self.four["gap"] = fit([[g] for g in self.gap])
         self.harm = np.arange(K + 1)

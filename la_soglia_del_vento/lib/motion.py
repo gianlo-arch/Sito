@@ -204,13 +204,23 @@ class Track:
             fc = last + wrap(fc - last)
             face_t[f] = fc
             last = fc
-        # filtro sull'orientamento (le svolte hanno inerzia), reset sugli stacchi
-        sp = Spring(1.3, 0.9)
+        # filtro sull'orientamento: due molle in cascata (accelerazione continua, niente colpo iniziale)
+        # e velocità angolare limitata come in una persona che si gira camminando (~170°/s), reset sugli stacchi
         self.face = {}
+        vmax, om, sub = 170.0, 2 * math.pi * 2.1, 4
+        h = 1.0 / fps / sub
+        x1 = v1 = x2 = v2 = 0.0
         for f in range(1, f_end + 1):
             if f == 1 or f in self.cut:
-                sp.reset(face_t[f])
-            self.face[f] = sp.step(face_t[f], 1.0 / fps)
+                x1 = x2 = face_t[f]
+                v1 = v2 = 0.0
+            for _ in range(sub):
+                v1 += ((face_t[f] - x1) * om * om - 2 * om * v1) * h
+                v1 = max(-vmax, min(vmax, v1))
+                x1 += v1 * h
+                v2 += ((x1 - x2) * om * om - 2 * om * v2) * h
+                x2 += v2 * h
+            self.face[f] = x2
         # passo: fase, peso camminata, peso corsa, ampiezza
         self.leg = leg_len
         self.phase, self.w, self.run, self.amp = {}, {}, {}, {}
@@ -222,7 +232,9 @@ class Track:
             frozen = freeze and freeze[0] <= f <= freeze[1]
             v = self.vel[f]
             spd = v.length
-            vf = v.dot(dir_of(self.face[f]))
+            # indietro solo se lo vuole la messa in scena (fronte desiderato opposto al moto), non perché
+            # in quel momento il corpo è ancora girato: chi si volta e parte cammina in avanti
+            back = spd > 0.05 and v.dot(dir_of(face_t[f])) < -0.25 * spd
             if f in self.cut:
                 sw.reset(0.0)
                 sr.reset(0.0)
@@ -235,11 +247,11 @@ class Track:
             cps = max(cps, 1.05 * turn / 0.75)   # girarsi sul posto: passetti rapidi, il piede non viene trascinato
             if not frozen:
                 # la fase avanza alla cadenza vera: falcata = velocità / cadenza (piedi fermi in appoggio)
-                ph += (1.0 if vf >= -0.25 * spd else -1.0) * cps / fps * min(1.0, 4.0 * max(0.0, w))
+                ph += (-1.0 if back else 1.0) * cps / fps * min(1.0, 4.0 * max(0.0, w))
             # gambe orientate sulla direzione di marcia (avanti o indietro), busto sul fronte
             if spd > 0.05:
                 d = wrap(face_of(v) - self.face[f])
-                if vf < -0.25 * spd:
+                if back:
                     d = wrap(d - 180.0)
                 self.legyaw_raw[f] = max(-65.0, min(65.0, d)) * ss(0.05, 0.3, spd)
             else:

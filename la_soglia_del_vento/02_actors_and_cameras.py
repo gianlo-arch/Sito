@@ -35,6 +35,13 @@ def lerp(a, b, t):
     return a + (b - a) * t
 
 
+def tip(deg):
+    """Inclina in avanti di deg un segmento verticale (busto, collo, testa): la cima va verso -Y.
+    Attenzione: fwd(+) fa avanzare l'estremità di un segmento che pende (coscia) ma porta INDIETRO
+    la cima di uno eretto; per busto e testa si usa sempre tip()."""
+    return M.fwd(-deg)
+
+
 def fwd(deg):
     """Rotazione sagittale: + = in avanti (il modello a riposo guarda -Y)."""
     return Quaternion((1, 0, 0), math.radians(-deg))
@@ -378,7 +385,13 @@ class Act2:
             self.geo[side] = (hip, knee - hip, ank - knee, Vector((0, 0.025, -ank.z)),
                               Vector((toe.x, toe.y, 0.0)) - ank)
         self.seed = {"uomo": 3, "donna": 11, "trombettiere": 23}[key]
+        self.gy_prev = None
+        self.gspring = (M.Spring(1.6, 1.0), M.Spring(1.6, 1.0), M.Spring(2.0, 1.0))
+        self.g_first = True
+        self.gaze_log = {}   # bersaglio dello sguardo per frame: lo usano gli occhi, a posa finita
         self.mp, self.mw, self.ws, self.off_w = None, 0.0, 0.0, Vector((0, 0))
+        # le braccia entrano nel passo più tardi e più lente delle gambe (prima il passo, poi l'oscillazione)
+        self.wa, self.wa_sp = 0.0, M.Spring(1.3, 1.0)
 
     def head(self, f):
         return self.trk.pos3(f, self.head_h)
@@ -396,10 +409,13 @@ class Act2:
         t = (f - 1) / FPS
         ws = M.noise(t * 0.14, self.seed) * (1 - w) * idle
         self.mp, self.mw, self.ws = mp, w, ws
+        if f == 1 or f in trk.cut:
+            self.wa_sp.reset(w)
+        self.wa = max(0.0, min(1.0, self.wa_sp.step(w, 1.0 / FPS)))
         dx = 0.035 * ws                                      # bacino verso la gamba che porta il peso
         Qc = Quaternion((0, 1, 0), math.atan2(dx, self.L))   # le gambe compensano: piedi fermi
         Y = M.yaw(trk.legyaw[f] * w)                         # gambe sulla direzione di marcia
-        P = Y @ Quaternion((0, 1, 0), math.radians(-3.0 * ws)) @ M.fwd(-9.0 * run * w) @ I.slerp(mp["pelvis"], w)
+        P = Y @ Quaternion((0, 1, 0), math.radians(-3.0 * ws)) @ tip(-15.0 * run * w) @ I.slerp(mp["pelvis"], w)
         self.P = P
         out, sole = {}, []
         for side in ("L", "R"):
@@ -439,29 +455,50 @@ class Act2:
         nz = lambda s, fr: M.noise(t * fr, self.seed + s)  # noqa: E731
         sway = sway * (0.6 + 0.4 * nz(7, 0.09)) + 1.1 * nz(8, 0.21) * (1 - w)
         mp = self.mp
-        Rc = M.fwd(-9.0 * trk.run[f] * w) @ I.slerp(mp["chest"], w)
+        Rc = tip(-15.0 * trk.run[f] * w) @ I.slerp(mp["chest"], w)
         Dc = Rc @ self.P.inverted()
         # contrapposto: le spalle si inclinano al contrario del bacino
         cp = Quaternion((0, 1, 0), math.radians(2.0 * self.ws))
         share = {"spine05": 0.15, "spine04": 0.2, "spine03": 0.25, "spine02": 0.2, "spine01": 0.2}
         q = {b: I.slerp(Dc, s) for b, s in share.items()}
-        q["spine05"] = M.yaw(-twist_extra * 0.5) @ M.fwd(lean * 0.35) @ M.roll(sway) @ q["spine05"]
+        q["spine05"] = M.yaw(-twist_extra * 0.5) @ tip(lean * 0.35) @ M.roll(sway) @ q["spine05"]
         q["spine04"] = I.slerp(cp, 0.5) @ q["spine04"]
-        q["spine03"] = M.fwd(lean * 0.3 + br * 0.6) @ q["spine03"]
+        q["spine03"] = tip(lean * 0.3 - br * 0.6) @ q["spine03"]
         q["spine02"] = I.slerp(cp, 0.5) @ q["spine02"]
-        q["spine01"] = M.yaw(twist_extra) @ M.fwd(lean * 0.35 - br * 0.9) @ q["spine01"]
+        q["spine01"] = M.yaw(twist_extra) @ tip(lean * 0.35 + br * 0.9) @ q["spine01"]
         q["neck01"] = M.yaw(1.6 * nz(9, 0.17)) @ M.fwd(1.0 * nz(10, 0.23))
-        q["head"] = M.fwd(look_down + 1.2 * nz(11, 0.31)) @ M.roll(1.4 * nz(12, 0.13))
+        q["head"] = tip(look_down + 1.2 * nz(11, 0.31)) @ M.roll(1.4 * nz(12, 0.13))
+        up = Rc @ Vector((0, 0, 1))
+        mo_pitch = math.degrees(math.atan2(-up.y, up.z))      # busto in avanti nella corsa
+        # sguardo: la testa gira come una persona (≈0.5 s per 90°), gli occhi arrivano prima (vedi eyes());
+        # l'angolo resta continuo e satura dalla parte da cui si arrivava: mai una frustata da +105° a -105°
         if gaze is not None:
             gy, gp = M.gaze_angles(self.head(f), trk.face[f], gaze)
-            gp -= lean * 0.6   # la testa compensa l'inclinazione del busto
-            for b, sy, sp_ in M.GAZE_SHARE:
-                q[b] = M.yaw(gy * sy) @ M.fwd(gp * sp_) @ q[b]
+            raw = M.wrap(M.face_of((gaze - self.head(f)).xy) - trk.face[f])
+            if self.gy_prev is not None and f not in trk.cut:
+                raw = max(-200.0, min(200.0, self.gy_prev + M.wrap(raw - self.gy_prev)))
+            self.gy_prev = raw
+            gy = max(-105.0, min(105.0, raw))
+        else:
+            self.gy_prev = None
+            gy, gp = 0.0, 0.0
+        sy_, sp2, sw_ = self.gspring
+        if f == 1 or f in trk.cut or self.g_first:
+            sy_.reset(gy)
+            sp2.reset(gp)
+            sw_.reset(1.0 if gaze is not None else 0.0)
+            self.g_first = False
+        gy, gp = sy_.step(gy, 1.0 / FPS), sp2.step(gp, 1.0 / FPS)
+        gw = max(0.0, min(1.0, sw_.step(1.0 if gaze is not None else 0.0, 1.0 / FPS)))
+        gp -= (lean * 0.6 + mo_pitch * 0.85) * gw   # la testa compensa: chi corre guarda avanti
+        for b, sy, sp_ in M.GAZE_SHARE:
+            q[b] = M.yaw(gy * sy) @ tip(gp * sp_) @ q[b]
+        self.gaze_log[f] = gaze.copy() if gaze is not None else None
         return {b: (None, qq) for b, qq in q.items()}
 
     def arms(self, f, layers_l, layers_r):
         """Base: braccia del motion capture (relative al petto) sopra la posa rilassata; poi i gesti."""
-        mp, w = self.mp, self.mw
+        mp, w = self.mp, self.wa
         t = (f - 1) / FPS
         Ci = mp["chest"].inverted()
         sp = {}
@@ -540,7 +577,7 @@ def animate(a2, pose_fn):
         z2 = [base[i] + (z[i] - base[i]) * (1 - 0.5 * r[i]) for i in range(n)]
         for _ in range(2):
             sm = [0.25 * z2[max(0, i - 1)] + 0.5 * z2[i] + 0.25 * z2[min(n - 1, i + 1)] for i in range(n)]
-            z2 = [z2[i] + r[i] * (sm[i] - z2[i]) for i in range(n)]
+            z2 = sm   # niente spigoli nell'altezza del corpo (avvio del passo, cambi di appoggio)
         for i, f in enumerate(seg):
             poses[f][1][2] = z2[i]
     for f in range(1, F_END + 1):
@@ -573,6 +610,7 @@ def foot_lock(A2):
     for o in hidden:
         o.hide_viewport = True
     data = {fs: {"ank": [None], "rot": [None], "ball": [None], "heel": [None], "sole": [None]} for fs in feet}
+    look = {k: {} for k in rigs}
     for f in range(1, F_END + 1):
         sc.frame_set(f)
         for k, s in feet:
@@ -586,6 +624,12 @@ def foot_lock(A2):
             d["ball"].append(ball)
             d["heel"].append(heel)
             d["sole"].append(min(heel.z, ball.z))
+        for k, rig in rigs.items():
+            mw = rig.matrix_world
+            hb = rig.data.bones["head"]
+            Hw = mw.to_quaternion().to_matrix() @ rig.pose.bones["head"].matrix.to_3x3() @ \
+                hb.matrix_local.to_3x3().inverted()
+            look[k][f] = (Hw, {s: mw @ rig.pose.bones[f"eye.{s}"].head for s in ("L", "R")})
     for o in hidden:
         o.hide_viewport = False
     n_lock = {}
@@ -684,6 +728,66 @@ def foot_lock(A2):
             cr.keyframe_insert("influence", frame=f)
         n_lock[f"{k}.{s}"] = len(iv)
     print("piedi bloccati (appoggi):", n_lock, flush=True)
+    eyes(A2, look)
+
+
+def eyes(A2, look):
+    """Occhi, calcolati a posa finita dall'orientamento vero della testa: puntano il bersaglio anche
+    mentre la testa (più lenta) sta ancora arrivando, come nelle persone; senza bersaglio tengono fermo
+    lo sguardo contro i sobbalzi della testa (riflesso vestibolo-oculare) e seguono solo le rotazioni
+    lente. Micro-saccadi sempre: un occhio non sta mai fermo."""
+    def soft(x, lim):
+        return lim * math.tanh(x / lim)
+
+    for k, a2 in A2.items():
+        rig, trk, seed = a2.act.rig, a2.trk, a2.seed
+        frozen = FREEZES[k]
+        stab, wt = M.Spring(0.8, 1.0), M.Spring(2.5, 1.0)
+        last_t, last_q = None, None
+        pbs = {s: rig.pose.bones[f"eye.{s}"] for s in ("L", "R")}
+        for pb in pbs.values():
+            pb.rotation_mode = "QUATERNION"
+
+        def key(f, qs):
+            for s_, pb_ in pbs.items():
+                pb_.rotation_quaternion = qs[s_]
+                pb_.keyframe_insert("rotation_quaternion", frame=f)
+
+        for f in range(1, F_END + 1):
+            fz = next(((a, b) for a, b in frozen if a <= f <= b), None)
+            if fz:
+                if f in fz and last_q:
+                    key(f, last_q)
+                continue
+            Hw, ep_w = look[k][f]
+            hf = Hw @ Vector((0, -1, 0))
+            g = a2.gaze_log.get(f)
+            if last_q is None or f in trk.cut:
+                stab.reset(hf)
+                wt.reset(1.0 if g is not None else 0.0)
+            sv = stab.step(hf, 1.0 / FPS).normalized()
+            if g is not None:
+                last_t = g
+            wv = max(0.0, min(1.0, wt.step(1.0 if g is not None else 0.0, 1.0 / FPS)))
+            t = (f - 1) / FPS
+            u = t / 0.62 + 0.45 * M.noise(t * 0.3, seed + 41)
+            i_, e_ = math.floor(u), M.ss(0.0, 0.1, u - math.floor(u))
+            my = M.lerp(M._hash(i_ - 1, seed + 43), M._hash(i_, seed + 43), e_) * 1.6
+            mp = M.lerp(M._hash(i_ - 1, seed + 47), M._hash(i_, seed + 47), e_) * 1.0
+            Hi = Hw.inverted()
+            qs = {}
+            for s in ("L", "R"):
+                d = sv
+                if last_t is not None and wv > 0.0:
+                    d = sv.lerp((last_t - ep_w[s]).normalized(), wv).normalized()
+                lo = Hi @ d
+                ey = soft(math.degrees(math.atan2(lo.x, -lo.y)), 30.0) + my
+                ep = math.degrees(math.asin(max(-1.0, min(1.0, -lo.z))))
+                ep = (soft(ep, 24.0) if ep > 0 else soft(ep, 18.0)) + mp
+                qs[s] = P.to_local(rig, f"eye.{s}", M.yaw(ey) @ tip(ep))
+            key(f, qs)
+            last_q = qs
+    print("occhi: sguardo calcolato sulla testa vera", flush=True)
 
 
 def fingers(rig, l_amt, r_amt):
@@ -710,7 +814,7 @@ def perform_all(acts):
         tense = B(1586, 1630, 1945, 1950)
         blast = B(1700, 1712, 2449, 2505)
         reach = B(1905, 1938, 2452, 2505)
-        hold = B(2612, 2650, 2735, 2737)
+        hold = B(2612, 2650, 2736, 2737)
         rail = E(2736, 2737)
         crouch = 0.12 * hide + 0.32 * antic + 0.15 * push + 0.2 * pant + 0.06 * duel * (1 - blast) + 0.24 * blast + \
             0.05 * tense
@@ -769,7 +873,7 @@ def perform_all(acts):
         chest = E(2230, 2246) * (1 - E(2326, 2350)) + E(2449, 2470) * (1 - E(2600, 2625))
         raise_w = B(2326, 2362, 2440, 2455)
         close = B(2394, 2416, 2436, 2452)
-        hold = B(2615, 2650, 2735, 2737)
+        hold = B(2615, 2650, 2736, 2737)
         rail = E(2736, 2737)
         windhit = B(2449, 2456, 2520, 2570)
         lean = 10 * windhit + 3 * shield - 3 * back
@@ -829,7 +933,7 @@ def perform_all(acts):
             g = car + Vector((0, 0, 2.0))
         sp = dict(legs)
         sp.update(T.torso(f, lean, 1.0 + 1.5 * inhale + 0.6 * blow, 0.25, sway, gaze=g))
-        sp.update(T.arms(f, [("tromba", up)], [("tromba_bassa", (1 - up) * (1 - 0.6 * w)), ("tromba", up)]))
+        sp.update(T.arms(f, [("tromba", up)], [("tromba_bassa", (1 - up) * (1 - 0.6 * T.wa)), ("tromba", up)]))
         valves = 0.08 * math.sin(t * 9.0) * blow
         fr = fingers(T.act.rig, 0.6, 0.55 - 0.15 * up + valves)
         return sp, fr, T.root(f, drop)
