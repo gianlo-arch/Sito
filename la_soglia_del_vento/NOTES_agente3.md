@@ -29,7 +29,7 @@ sezioni e seed (`seeds.music` = 7108) sono letti da `config/production.json`. Tu
    dopo VO4.
 7. 1:42-2:00 Gm - Asus4 - A - **Re maggiore add6** (D-F#-A-B) con archi, chitarra e fischio in maggiore;
    onde del mare (rumore filtrato con swell, stereo); campana finale a 112.0 s; tutto a
-   silenzio entro 119.8 s (ultimo campione > -90 dBFS: 119.189 s).
+   silenzio entro 119.8 s (ultimo campione > -90 dBFS: 119.179 s).
 Fade-in globale di 1.0 s. Riverbero a convoluzione (IR sintetica di rumore decrescente,
 RT60 3.0 s per la musica, 0.35 s per la stanza dell'orologio).
 
@@ -47,9 +47,9 @@ de-esser dinamico 5.2-7.9 kHz, compressione 2.5:1, riverbero stanza grande ~1.1 
 
 
 ## Misure
-- Mix integrato (ffmpeg ebur128): **-17.0 LUFS**, LRA 17.6 LU,
-  true peak -1.3 dBFS; picco campione -1.31 dBFS.
-- Stem: music -17.7 LUFS, sfx -21.7 LUFS,
+- Mix integrato (ffmpeg ebur128): **-17.3 LUFS**, LRA 18.5 LU,
+  true peak -1.2 dBFS; picco campione -1.23 dBFS.
+- Stem: music -18.2 LUFS, sfx -20.9 LUFS,
   vo -70.0 LUFS.
 - Mastering a -14.0 LUFS / -1.0 dBTP
   lasciato all'agente successivo (qui headroom).

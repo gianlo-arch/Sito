@@ -1,0 +1,145 @@
+[    0.0s] VO: sintesi Piper + trattamento
+[    0.1s] SRT: 2 sottotitoli -> /home/user/Sito/la_soglia_del_vento/subs/la_soglia_del_vento.it.srt
+[    0.1s] MUSICA: composizione e sintesi
+[   36.0s] MUSICA: eco ping-pong, riverbero
+[   39.1s] SFX: orologio, lampadina, vento, portale, mare
+[   43.1s] SFX duello: passi, portale, raffica, orologio, tempo fermo
+[   45.3s] Livelli RMS musica per sezione (pre-ducking):
+[   45.3s]   S1   0.00- 15.00: music  -37.0 dBFS  sfx  -37.7 dBFS
+[   45.3s]   S2  15.00- 30.00: music  -25.8 dBFS  sfx  -34.4 dBFS
+[   45.3s]   S3  30.00- 50.00: music  -26.0 dBFS  sfx  -40.9 dBFS
+[   45.3s]   S4  50.00- 68.00: music  -21.4 dBFS  sfx  -32.8 dBFS
+[   45.3s]   S5  68.00- 85.00: music  -23.2 dBFS  sfx  -23.5 dBFS
+[   45.3s]   S6  85.00-102.00: music  -29.1 dBFS  sfx  -41.7 dBFS
+[   45.3s]   S7 102.00-120.00: music  -33.1 dBFS  sfx  -36.1 dBFS
+[   46.3s] Limiter musica (true peak -4 dBFS): riduzione massima -1.0 dB
+[   47.5s] Mix: LUFS pre -19.23, gain +1.96 dB
+[   48.3s] QA
+{
+ "files": {
+  "audio/stem_music.wav": {
+   "samples": 5760000,
+   "sr": 48000,
+   "ch": 2,
+   "subtype": "PCM_24",
+   "peak_dbfs": -2.04
+  },
+  "audio/stem_sfx.wav": {
+   "samples": 5760000,
+   "sr": 48000,
+   "ch": 2,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.04
+  },
+  "audio/stem_vo.wav": {
+   "samples": 5760000,
+   "sr": 48000,
+   "ch": 2,
+   "subtype": "PCM_24",
+   "peak_dbfs": -240.0
+  },
+  "audio/colonna_sonora.wav": {
+   "samples": 5760000,
+   "sr": 48000,
+   "ch": 2,
+   "subtype": "PCM_24",
+   "peak_dbfs": -1.23
+  }
+ },
+ "vo": [],
+ "onsets": [
+  {
+   "evento": "campana 15.000",
+   "atteso_s": 15.0,
+   "rilevato_s": 15.001,
+   "delta_ms": 1.0,
+   "contrasto_db": 33.4
+  },
+  {
+   "evento": "campana 68.000",
+   "atteso_s": 68.0,
+   "rilevato_s": 68.002,
+   "delta_ms": 2.0,
+   "contrasto_db": 9.0
+  },
+  {
+   "evento": "campana finale",
+   "atteso_s": 112.0,
+   "rilevato_s": 112.001,
+   "delta_ms": 1.0,
+   "contrasto_db": 15.1
+  },
+  {
+   "evento": "timpano f861",
+   "atteso_s": 35.8333,
+   "rilevato_s": 35.8383,
+   "delta_ms": 5.0,
+   "contrasto_db": 38.3
+  },
+  {
+   "evento": "timpano f981",
+   "atteso_s": 40.8333,
+   "rilevato_s": 40.8373,
+   "delta_ms": 4.0,
+   "contrasto_db": 50.1
+  },
+  {
+   "evento": "timpano f1081",
+   "atteso_s": 45.0,
+   "rilevato_s": 45.007,
+   "delta_ms": 7.0,
+   "contrasto_db": 35.9
+  }
+ ],
+ "lufs": {
+  "audio/colonna_sonora.wav": {
+   "I": -17.3,
+   "LRA": 18.5,
+   "TP": -1.2
+  },
+  "audio/stem_music.wav": {
+   "I": -18.2,
+   "LRA": 18.3,
+   "TP": -2.0
+  },
+  "audio/stem_sfx.wav": {
+   "I": -20.9,
+   "LRA": 22.6,
+   "TP": -3.0
+  },
+  "audio/stem_vo.wav": {
+   "I": -70.0,
+   "LRA": 0.0,
+   "TP": -Infinity
+  }
+ },
+ "lufs_python_mix": -17.27,
+ "ultimo_campione_udibile_s": 119.179,
+ "srt": [
+  {
+   "start": 1.625,
+   "end": 6.667,
+   "rows": [
+    "Chi ruba il tempo, il vento lo reclama."
+   ]
+  },
+  {
+   "start": 114.333,
+   "end": 119.167,
+   "rows": [
+    "Alla soglia del vento",
+    "il tempo sceglie chi resta."
+   ]
+  }
+ ],
+ "section_rms_mix_dbfs": [
+  -32.3,
+  -23.3,
+  -23.9,
+  -19.2,
+  -18.4,
+  -26.8,
+  -29.4
+ ]
+}
+[   57.3s] FATTO
