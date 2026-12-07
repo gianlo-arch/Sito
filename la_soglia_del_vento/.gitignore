@@ -9,3 +9,4 @@ __pycache__/
 logs/_bench.py
 logs/pass*.log
 logs/render.log
+logs/fx_track.log
