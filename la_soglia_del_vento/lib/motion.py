@@ -51,6 +51,30 @@ def face_of(v):
     return math.degrees(math.atan2(-v.x, v.y))
 
 
+def _hash(i, seed):
+    x = math.sin(i * 127.1 + seed * 311.7) * 43758.5453
+    return 2.0 * (x - math.floor(x)) - 1.0
+
+
+def noise(t, seed, octaves=3):
+    """Rumore coerente 1D in [-1, 1] (Catmull-Rom su valori casuali: velocità continua, mai ferma
+    sui nodi), somma di ottave. Il movimento vivo non è mai un seno regolare."""
+    s, amp, fr, norm = 0.0, 1.0, 1.0, 0.0
+    for o in range(octaves):
+        x = t * fr
+        i = math.floor(x)
+        u = x - i
+        p = [_hash(i + d, seed + 17 * o) for d in (-1, 0, 1, 2)]
+        u2, u3 = u * u, u * u * u
+        v = 0.5 * ((2 * p[1]) + (-p[0] + p[2]) * u + (2 * p[0] - 5 * p[1] + 4 * p[2] - p[3]) * u2 +
+                   (-p[0] + 3 * p[1] - 3 * p[2] + p[3]) * u3)
+        s += amp * v
+        norm += amp
+        amp *= 0.5
+        fr *= 2.13
+    return max(-1.0, min(1.0, 1.25 * s / norm))
+
+
 def _profile(n, acc):
     """Posizione normalizzata 0..1 su n+1 frame con velocità a rampe smoothstep (accelerazione continua)."""
     if n <= 0:
@@ -190,8 +214,10 @@ class Track:
         # passo: fase, peso camminata, peso corsa, ampiezza
         self.leg = leg_len
         self.phase, self.w, self.run, self.amp = {}, {}, {}, {}
+        from lib import mocap as MC
+        self.legyaw_raw = {}
         ph = 0.0
-        sw, sr = Spring(2.0, 1.0), Spring(1.6, 1.0)
+        sw, sr = Spring(3.5, 1.0), Spring(1.6, 1.0)
         for f in range(1, f_end + 1):
             frozen = freeze and freeze[0] <= f <= freeze[1]
             v = self.vel[f]
@@ -200,14 +226,33 @@ class Track:
             if f in self.cut:
                 sw.reset(0.0)
                 sr.reset(0.0)
-            w = sw.step(ss(0.04, 0.3, spd), 1.0 / fps)
+            # chi si gira sul posto fa piccoli passi, non ruota come su un piatto
+            omega = abs(self.face[min(f + 1, f_end)] - self.face[max(f - 1, 1)]) * fps / 2
+            turn = 0.0 if (f in self.cut or (f + 1) in self.cut) else 0.75 * ss(30.0, 110.0, omega)
+            w = sw.step(max(ss(0.02, 0.15, spd), turn), 1.0 / fps)
             r = sr.step(ss(1.6, 2.3, spd), 1.0 / fps)
-            cps = min(1.5, max(0.62, 0.55 + 0.42 * spd))
+            cps, _ = MC.cadence(spd, max(0.0, min(1.0, r)), leg_len)
+            cps = max(cps, 1.05 * turn / 0.75)   # girarsi sul posto: passetti rapidi, il piede non viene trascinato
             if not frozen:
-                ph += (1.0 if vf >= -0.25 * spd else -1.0) * cps / fps * (0.3 + 0.7 * w)
+                # la fase avanza alla cadenza vera: falcata = velocità / cadenza (piedi fermi in appoggio)
+                ph += (1.0 if vf >= -0.25 * spd else -1.0) * cps / fps * min(1.0, 4.0 * max(0.0, w))
+            # gambe orientate sulla direzione di marcia (avanti o indietro), busto sul fronte
+            if spd > 0.05:
+                d = wrap(face_of(v) - self.face[f])
+                if vf < -0.25 * spd:
+                    d = wrap(d - 180.0)
+                self.legyaw_raw[f] = max(-65.0, min(65.0, d)) * ss(0.05, 0.3, spd)
+            else:
+                self.legyaw_raw[f] = 0.0
             step = spd / (2 * cps)
             self.amp[f] = math.degrees(math.asin(min(0.62, step / (2 * leg_len)))) if spd > 0.02 else 0.0
             self.phase[f], self.w[f], self.run[f] = ph, max(0.0, min(1.0, w)), max(0.0, min(1.0, r))
+        sy = Spring(2.6, 1.0)
+        self.legyaw = {}
+        for f in range(1, f_end + 1):
+            if f == 1 or f in self.cut:
+                sy.reset(self.legyaw_raw[f])
+            self.legyaw[f] = sy.step(self.legyaw_raw[f], 1.0 / fps)
 
     def pos3(self, f, z=0.0):
         p = self.p[min(max(f, 1), self.f_end)]

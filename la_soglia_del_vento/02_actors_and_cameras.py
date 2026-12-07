@@ -17,6 +17,7 @@ from lib import common as C  # noqa: E402
 from lib import actors as A  # noqa: E402
 from lib import posing as P  # noqa: E402
 from lib import motion as M  # noqa: E402
+from lib import mocap as MC  # noqa: E402
 
 CFG = C.CFG
 FPS = C.FPS
@@ -360,55 +361,97 @@ class Act2:
         self.trk = M.Track(ACT_CFG[key]["blocking"], RC, RAD, FPS, F_END, self.thigh + self.shin,
                            freeze=FREEZES[key][0] if FREEZES[key] else None)
 
+        bl, rb = act.rig.data.bones, {}
+        for side in ("L", "R"):
+            for b in ("upperleg01", "upperleg02", "lowerleg01", "lowerleg02", "foot"):
+                n = f"{b}.{side}"
+                rb[n] = (bl[n].tail_local - bl[n].head_local).normalized()
+        self.rest_dir = rb
+        self.L = self.thigh + self.shin
+        self.ratio = self.L / MC.L_DM
+        self.root_head = bl["root"].head_local.copy()
+        self.geo = {}
+        for side in ("L", "R"):
+            hip, knee, ank = (bl[f"upperleg01.{side}"].head_local.copy(), bl[f"lowerleg01.{side}"].head_local.copy(),
+                              bl[f"foot.{side}"].head_local.copy())
+            toe = bl[f"toe1-1.{side}"].head_local
+            self.geo[side] = (hip, knee - hip, ank - knee, Vector((0, 0.025, -ank.z)),
+                              Vector((toe.x, toe.y, 0.0)) - ank)
+        self.seed = {"uomo": 3, "donna": 11, "trombettiere": 23}[key]
+        self.mp, self.mw, self.ws, self.off_w = None, 0.0, 0.0, Vector((0, 0))
+
     def head(self, f):
         return self.trk.pos3(f, self.head_h)
 
-    def legs(self, f, crouch=0.0, stance=0.0):
-        """Appoggio: l'anca arretra a velocità costante (piede fermo a terra); volo: ritorno morbido.
-        Ampiezza dalla durata reale dell'appoggio -> niente piedi che scivolano."""
+    def legs(self, f, crouch=0.0, stance=0.0, idle=1.0):
+        """Gambe e bacino dal motion capture (camminata/corsa mescolate per velocità, falcata scalata alla
+        gamba); da fermi, spostamento del peso da una gamba all'altra. Altezza del corpo dalla cinematica
+        delle gambe: il piede più basso tocca terra, la corsa conserva la sua fase di volo."""
         trk = self.trk
         ph, w, run = trk.phase[f], trk.w[f], trk.run[f]
         spd = trk.vel[f].length
-        L = self.thigh + self.shin
-        cps = min(1.5, max(0.62, 0.55 + 0.42 * spd))
-        sf = M.lerp(0.62, 0.40, run)
-        amp = math.degrees(math.asin(min(0.6, spd * sf / cps / (2 * L)))) if spd > 0.02 else 0.0
-        out, ext = {}, []
-        for side, off in (("L", 0.0), ("R", 0.5)):
-            u = (ph + off) % 1.0
-            if u < sf:
-                k = u / sf
-                hip_n = 1 - 2 * k
-                knee_n = 0.0
-                foot = -12.0 * M.ss(0.75, 1.0, k)
-            else:
-                k = (u - sf) / (1 - sf)
-                hip_n = -1 + 2 * (k * k * (3 - 2 * k))
-                knee_n = math.sin(math.pi * min(1.0, k * 1.12)) ** 1.2
-                foot = M.lerp(-12.0, 6.0, k)
-            hip = amp * hip_n * w + crouch * 38.0
-            knee = (4 + M.lerp(55.0, 105.0, run) * knee_n) * w + 3 + crouch * 72.0
-            foot = foot * w - crouch * 30.0
-            ab = stance * (1 if side == "L" else -1)
-            h, kk = math.radians(hip), math.radians(knee)
-            ext.append(self.thigh * math.cos(h) + self.shin * math.cos(h - kk))
-            out[f"upperleg01.{side}"] = (None, M.roll(ab) @ M.fwd(hip))
-            out[f"lowerleg01.{side}"] = (None, M.fwd(hip - knee) @ M.fwd(hip).inverted())
-            out[f"foot.{side}"] = (None, M.roll(-ab) @ M.fwd(foot) @ M.fwd(hip - knee).inverted())
-        drop = (self.thigh + self.shin) - max(ext)
-        drop -= run * w * 0.025 * (0.5 - 0.5 * math.cos(4 * math.pi * ph))
+        _, k = MC.cadence(spd, run, self.L)
+        mp = MC.pose(ph, run, k)
+        I = Quaternion()
+        t = (f - 1) / FPS
+        ws = M.noise(t * 0.14, self.seed) * (1 - w) * idle
+        self.mp, self.mw, self.ws = mp, w, ws
+        dx = 0.035 * ws                                      # bacino verso la gamba che porta il peso
+        Qc = Quaternion((0, 1, 0), math.atan2(dx, self.L))   # le gambe compensano: piedi fermi
+        Y = M.yaw(trk.legyaw[f] * w)                         # gambe sulla direzione di marcia
+        P = Y @ Quaternion((0, 1, 0), math.radians(-3.0 * ws)) @ M.fwd(-9.0 * run * w) @ I.slerp(mp["pelvis"], w)
+        self.P = P
+        out, sole = {}, []
+        for side in ("L", "R"):
+            sgn = 1.0 if side == "L" else -1.0
+            free = max(0.0, -ws * sgn)                       # gamba scarica: ginocchio morbido
+            Qab = Quaternion((0, 1, 0), math.radians(-stance * sgn))
+            st_t = Qc @ Qab @ M.fwd(4.0 * free)
+            st_s = Qc @ Qab @ M.fwd(4.0 * free - 3.0 - 9.0 * free)
+            Rt = Y @ M.fwd(crouch * 38.0) @ st_t.slerp(mp[f"thigh.{side}"], w)
+            Rs = Y @ M.fwd(crouch * 38.0 - crouch * 72.0) @ st_s.slerp(mp[f"shin.{side}"], w)
+            Rf = Y @ M.fwd(-crouch * 6.0) @ I.slerp(mp[f"foot.{side}"], w)
+            for b, R in (("upperleg01", Rt), ("upperleg02", Rt), ("lowerleg01", Rs), ("lowerleg02", Rs),
+                         ("foot", Rf)):
+                out[f"{b}.{side}"] = (R @ self.rest_dir[f"{b}.{side}"], None)
+            hip, thigh_v, shin_v, heel_o, ball_o = self.geo[side]
+            hip_w = self.root_head + P @ (hip - self.root_head)
+            ank = hip_w + Rt @ thigh_v + Rs @ shin_v
+            sole.append(min((ank + Rf @ heel_o).z, (ank + Rf @ ball_o).z))
+        drop = min(sole) - mp["gap"] * self.ratio * min(1.0, k) * w
+        o = Y @ (mp["off"] * self.ratio * w) + Vector((dx, 0, 0))
+        a = math.radians(180 + trk.face[f])
+        self.off_w = Vector((o.x * math.cos(a) - o.y * math.sin(a), o.x * math.sin(a) + o.y * math.cos(a)))
+        out["root"] = (None, P)
         return out, drop
+
+    def root(self, f, drop):
+        p = self.trk.p[f]
+        return (p.x + self.off_w.x, p.y + self.off_w.y, drop, self.trk.face[f])
 
     def torso(self, f, lean, breath=1.0, bhz=0.24, sway=0.0, twist_extra=0.0, gaze=None, look_down=0.0):
         trk = self.trk
         t = (f - 1) / FPS
-        w, run, ph = trk.w[f], trk.run[f], trk.phase[f]
-        br = math.sin(2 * math.pi * t * bhz) * breath
-        twist = 6.0 * math.cos(2 * math.pi * ph) * w * (1 + 0.7 * run) + twist_extra
-        q = {"spine05": M.yaw(-twist * 0.5) @ M.fwd(lean * 0.35) @ M.roll(sway),
-             "spine03": M.fwd(lean * 0.3 + br * 0.6),
-             "spine01": M.yaw(twist) @ M.fwd(lean * 0.35 - br * 0.9),
-             "neck01": Quaternion(), "head": M.fwd(look_down)}
+        w = self.mw
+        I = Quaternion()
+        # respiro: frequenza che respira anch'essa, mai un metronomo
+        br = math.sin(2 * math.pi * (t * bhz + 0.35 * M.noise(t * 0.11, self.seed + 5))) * breath
+        nz = lambda s, fr: M.noise(t * fr, self.seed + s)  # noqa: E731
+        sway = sway * (0.6 + 0.4 * nz(7, 0.09)) + 1.1 * nz(8, 0.21) * (1 - w)
+        mp = self.mp
+        Rc = M.fwd(-9.0 * trk.run[f] * w) @ I.slerp(mp["chest"], w)
+        Dc = Rc @ self.P.inverted()
+        # contrapposto: le spalle si inclinano al contrario del bacino
+        cp = Quaternion((0, 1, 0), math.radians(2.0 * self.ws))
+        share = {"spine05": 0.15, "spine04": 0.2, "spine03": 0.25, "spine02": 0.2, "spine01": 0.2}
+        q = {b: I.slerp(Dc, s) for b, s in share.items()}
+        q["spine05"] = M.yaw(-twist_extra * 0.5) @ M.fwd(lean * 0.35) @ M.roll(sway) @ q["spine05"]
+        q["spine04"] = I.slerp(cp, 0.5) @ q["spine04"]
+        q["spine03"] = M.fwd(lean * 0.3 + br * 0.6) @ q["spine03"]
+        q["spine02"] = I.slerp(cp, 0.5) @ q["spine02"]
+        q["spine01"] = M.yaw(twist_extra) @ M.fwd(lean * 0.35 - br * 0.9) @ q["spine01"]
+        q["neck01"] = M.yaw(1.6 * nz(9, 0.17)) @ M.fwd(1.0 * nz(10, 0.23))
+        q["head"] = M.fwd(look_down + 1.2 * nz(11, 0.31)) @ M.roll(1.4 * nz(12, 0.13))
         if gaze is not None:
             gy, gp = M.gaze_angles(self.head(f), trk.face[f], gaze)
             gp -= lean * 0.6   # la testa compensa l'inclinazione del busto
@@ -417,12 +460,21 @@ class Act2:
         return {b: (None, qq) for b, qq in q.items()}
 
     def arms(self, f, layers_l, layers_r):
-        g = M.gait_arms(self.trk.phase[f], self.trk.w[f], self.trk.run[f])
+        """Base: braccia del motion capture (relative al petto) sopra la posa rilassata; poi i gesti."""
+        mp, w = self.mp, self.mw
+        t = (f - 1) / FPS
+        Ci = mp["chest"].inverted()
         sp = {}
         for side, lay in (("L", layers_l), ("R", layers_r)):
-            u, l_ = M.blend_arm(side, [(g[side], 1.0)] + [(M.ARM[n] if isinstance(n, str) else n, wgt)
-                                                            for n, wgt in lay])
-            sp[f"upperarm01.{side}"] = (u, None, "spine01")
+            sx = 1.0 if side == "L" else -1.0
+            u = Ci @ mp[f"uparm.{side}"] @ Vector((0, 0, -1))
+            lo = Ci @ mp[f"forearm.{side}"] @ Vector((0, 0, -1))
+            mo = ((u.x * sx + 0.10, u.y, u.z), (lo.x * sx + 0.04, lo.y, lo.z))
+            idle = M.noise(t * 0.19, self.seed + (31 if side == "L" else 37)) * 0.05 * (1 - w)
+            rel = ((0.13, -0.02 + idle, -1.0), (0.06, -0.22 + 1.6 * idle, -0.97))
+            u_, l_ = M.blend_arm(side, [(rel, 1.0), (mo, w)] + [(M.ARM[n] if isinstance(n, str) else n, wgt)
+                                                               for n, wgt in lay])
+            sp[f"upperarm01.{side}"] = (u_, None, "spine01")
             sp[f"lowerarm01.{side}"] = (l_, None, "spine01")
         return sp
 
@@ -447,11 +499,9 @@ def animate(a2, pose_fn):
         rig.rotation_euler = (0, 0, math.radians(180 + face))
         rig.keyframe_insert("rotation_euler", frame=f)
 
+    poses = {}
     for f in range(1, F_END + 1):
-        fz = next(((a, b) for a, b in frozen if a <= f <= b), None)
-        if fz:
-            if f in fz:
-                put(f, *last)
+        if any(a <= f <= b for a, b in frozen):
             continue
         spec, extra, root = pose_fn(f)
         q = pose_tree(rig, spec)
@@ -470,8 +520,170 @@ def animate(a2, pose_fn):
             if cut:
                 sp.reset(v)
             out[b] = M.vecq(sp.step(v, 1.0 / FPS))
+        poses[f] = (out, list(root))
+    # sobbalzo della corsa: metà ampiezza e niente spigoli (i piedi li rimette a terra l'IK)
+    segs, cur = [], []
+    for f in range(1, F_END + 1):
+        if f not in poses or f in a2.trk.cut:
+            if cur:
+                segs.append(cur)
+            cur = [f] if f in poses else []
+        else:
+            cur.append(f)
+    if cur:
+        segs.append(cur)
+    for seg in segs:
+        z = [poses[f][1][2] for f in seg]
+        n = len(z)
+        base = [sum(z[max(0, i - 10):i + 11]) / len(z[max(0, i - 10):i + 11]) for i in range(n)]
+        r = [a2.trk.run[f] * a2.trk.w[f] for f in seg]
+        z2 = [base[i] + (z[i] - base[i]) * (1 - 0.5 * r[i]) for i in range(n)]
+        for _ in range(2):
+            sm = [0.25 * z2[max(0, i - 1)] + 0.5 * z2[i] + 0.25 * z2[min(n - 1, i + 1)] for i in range(n)]
+            z2 = [z2[i] + r[i] * (sm[i] - z2[i]) for i in range(n)]
+        for i, f in enumerate(seg):
+            poses[f][1][2] = z2[i]
+    for f in range(1, F_END + 1):
+        fz = next(((a, b) for a, b in frozen if a <= f <= b), None)
+        if fz:
+            if f in fz:
+                put(f, *last)
+            continue
+        out, root = poses[f]
         put(f, out, root)
         last = (out, root)
+
+
+def foot_lock(A2):
+    """Piedi piantati: dalla cinematica diretta valutata frame per frame trova gli appoggi; durante
+    ogni appoggio l'avampiede resta nel punto dove ha preso terra e la suola non entra nel suolo.
+    Un vincolo IK (anca->caviglia) insegue un bersaglio animato, un Copy Rotation tiene il piede com'era."""
+    sc = bpy.context.scene
+    col = bpy.data.collections.get("NOINK") or sc.collection
+    rigs = {k: a.act.rig for k, a in A2.items()}
+    feet = [(k, s) for k in rigs for s in ("L", "R")]
+    pts = {}
+    for k, s in feet:
+        bl = rigs[k].data.bones
+        fb = bl[f"foot.{s}"]
+        ank, toe = fb.head_local, bl[f"toe1-1.{s}"].head_local
+        inv = fb.matrix_local.inverted()
+        pts[(k, s)] = (inv @ Vector((ank.x, ank.y + 0.025, 0.0)), inv @ Vector((toe.x, toe.y, 0.0)))
+    hidden = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_viewport]
+    for o in hidden:
+        o.hide_viewport = True
+    data = {fs: {"ank": [None], "rot": [None], "ball": [None], "heel": [None], "sole": [None]} for fs in feet}
+    for f in range(1, F_END + 1):
+        sc.frame_set(f)
+        for k, s in feet:
+            rig = rigs[k]
+            mw = rig.matrix_world
+            fm = mw @ rig.pose.bones[f"foot.{s}"].matrix
+            heel, ball = fm @ pts[(k, s)][0], fm @ pts[(k, s)][1]
+            d = data[(k, s)]
+            d["ank"].append(fm.translation.copy())
+            d["rot"].append(fm.to_quaternion())
+            d["ball"].append(ball)
+            d["heel"].append(heel)
+            d["sole"].append(min(heel.z, ball.z))
+    for o in hidden:
+        o.hide_viewport = False
+    n_lock = {}
+    for k, s in feet:
+        d = data[(k, s)]
+        rig = rigs[k]
+        cuts = A2[k].trk.cut
+        contact = [False] * (F_END + 2)
+        for f in range(2, F_END + 1):
+            pt = "heel" if d["heel"][f].z <= d["ball"][f].z else "ball"   # il punto che tocca terra
+            v = (d[pt][f].xy - d[pt][f - 1].xy).length * FPS
+            contact[f] = d["sole"][f] < 0.025 and v < 1.2 and f not in cuts
+        contact[1] = contact[2]
+        # intervalli (minimo 3 frame), mai attraverso uno stacco
+        iv, a = [], None
+        for f in range(1, F_END + 2):
+            on = f <= F_END and contact[f] and (a is None or f not in cuts)
+            if on and a is None:
+                a = f
+            elif not on and a is not None:
+                if f - a >= 3:
+                    iv.append((a, f - 1))
+                a = f if (f <= F_END and contact[f]) else None
+        # l'appoggio comincia quando il tallone tocca, anche se sta ancora frenando
+        ext = []
+        for a, b in iv:
+            while a > 2 and d["sole"][a - 1] < 0.03 and a not in cuts and \
+                    (d["heel"][a - 1].xy - d["heel"][a - 2].xy).length * FPS < 3.0 and \
+                    not any(x <= a - 1 <= y for x, y in ext):
+                a -= 1
+            ext.append((a, b))
+        # due appoggi a meno di 5 frame: è lo stesso piede che non si è mai alzato davvero
+        merged = []
+        for a, b in sorted(ext):
+            if merged and a - merged[-1][1] <= 5 and not any(merged[-1][1] < c <= a for c in cuts):
+                merged[-1] = (merged[-1][0], b)
+            else:
+                merged.append((a, b))
+        iv = merged
+        acc = {f: [] for f in range(1, F_END + 1)}
+        for a, b in iv:
+            # perno = il punto davvero a terra: tallone all'appoggio, poi avampiede fino allo stacco
+            cc, pivot, ref = {}, None, None
+            for f in range(a, b + 1):
+                pt = "heel" if d["heel"][f].z <= d["ball"][f].z + 0.004 else "ball"
+                if pt != pivot:
+                    off = cc[f - 1] if f - 1 in cc else Vector((0, 0))
+                    ref = d[pt][f].xy + off
+                    pivot = pt
+                c = ref - d[pt][f].xy
+                if c.length > 0.08:   # guinzaglio: un piede trascinato oltre 8 cm segue, non scatta
+                    ref = d[pt][f].xy + c.normalized() * 0.08
+                    c = ref - d[pt][f].xy
+                cc[f] = c
+            for f in range(max(1, a - 4), min(F_END, b + 6) + 1):
+                g = min(b, max(a, f))
+                if any(c in cuts for c in range(min(f, g) + 1, max(f, g) + 1)):
+                    continue   # la rampa non attraversa uno stacco
+                wgt = 1.0 if f == g else M.ss(0, 1, 1 - abs(f - g) / (5.0 if f < g else 7.0))
+                c = cc[g]
+                acc[f].append((Vector((c.x, c.y, -d["sole"][g])), wgt))
+        corr = {}
+        for f in range(1, F_END + 1):
+            if not acc[f]:
+                corr[f] = (Vector((0, 0, 0)), 0.0)
+                continue
+            ws_ = sum(w_ for _, w_ in acc[f])
+            wmax = max(w_ for _, w_ in acc[f])
+            corr[f] = (sum((v * w_ for v, w_ in acc[f]), Vector((0, 0, 0))) / ws_ * wmax, wmax)
+        tgt = bpy.data.objects.new(f"piede_{k}_{s}", None)
+        col.objects.link(tgt)
+        tgt.empty_display_size = 0.05
+        tgt.rotation_mode = "QUATERNION"
+        prev_q = None
+        for f in range(1, F_END + 1):
+            c, wgt = corr[f]
+            tgt.location = d["ank"][f] + c
+            q = d["rot"][f].copy()
+            if prev_q is not None and q.dot(prev_q) < 0:
+                q.negate()
+            prev_q = q
+            tgt.rotation_quaternion = q
+            tgt.keyframe_insert("location", frame=f)
+            tgt.keyframe_insert("rotation_quaternion", frame=f)
+        pb = rig.pose.bones[f"lowerleg02.{s}"]
+        ik = pb.constraints.new("IK")
+        ik.target = tgt
+        ik.chain_count = 4
+        ik.use_tail = True
+        ik.use_stretch = False
+        cr = rig.pose.bones[f"foot.{s}"].constraints.new("COPY_ROTATION")
+        cr.target = tgt
+        for f in range(1, F_END + 1):
+            ik.influence = cr.influence = 1.0 if corr[f][1] > 0 else 0.0
+            ik.keyframe_insert("influence", frame=f)
+            cr.keyframe_insert("influence", frame=f)
+        n_lock[f"{k}.{s}"] = len(iv)
+    print("piedi bloccati (appoggi):", n_lock, flush=True)
 
 
 def fingers(rig, l_amt, r_amt):
@@ -502,7 +714,7 @@ def perform_all(acts):
         rail = E(2736, 2737)
         crouch = 0.12 * hide + 0.32 * antic + 0.15 * push + 0.2 * pant + 0.06 * duel * (1 - blast) + 0.24 * blast + \
             0.05 * tense
-        lean = 3 * w + 13 * run - 5 * hide + 16 * antic + 18 * push + 26 * pant + 2 * duel + \
+        lean = -5 * hide + 16 * antic + 18 * push + 26 * pant + 2 * duel + \
             15 * blast * (1 - 0.45 * reach) + 3 * tense
         lean += max(-6.0, min(10.0, -trk.accel(f) * 2.5))
         stance = 4 * duel + 5 * blast
@@ -542,7 +754,7 @@ def perform_all(acts):
         tremor = 0.04 * math.sin(t * 23.0) * B(861, 870, 975, 985)
         fr = fingers(U.act.rig, 0.4 - 0.3 * hide - 0.25 * push - 0.2 * blast,
                      0.4 + 0.45 * clutch + 0.1 * ready + tremor - 0.1 * reach + 0.1 * hold)
-        return sp, fr, (p.x, p.y, drop, trk.face[f])
+        return sp, fr, U.root(f, drop)
 
     def donna(f):
         t = (f - 1) / FPS
@@ -560,7 +772,7 @@ def perform_all(acts):
         hold = B(2615, 2650, 2735, 2737)
         rail = E(2736, 2737)
         windhit = B(2449, 2456, 2520, 2570)
-        lean = 2 * w + 10 * windhit + 3 * shield - 3 * back
+        lean = 10 * windhit + 3 * shield - 3 * back
         stance = 4 * windhit
         sway = 1.8 * math.sin(2 * math.pi * t * 0.13) * (1 - w)
         legs, drop = D.legs(f, 0.05 * windhit, stance)
@@ -590,7 +802,7 @@ def perform_all(acts):
                           ("raggiungi", reach), ("al_petto", chest), ("avanti_alto", raise_w),
                           ("balaustra_avanti", rail)]))
         fr = fingers(D.act.rig, 0.4 + 0.2 * hold, 0.4 - 0.2 * reach + 0.35 * E(2215, 2225) * (1 - rail))
-        return sp, fr, (trk.p[f].x, trk.p[f].y, drop, trk.face[f])
+        return sp, fr, D.root(f, drop)
 
     def tromb(f):
         t = (f - 1) / FPS
@@ -604,7 +816,7 @@ def perform_all(acts):
         inhale = B(1676, 1690, 1694, 1702)
         bow = B(2556, 2576, 2588, 2610)
         duel = E(705, 750) * (1 - E(2560, 2600))
-        lean = 3 * w + 6 * blow - 5 * inhale + 26 * bow + 2 * duel
+        lean = 6 * blow - 5 * inhale + 26 * bow + 2 * duel
         sway = (2.0 * math.sin(2 * math.pi * t * 0.7) * blow + 1.2 * math.sin(2 * math.pi * t * 0.15)) * (1 - w)
         legs, drop = T.legs(f, 0.04 * duel, 3 * duel)
         if f < 2520:
@@ -620,7 +832,7 @@ def perform_all(acts):
         sp.update(T.arms(f, [("tromba", up)], [("tromba_bassa", (1 - up) * (1 - 0.6 * w)), ("tromba", up)]))
         valves = 0.08 * math.sin(t * 9.0) * blow
         fr = fingers(T.act.rig, 0.6, 0.55 - 0.15 * up + valves)
-        return sp, fr, (trk.p[f].x, trk.p[f].y, drop, trk.face[f])
+        return sp, fr, T.root(f, drop)
 
     for a2, fn in ((U, uomo), (D, donna), (T, tromb)):
         animate(a2, fn)
@@ -1081,6 +1293,7 @@ def main():
     freeze_cloth(acts["donna"], FREEZES["donna"], [(1, 1.0), (2449, 1.0), (2458, 2.8), (2540, 2.8), (2620, 1.0)])
     A2 = perform_all(acts)
     print("recitazione animata", flush=True)
+    foot_lock(A2)
     hat_flight(A2["uomo"])
     gust(A2["trombettiere"])
     build_cameras(acts, A2)
