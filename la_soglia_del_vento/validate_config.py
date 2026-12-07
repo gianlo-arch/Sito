@@ -57,6 +57,16 @@ def main():
     for s in c["shots"]:
         a = acts[s["act"]]["frames"]
         check(a[0] <= s["frames"][0] and s["frames"][1] <= a[1], f"shot {s['id']} dentro l'atto {s['act']}")
+    # Montaggio v5: tagli contigui; un taglio che riusa un setup cade dentro il suo intervallo
+    contiguous([e["f"] for e in c["edit"]], f0, f1, "tagli del montaggio")
+    for e in c["edit"]:
+        if "setup" in e:
+            check(shots[e["setup"]]["move"] == "fisso" or
+                  (inside(e["f"][0], shots[e["setup"]]["frames"]) and inside(e["f"][1], shots[e["setup"]]["frames"])),
+                  f"taglio {e['id']} dentro il setup {e['setup']}")
+        else:
+            check(e["cam"] in ("occhi", "volto", "basso", "fianco", "spalla", "mano"), f"ricetta {e['id']}")
+            check(e["who"] in c["actors"] and e.get("to", e["who"]) in c["actors"], f"attori del taglio {e['id']}")
     cams = [s["camera"] for s in c["shots"]]
     check(len(cams) == len(set(cams)), "una camera per inquadratura (stacchi netti via marker)")
 

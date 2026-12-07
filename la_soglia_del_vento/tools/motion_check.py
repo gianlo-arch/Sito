@@ -22,7 +22,7 @@ CFG = json.loads((ROOT / "config" / "production.json").read_text())
 FPS = CFG["format"]["fps"]
 F_END = CFG["format"]["frame_end"]
 FRZ = CFG["story"]["freeze"]
-CUTS = {s["frames"][0] for s in CFG["shots"]}
+CUTS = {e["f"][0] for e in CFG.get("edit", [])} or {s["frames"][0] for s in CFG["shots"]}
 POINTS = {"testa": ("head", 1.0), "mano.L": ("wrist.L", 1.0), "mano.R": ("wrist.R", 1.0),
           "piede.L": ("foot.L", 0.0), "piede.R": ("foot.R", 0.0), "bacino": ("spine05", 0.0)}
 

@@ -142,10 +142,26 @@ def fill_sequence():
     return seq, missing
 
 
+def ink_pass(seq):
+    """Segni d'inchiostro (v5) sopra la sequenza: serve cache/fx_track.json (tools/export_fx_track.py)."""
+    track = ROOT / "cache" / "fx_track.json"
+    if "ink_fx" not in CFG or not track.exists():
+        print("segni d'inchiostro: traccia assente, salto")
+        return seq
+    sys.path.insert(0, str(ROOT))
+    from lib import ink_fx
+    out = ROOT / "render" / "seq_fx"
+    if out.exists():
+        shutil.rmtree(out)
+    ink_fx.run(CFG["ink_fx"], track, seq, out, range(F0, F1 + 1))
+    return out
+
+
 def master():
     seq, missing = fill_sequence()
     if missing:
         raise SystemExit(f"frame mancanti all'inizio: {missing[:5]}")
+    seq = ink_pass(seq)
     audio = ROOT / CFG["music"]["output"]
     srt = ROOT / CFG["format"]["subtitles"]["file"]
     tp = CFG["format"]["audio"]

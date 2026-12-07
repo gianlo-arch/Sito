@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
-from mathutils import Matrix, Quaternion, Vector  # noqa: E402
+from mathutils import Euler, Matrix, Quaternion, Vector  # noqa: E402
 
 from lib import common as C  # noqa: E402
 from lib import actors as A  # noqa: E402
@@ -651,9 +651,13 @@ def foot_lock(A2):
             Hw = mw.to_quaternion().to_matrix() @ rig.pose.bones["head"].matrix.to_3x3() @ \
                 hb.matrix_local.to_3x3().inverted()
             look[k][f] = (Hw, {s: mw @ rig.pose.bones[f"eye.{s}"].head for s in ("L", "R")},
-                          mw @ rig.pose.bones["spine05"].head, mw.to_quaternion())
+                          mw @ rig.pose.bones["spine05"].head, mw.to_quaternion(),
+                          {s: mw @ rig.pose.bones[f"wrist.{s}"].tail for s in ("L", "R")},
+                          mw @ rig.pose.bones["spine02"].head)
     for o in hidden:
         o.hide_viewport = False
+    for k in rigs:
+        A2[k].wlog = look[k]
     n_lock = {}
     for k, s in feet:
         d = data[(k, s)]
@@ -825,6 +829,17 @@ def fingers(rig, l_amt, r_amt):
 
 
 # ------------------------------------------------------------------ recitazione
+def kick(f, f0, hz=2.2, zeta=0.38):
+    """Colpo da anime: scatto in 2-3 frame e rimbalzo smorzato (impulso di una molla), picco = 1."""
+    if f < f0:
+        return 0.0
+    t = (f - f0) / FPS
+    w = 2 * math.pi * hz
+    wd = w * math.sqrt(1 - zeta * zeta)
+    tp = math.atan2(wd, zeta * w) / wd
+    return math.exp(-zeta * w * t) * math.sin(wd * t) / (math.exp(-zeta * w * tp) * math.sin(wd * tp))
+
+
 def perform_all(acts):
     U, D, T = (Act2(acts[k], k) for k in ("uomo", "donna", "trombettiere"))
     car = Vector(CFG["set"]["carousel"]["pos"]) + Vector((0, 0, 3.0))
@@ -848,6 +863,10 @@ def perform_all(acts):
         lean = -5 * hide + 16 * antic + 18 * push + 26 * pant + 2 * duel + \
             15 * blast * (1 - 0.45 * reach) + 3 * tense
         lean += max(-6.0, min(10.0, -trk.accel(f) * 2.5))
+        # colpi: rimbalzo sul portale, sussulto quando si volta, la raffica, il cappello strappato, il tempo che riparte
+        lean += -9 * kick(f, 256) - 6 * kick(f, 662, 2.6) - 24 * kick(f, 1700, 2.0, 0.35) - 12 * kick(f, 1928) - \
+            14 * kick(f, 2449, 2.0, 0.35)
+        crouch += 0.08 * max(0.0, kick(f, 1700, 2.0, 0.35)) + 0.06 * max(0.0, kick(f, 2449, 2.0, 0.35))
         stance = 4 * duel + 5 * blast
         breath = 1.0 + 2.4 * hide + 3.0 * pant + 1.4 * B(330, 360, 560, 700)
         bhz = 0.24 + 0.32 * max(hide, pant)
@@ -898,12 +917,13 @@ def perform_all(acts):
         shield = B(1702, 1716, 2041, 2066)
         reach = B(2183, 2208, 2230, 2246)
         chest = E(2230, 2246) * (1 - E(2326, 2350)) + E(2449, 2470) * (1 - E(2600, 2625))
-        raise_w = B(2326, 2362, 2440, 2455)
-        close = B(2394, 2416, 2436, 2452)
+        raise_w = B(2336, 2346, 2440, 2455)   # scatto, non sollevamento: l'orologio contro la tromba
+        close = B(2408, 2418, 2436, 2452)
         hold = B(2615, 2650, 2736, 2737)
         rail = E(2736, 2737)
         windhit = B(2449, 2456, 2520, 2570)
         lean = 10 * windhit + 3 * shield - 3 * back
+        lean += -16 * kick(f, 2449, 2.0, 0.35) + 6 * kick(f, 2250) - 7 * kick(f, 2338, 2.4) - 5 * kick(f, 2419, 3.0)
         stance = 4 * windhit
         sway = 1.8 * math.sin(2 * math.pi * t * 0.13) * (1 - w)
         legs, drop = D.legs(f, 0.05 * windhit, stance)
@@ -945,9 +965,10 @@ def perform_all(acts):
                                                                     TR["play_again_from"])
         blow = B(1690, 1700, 2519, 2526)
         inhale = B(1676, 1690, 1694, 1702)
-        bow = B(2556, 2576, 2588, 2610)
+        bow = B(2556, 2566, 2588, 2610)
         duel = E(705, 750) * (1 - E(2560, 2600))
         lean = 6 * blow - 5 * inhale + 26 * bow + 2 * duel
+        lean += 12 * kick(f, 1700, 2.0, 0.35) - 8 * kick(f, 2470) + 8 * kick(f, 2556, 1.8)
         sway = (2.0 * math.sin(2 * math.pi * t * 0.7) * blow + 1.2 * math.sin(2 * math.pi * t * 0.15)) * (1 - w)
         legs, drop = T.legs(f, 0.04 * duel, 3 * duel)
         if f < 2520:
@@ -972,18 +993,92 @@ def perform_all(acts):
     return {"uomo": U, "donna": D, "trombettiere": T}
 
 
-FACE_SCRIPT = {   # espressioni della messa in scena: (sopracciglia giù, occhi socchiusi, interno su, ammiccamenti)
-    "uomo": ([(700, 0), (760, 0.45), (2449, 0.45), (2520, 0.0)],
-             [(700, 0), (760, 0.25), (1700, 0.25), (1715, 0.6), (2449, 0.6), (2500, 0.0)],
-             [(2520, 0), (2600, 0.3), (2880, 0.3)],
-             ACT_CFG["uomo"]["blinks"] + [60, 200, 345, 600, 830, 1290, 1520, 1660, 2560, 2700, 2800, 2860]),
-    "trombettiere": ([(700, 0), (760, 0.5), (2519, 0.5), (2580, 0.0)], [(700, 0), (760, 0.2), (2519, 0.2), (2560, 0)],
-                     [(2560, 0), (2600, 0.25), (2736, 0.25)],
-                     ACT_CFG["trombettiere"]["blinks"] + [400, 900, 1400, 2600, 2790]),
-    "donna": ([(2320, 0), (2345, 0.3), (2449, 0.3), (2520, 0.0)], [(1700, 0), (1715, 0.4), (2041, 0.4), (2070, 0)],
-              [(561, 0), (620, 0.35), (1200, 0.35), (2041, 0.25), (2320, 0.25), (2345, 0), (2600, 0), (2650, 0.15)],
-              ACT_CFG["donna"]["blinks"] + [150, 420, 980, 1640, 2290, 2520, 2690, 2850]),
+# espressioni composte dalle unità FACS di MPFB ("*" = left e right)
+EXPR = {
+    "neutro": {},
+    "paura": {"eye-*-opened-up": 0.6, "eyebrows-*-inner-up": 0.8, "eyebrows-*-up": 0.4, "mouth-retraction": 0.35,
+              "mouth-open": 0.15, "neck-platysma": 0.35},
+    "terrore": {"eye-*-opened-up": 1.0, "eyebrows-*-inner-up": 1.0, "eyebrows-*-up": 0.7, "mouth-open": 0.55,
+                "mouth-retraction": 0.6, "neck-platysma": 0.7},
+    "sorpresa": {"eye-*-opened-up": 0.85, "eyebrows-*-up": 0.95, "mouth-open": 0.45, "mouth-parling": 0.3},
+    "rabbia": {"eyebrows-*-down": 0.9, "eye-*-slit": 0.3, "nose-*-elevation": 0.35, "nose-compression": 0.3,
+               "mouth-compression": 0.45, "mouth-depression": 0.25},
+    "sfida": {"eyebrows-*-down": 0.65, "eye-*-slit": 0.35, "mouth-compression": 0.5, "nose-*-dilatation": 0.3},
+    "minaccia": {"eyebrows-left-down": 0.75, "eyebrows-right-down": 0.45, "eyebrows-right-extern-up": 0.35,
+                 "eye-*-slit": 0.4, "mouth-corner-puller": 0.3, "mouth-upward-retraction": 0.15},
+    "ghigno": {"eyebrows-left-down": 0.8, "eyebrows-right-extern-up": 0.6, "eye-*-slit": 0.45,
+               "mouth-corner-puller": 0.6, "mouth-upward-retraction": 0.35, "nose-*-elevation": 0.2},
+    "sforzo": {"eye-*-slit": 0.55, "eye-*-closure": 0.25, "eyebrows-*-down": 0.75, "mouth-retraction": 0.7,
+               "mouth-open": 0.12, "nose-compression": 0.45, "neck-platysma": 0.6},
+    "soffio": {"mouth-compression": 0.8, "mouth-pursing": 0.5, "mouth-protusion": 0.35, "eye-*-slit": 0.4,
+               "eyebrows-*-down": 0.45, "nose-*-dilatation": 0.5},
+    "determinazione": {"eyebrows-*-down": 0.45, "eye-*-slit": 0.25, "mouth-compression": 0.45},
+    "fierezza": {"eyebrows-*-down": 0.6, "eyebrows-*-extern-up": 0.25, "eye-*-opened-up": 0.25,
+                 "mouth-compression": 0.6, "nose-*-dilatation": 0.35},
+    "pena": {"eyebrows-*-inner-up": 0.7, "mouth-depression": 0.5, "mouth-depression-retraction": 0.3,
+             "eye-*-slit": 0.2},
+    "sollievo": {"eyebrows-*-inner-up": 0.35, "mouth-corner-puller": 0.25, "mouth-open": 0.12, "eye-*-slit": 0.1},
+    "dolcezza": {"mouth-corner-puller": 0.55, "eye-*-slit": 0.25, "eyebrows-*-inner-up": 0.25},
+    "preoccupazione": {"eyebrows-*-inner-up": 0.45, "mouth-depression": 0.15, "mouth-compression": 0.15},
 }
+# chi prova cosa, quando: (frame d'inizio, espressione, intensità, frame di passaggio)
+# i passaggi sono brevi e con un piccolo rimbalzo, come negli anime; i momenti forti scattano in 3-4 frame
+EXPR_TL = {
+    "uomo": [(1, "paura", 0.75, 1), (100, "terrore", 0.8, 4), (121, "sforzo", 0.5, 8), (183, "terrore", 1.0, 3),
+             (205, "sforzo", 0.6, 8), (250, "sforzo", 1.0, 4), (334, "sforzo", 0.55, 10), (561, "sorpresa", 0.6, 4),
+             (590, "paura", 0.35, 14), (661, "paura", 0.8, 4), (700, "sfida", 0.7, 20), (861, "rabbia", 0.55, 20),
+             (1201, "sfida", 0.75, 20), (1550, "paura", 0.55, 12), (1700, "sforzo", 1.0, 3), (1880, "sorpresa", 1.0, 3),
+             (1915, "terrore", 0.7, 10), (2449, "sorpresa", 0.8, 4), (2480, "sollievo", 0.7, 20),
+             (2620, "dolcezza", 0.6, 16), (2737, "dolcezza", 0.45, 1)],
+    "trombettiere": [(1, "minaccia", 0.7, 1), (721, "minaccia", 0.9, 20), (1081, "ghigno", 0.8, 6),
+                     (1201, "minaccia", 0.85, 15), (1550, "ghigno", 1.0, 10), (1676, "sorpresa", 0.3, 4),
+                     (1700, "soffio", 1.0, 3), (2449, "soffio", 1.0, 1), (2470, "sorpresa", 0.7, 4),
+                     (2520, "pena", 0.85, 14), (2620, "pena", 0.5, 30), (2737, "soffio", 0.6, 1)],
+    "donna": [(1, "preoccupazione", 0.3, 1), (561, "sorpresa", 0.5, 5), (600, "preoccupazione", 0.5, 20),
+              (1201, "determinazione", 0.55, 20), (1700, "paura", 0.5, 4), (1760, "sforzo", 0.45, 10),
+              (2041, "determinazione", 0.7, 20), (2190, "fierezza", 0.6, 8), (2250, "fierezza", 1.0, 4),
+              (2420, "determinazione", 0.8, 6), (2449, "sforzo", 0.8, 3), (2500, "fierezza", 0.8, 10),
+              (2620, "dolcezza", 0.8, 14), (2737, "dolcezza", 0.6, 1)],
+}
+BLINKS_SCRIPT = {
+    "uomo": ACT_CFG["uomo"]["blinks"] + [60, 200, 345, 600, 830, 1290, 1520, 1660, 2560, 2700, 2800, 2860],
+    "trombettiere": ACT_CFG["trombettiere"]["blinks"] + [400, 900, 1400, 2600, 2790],
+    "donna": ACT_CFG["donna"]["blinks"] + [150, 420, 980, 1640, 2290, 2520, 2690, 2850],
+}
+
+
+EXPR_GAIN = 1.45   # recitazione da anime: le unità vanno oltre il loro 100% (slider fino a 2)
+
+
+def _expand(d):
+    out = {}
+    for n, v in d.items():
+        for side in (("left", "right") if "*" in n else (None,)):
+            out[n.replace("*", side) if side else n] = v
+    return out
+
+
+def _ease_back(u, over=1.25):
+    u = max(0.0, min(1.0, u))
+    return 1 + (over + 1) * (u - 1) ** 3 + over * (u - 1) ** 2
+
+
+def expr_track(tl):
+    """{unità: [valore per frame]} dalla linea temporale delle espressioni."""
+    units = sorted({u for _, n, _, _ in tl for u in _expand(EXPR[n])})
+    vals = {u: [0.0] * (F_END + 2) for u in units}
+    prev = {u: 0.0 for u in units}
+    for idx, (f0, n, inten, tr) in enumerate(tl):
+        tgt = {u: _expand(EXPR[n]).get(u, 0.0) * inten * EXPR_GAIN for u in units}
+        f1 = tl[idx + 1][0] if idx + 1 < len(tl) else F_END + 1
+        for f in range(f0, f1):
+            e = _ease_back((f - f0) / max(1, tr)) if tr > 1 else 1.0
+            for u in units:
+                vals[u][f] = prev[u] + (tgt[u] - prev[u]) * e
+        prev = tgt
+    return vals
+
+
 BLINK = {-2: 0.35, -1: 0.8, 0: 1.0, 1: 1.0, 2: 0.72, 3: 0.42, 4: 0.16}   # chiude in 2 frame, riapre in 4
 
 
@@ -1006,7 +1101,8 @@ def faces(A2):
       chiude le labbra sul bocchino."""
     import random
     for k, a2 in A2.items():
-        brows, slit, inner, scripted = FACE_SCRIPT[k]
+        scripted = BLINKS_SCRIPT[k]
+        ex = expr_track(EXPR_TL[k])
         body, rig, trk, seed = a2.act.body, a2.act.rig, a2.trk, a2.seed
         kbs = body.data.shape_keys.key_blocks
         frozen = FREEZES[k]
@@ -1041,10 +1137,13 @@ def faces(A2):
             d = math.hypot(eye[f][0] - eye[max(1, f - 2)][0], eye[f][1] - eye[max(1, f - 2)][1])
             a_ = max(a_ * math.exp(-1.0 / (0.5 * FPS)), M.ss(6.0, 20.0, d))
             att[f] = a_
-        names = {n: kbs.get(n) for n in ("eye-left-closure", "eye-right-closure", "eyebrows-left-down",
-                                          "eyebrows-right-down", "eyebrows-left-inner-up", "eyebrows-right-inner-up",
-                                          "eye-left-slit", "eye-right-slit", "mouth-compression")}
+        life = ("eye-left-closure", "eye-right-closure", "eyebrows-left-down", "eyebrows-right-down",
+                "eyebrows-left-inner-up", "eyebrows-right-inner-up", "eye-left-slit", "eye-right-slit",
+                "mouth-compression", "mouth-open")
+        names = {n: kbs.get(n) for n in set(life) | set(ex)}
         names = {n: kb for n, kb in names.items() if kb is not None}
+        for kb in names.values():
+            kb.slider_max = 2.0
         jaw = rig.pose.bones.get("jaw")
         if jaw:
             jaw.rotation_mode = "QUATERNION"
@@ -1068,21 +1167,28 @@ def faces(A2):
             blink = max((BLINK.get(f - b, 0.0) for b in chosen if -2 <= f - b <= 4), default=0.0)
             lid = 0.36 * M.ss(2.0, 28.0, ep) + 0.03 * (1 + nz(61, 0.4))
             up_look = M.ss(4.0, 22.0, -ep)
-            vals = {}
+            vals = {u: v[f] for u, v in ex.items()}
             for side, sg in (("left", 1.0), ("right", -1.0)):
-                vals[f"eye-{side}-closure"] = min(1.0, lid + (1 - lid) * blink)
-                vals[f"eyebrows-{side}-down"] = max(0.0, min(1.0, _pw(brows, f) + 0.06 * nz(63, 0.37)
-                                                              + 0.02 * sg * nz(64, 0.21) - 0.12 * up_look))
-                vals[f"eyebrows-{side}-inner-up"] = max(0.0, min(1.0, _pw(inner, f) + 0.2 * up_look + 0.16 * att[f]
+                lid_s = max(lid, vals.get(f"eye-{side}-closure", 0.0))
+                vals[f"eye-{side}-closure"] = min(1.0, lid_s + (1 - lid_s) * blink)
+                vals[f"eyebrows-{side}-down"] = max(0.0, min(1.0, vals.get(f"eyebrows-{side}-down", 0.0)
+                                                              + 0.06 * nz(63, 0.37) + 0.02 * sg * nz(64, 0.21)
+                                                              - 0.12 * up_look))
+                vals[f"eyebrows-{side}-inner-up"] = max(0.0, min(1.0, vals.get(f"eyebrows-{side}-inner-up", 0.0)
+                                                                  + 0.2 * up_look + 0.16 * att[f]
                                                                   + 0.05 * (1 + nz(65, 0.29)) + 0.02 * sg * nz(66, 0.5)))
-                vals[f"eye-{side}-slit"] = max(0.0, min(1.0, _pw(slit, f) + 0.04 * (1 + nz(67, 0.23))))
+                vals[f"eye-{side}-slit"] = max(0.0, min(1.0, vals.get(f"eye-{side}-slit", 0.0)
+                                                        + 0.04 * (1 + nz(67, 0.23))))
             # bocca
             ph_br, breath = a2.br_log.get(f, (0.0, 1.0))
             effort = max(min(1.0, max(0.0, breath - 1.2) / 2.4), 0.55 * trk.run[f] * trk.w[f])
             jd = 0.9 + 0.5 * nz(68, 0.17) + effort * (3.0 + 5.0 * max(0.0, ph_br))
             up, blow = a2.fx.get(f, (0.0, 0.0))
+            jd += 5.0 * vals.get("mouth-open", 0.0)   # le espressioni a bocca aperta portano giù anche la mandibola
             jd *= (1.0 - up)
-            vals["mouth-compression"] = min(1.0, 0.7 * up + 0.25 * blow)
+            vals["mouth-compression"] = min(1.0, max(vals.get("mouth-compression", 0.0), 0.7 * up + 0.25 * blow))
+            vals["mouth-open"] = vals.get("mouth-open", 0.0) * (1.0 - up)
+            vals = {n: max(0.0, min(1.0 if "closure" in n else 1.8, v)) for n, v in vals.items()}
             vals = {n: v for n, v in vals.items() if n in names}
             for n, v in vals.items():
                 names[n].value = v
@@ -1477,20 +1583,7 @@ def build_cameras(acts, A2):
     cam.data.dof.focus_distance = 6.0
     rk.append((f0, C.line_radius_for(28, 8.0, 2.2)))
 
-    sc.timeline_markers.clear()
-    for sid, cam in cams.items():
-        m = sc.timeline_markers.new(sid, frame=SHOTS[sid]["frames"][0])
-        m.camera = cam
-    sc.camera = cams["I"]
-    for f, r in sorted(rk):
-        lam.radius = r
-        lam.keyframe_insert("radius", frame=f)
-    ob = bpy.data.objects["LineArt_China"]
-    for fcv in _fcurves(ob):
-        for kp in fcv.keyframe_points:
-            kp.interpolation = "CONSTANT"
-            if SHOTS["VII"]["frames"][0] <= kp.co.x < SHOTS["VII"]["frames"][1]:
-                kp.interpolation = "LINEAR"
+    edit_cameras(A2, cams, col, rk, lam)
     # luce-chiave morbida per la Donna e la coppia nel tempo fermo e nella scelta
     k2 = bpy.data.objects.new("chiave_coppia", bpy.data.lights.new("chiave_coppia", "AREA"))
     k2.data.size = 2.0
@@ -1506,6 +1599,223 @@ def build_cameras(acts, A2):
             for kp in fcv.keyframe_points:
                 kp.interpolation = "CONSTANT"
     return cams
+
+
+EDIT = CFG["edit"]
+LINE_BOLD = 1.3   # v5: china più decisa, da pennino pieno
+CUT_CAM = {}   # id del taglio -> camera
+
+
+def _gauss(seq, sigma):
+    """Media gaussiana a fase zero (niente ritardo): toglie il sobbalzo della testa senza far inseguire la camera."""
+    if sigma <= 0 or len(seq) < 3:
+        return list(seq)
+    r = int(3 * sigma)
+    w = [math.exp(-0.5 * (i / sigma) ** 2) for i in range(-r, r + 1)]
+    out = []
+    for i in range(len(seq)):
+        acc, ws = None, 0.0
+        for j, wj in zip(range(i - r, i + r + 1), w):
+            v = seq[max(0, min(len(seq) - 1, j))]
+            acc = v * wj if acc is None else acc + v * wj
+            ws += wj
+        out.append(acc / ws)
+    return out
+
+
+def _shake_q(e, f, seed):
+    """Scossone: rumore veloce (7-9 Hz) che decade dopo ogni impatto, più un tremito lento da camera a mano.
+    Il primo frame d'impatto dà un colpo secco verso il basso."""
+    t = (f - 1) / FPS
+    yaw = pitch = roll = 0.0
+    for f0, amp, dec in e.get("shake", []):
+        if f >= f0:
+            env = amp * math.exp(-(f - f0) / dec)
+            yaw += env * M.noise(t * 8.0, seed + 3, 2)
+            pitch += env * (M.noise(t * 9.0, seed + 5, 2) - (0.8 if f - f0 < 2 else 0.0))
+            roll += 0.6 * env * M.noise(t * 7.0, seed + 7, 2)
+    h = e.get("hand", 0.0)
+    if h:
+        yaw += h * M.noise(t * 0.7, seed + 11)
+        pitch += h * 0.8 * M.noise(t * 0.9, seed + 13)
+        roll += h * 0.5 * M.noise(t * 0.5, seed + 17)
+    return Euler((math.radians(pitch), math.radians(yaw), math.radians(roll)), "XYZ").to_quaternion()
+
+
+def _ease(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def _recipe_cam(e, A2, col):
+    """Camera di un taglio dalla sua ricetta (posizioni da quanto registrato frame per frame sugli attori):
+    occhi (primissimo piano) / volto (primo piano) / basso (dal basso, grandangolo) / fianco (carrello laterale)
+    / spalla (controcampo sopra la spalla) / mano (inserto). Angoli relativi a dove guarda il personaggio."""
+    V = Vector
+    a, b = e["f"]
+    kind, who = e["cam"], A2[e["who"]]
+    W = who.wlog
+    lens = e.get("lens", 50)
+    fstop = e.get("fstop", 2.0 if lens >= 85 else (2.8 if lens >= 40 else 4.5))
+    cam = make_cam(f"CAM_{e['id']}", lens, fstop, col)
+    frames = list(range(a, b + 1))
+    ref = e.get("ref", (a + b) // 2)
+
+    def eyes(w, f):
+        return (W_[w][f][1]["L"] + W_[w][f][1]["R"]) / 2
+
+    W_ = {k: A2[k].wlog for k in A2}
+
+    def point(f, aim):
+        if aim in ("occhi", "testa"):
+            return eyes(e["who"], f) - V((0, 0, 0.0 if aim == "occhi" else 0.06))
+        if aim == "petto":
+            return W[f][5]
+        if aim == "bacino":
+            return W[f][2]
+        if aim == "mano":
+            return W[f][4][e.get("side", "R")]
+        raise ValueError(aim)
+
+    def face_dir(f):
+        d = W[f][0] @ V((0, -1, 0))
+        d.z = 0
+        return d.normalized() if d.length > 1e-4 else V((0, -1, 0))
+
+    def body_dir(f):
+        d = M.dir_of(who.trk.face[f]).to_3d()
+        return d.normalized()
+
+    def rot(d, deg):
+        return Matrix.Rotation(math.radians(deg), 3, "Z") @ d
+
+    aim = {"occhi": "occhi", "volto": "testa", "mano": "mano"}.get(kind, e.get("aim", "testa"))
+    pts = _gauss([point(f, aim) for f in frames], e.get("smooth", 3.0 if kind == "mano" else 4.0))
+    yaw = e.get("yaw", 0.0)
+    dist0 = e.get("dist", 2.0)
+    if kind == "spalla":
+        to = A2[e["to"]]
+        tgt = _gauss([eyes(e["to"], f) for f in frames], 4.0)
+        src = _gauss([eyes(e["who"], f) for f in frames], 6.0)
+        i = frames.index(ref)
+        dab = tgt[i] - src[i]
+        dab.z = 0
+        dab.normalize()
+        side = V((dab.y, -dab.x, 0.0))
+        poss = [s_ - dab * 0.85 + side * 0.42 + V((0, 0, 0.1)) for s_ in src]
+        tg = tgt
+        fo = focus_empty(f"FUOCO_{e['id']}", to.act.rig, "head", col, 0.0)
+        dist_ref = (tgt[i] - poss[i]).length
+    else:
+        if e.get("follow"):
+            dirs = _gauss([body_dir(f) for f in frames], 8.0)
+            dirs = [d.normalized() for d in dirs]
+        elif e.get("dir_to"):
+            d = eyes(e["dir_to"], ref) - eyes(e["who"], ref)
+            d.z = 0
+            dirs = [d.normalized()] * len(frames)
+        else:
+            d = face_dir(ref) if kind in ("occhi", "volto", "mano") else body_dir(ref)
+            dirs = [d] * len(frames)
+        h = e.get("h", 0.0)
+        poss, tg = [], []
+        for n, (f, pt, d) in enumerate(zip(frames, pts, dirs)):
+            u = _ease((f - a) / max(1, b - a))
+            dist = dist0 * M.lerp(1.0, e.get("push", 1.0), u)
+            off = rot(d, yaw) * dist
+            if kind in ("basso", "fianco"):
+                cp = V((pt.x + off.x, pt.y + off.y, h))
+            else:
+                cp = pt + off + V((0, 0, h))
+            poss.append(cp)
+            tg.append(pt)
+        if kind == "basso" and not e.get("follow"):
+            poss = [poss[frames.index(ref)]] * len(frames)   # macchina ferma a terra, solo panoramica
+        bone = {"mano": f"wrist.{e.get('side', 'R')}"}.get(kind, "head")
+        fo = focus_empty(f"FUOCO_{e['id']}", who.act.rig, bone, col, 1.0 if kind == "mano" else 0.0)
+        dist_ref = dist0
+    cam.data.dof.focus_object = fo
+    zoom = e.get("zoom")
+    seed = 977 * int(e["id"][1:])
+    for n, f in enumerate(frames):
+        look(cam, poss[n], tg[n], e.get("roll", 0.0))
+        cam.rotation_quaternion = cam.rotation_quaternion @ _shake_q(e, f, seed)
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_quaternion", frame=f)
+        if zoom:
+            l0, l1, nz_ = zoom
+            u = min(1.0, (f - a) / max(1, nz_))
+            cam.data.lens = l0 + (l1 - l0) * (1 - (1 - u) ** 3)
+            cam.data.keyframe_insert("lens", frame=f)
+    return cam, C.line_radius_for(lens, dist_ref, 2.6 if lens >= 85 else 2.4)
+
+
+def _shake_setup(cam, e):
+    """Scossone su una camera già animata: moltiplica la rotazione chiave per chiave dentro il taglio."""
+    a, b = e["f"]
+    fcs = [fc for fc in _fcurves(cam) if fc.data_path == "rotation_quaternion"]
+    seed = 977 * int(e["id"][1:])
+    base = {}
+    for f in range(a - 1, b + 2):
+        if len(fcs) == 4:
+            q = Quaternion([sorted(fcs, key=lambda c: c.array_index)[i].evaluate(f) for i in range(4)])
+        else:
+            q = cam.rotation_quaternion.copy()
+        base[f] = q.normalized()
+    cam.rotation_mode = "QUATERNION"
+    for f in range(a - 1, b + 2):
+        cam.rotation_quaternion = base[f] @ (_shake_q(e, f, seed) if a <= f <= b else Quaternion())
+        cam.keyframe_insert("rotation_quaternion", frame=f)
+
+
+def edit_cameras(A2, cams, col, rk, lam):
+    """Montaggio v5: i movimenti di camera originali (setup) restano, tagliati e intercalati con primi piani,
+    inserti, controcampi e riprese dal basso; un marker per taglio; tratto della china calibrato per taglio."""
+    sc = bpy.context.scene
+    sc.timeline_markers.clear()
+    rk_by = {}
+    starts = {sid: SHOTS[sid]["frames"][0] for sid in SHOTS}
+    for f, r in rk:
+        sid = max((sid for sid in SHOTS if SHOTS[sid]["frames"][0] <= f <= SHOTS[sid]["frames"][1]),
+                  key=lambda x: starts[x])
+        rk_by.setdefault(sid, []).append((f, r))
+
+    def rk_setup(sid, f):
+        ks = sorted(rk_by[sid])
+        if sid == "VII" and len(ks) == 2:
+            (f0, r0), (f1, r1) = ks
+            return M.lerp(r0, r1, (f - f0) / (f1 - f0))
+        return [r for fk, r in ks if fk <= f][-1] if any(fk <= f for fk, _ in ks) else ks[0][1]
+
+    keys, lin = [], set()
+    for e in EDIT:
+        a, b = e["f"]
+        if "setup" in e:
+            cam = cams[e["setup"]]
+            if e.get("shake") or e.get("hand"):
+                _shake_setup(cam, e)
+            keys.append((a, rk_setup(e["setup"], a)))
+            for fk, r in rk_by[e["setup"]]:
+                if a < fk <= b:
+                    keys.append((fk, r))
+            if e["setup"] == "VII":
+                keys.append((b, rk_setup("VII", b)))
+                lin.add(a)
+        else:
+            cam, r = _recipe_cam(e, A2, col)
+            keys.append((a, r))
+        CUT_CAM[e["id"]] = cam
+        m = sc.timeline_markers.new(e["id"], frame=a)
+        m.camera = cam
+    sc.camera = CUT_CAM[EDIT[0]["id"]]
+    for f, r in sorted(keys):
+        lam.radius = r * LINE_BOLD
+        lam.keyframe_insert("radius", frame=f)
+    ob = bpy.data.objects["LineArt_China"]
+    for fcv in _fcurves(ob):
+        for kp in fcv.keyframe_points:
+            kp.interpolation = "LINEAR" if int(round(kp.co.x)) in lin else "CONSTANT"
+    print(f"montaggio: {len(EDIT)} tagli, {sum('setup' not in e for e in EDIT)} camere nuove", flush=True)
 
 
 def _fcurves(idb):
@@ -1537,9 +1847,9 @@ def clear_lens():
     for o in hidden_meshes:
         o.hide_viewport = True
     hide = {o.name: [] for o in fx}
-    for s in CFG["shots"]:
-        a, b = s["frames"]
-        cam = bpy.data.objects[s["camera"]]
+    for s in EDIT:
+        a, b = s["f"]
+        cam = CUT_CAM[s["id"]]
         hit = set()
         for f in range(a, b + 1):
             sc.frame_set(f)

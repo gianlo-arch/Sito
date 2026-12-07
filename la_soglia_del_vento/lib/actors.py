@@ -53,9 +53,18 @@ DESIGNS = {
     },
 }
 
-EXPRESSIONS = ["eye-left-closure", "eye-right-closure", "eyebrows-left-down", "eyebrows-right-down",
-               "eyebrows-left-inner-up", "eyebrows-right-inner-up", "mouth-compression", "eye-left-slit",
-               "eye-right-slit"]
+# tutte le unità d'espressione MPFB (FACS): il volto recita
+EXPRESSIONS = ["eye-left-closure", "eye-right-closure", "eye-left-opened-up", "eye-right-opened-up",
+               "eye-left-slit", "eye-right-slit", "eyebrows-left-down", "eyebrows-right-down",
+               "eyebrows-left-extern-up", "eyebrows-right-extern-up", "eyebrows-left-inner-up",
+               "eyebrows-right-inner-up", "eyebrows-left-up", "eyebrows-right-up", "mouth-compression",
+               "mouth-corner-puller", "mouth-depression-retraction", "mouth-depression", "mouth-elevation",
+               "mouth-eversion", "mouth-open", "mouth-parling", "mouth-part-later", "mouth-protusion",
+               "mouth-pursing", "mouth-retraction", "mouth-upward-retraction", "neck-platysma",
+               "nose-compression", "nose-depression", "nose-left-dilatation", "nose-left-elevation",
+               "nose-right-dilatation", "nose-right-elevation"]
+# occhi un po' più grandi: grandi occhi a mandorla, leggibili da lontano (e nel registro di Botticelli)
+EYE_SCALE = {"uomo": 0.3, "donna": 0.45, "trombettiere": 0.25}
 
 HAND_PREFIX = ("wrist", "finger", "metacarpal")
 FOOT_PREFIX = ("foot", "toe")
@@ -301,8 +310,12 @@ def build_actor(key, col_parent=None):
 
     bpy.ops.object.select_all(action="DESELECT")
     base = HumanService.create_human(macro_detail_dict=d["macro"])
-    for t, w in d["face"].items():
-        TargetService.load_target(base, str(TARGETS / f"{t}.target.gz"), weight=w)
+    face = dict(d["face"])
+    for sd in ("l", "r"):
+        face[f"eyes/{sd}-eye-scale-incr"] = EYE_SCALE.get(key, 0.0)
+    for t, w in face.items():
+        if w > 0.0:
+            TargetService.load_target(base, str(TARGETS / f"{t}.target.gz"), weight=w)
     TargetService.bake_targets(base)
     rig = HumanService.add_builtin_rig(base, "default")
     base.name = base.data.name = f"{key}_corpo"
