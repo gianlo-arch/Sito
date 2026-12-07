@@ -1,71 +1,71 @@
-# LA SOGLIA DEL VENTO — Report di produzione
+# LA SOGLIA DEL VENTO — Report di produzione (v5)
+
+Cortometraggio di 120 s, 2880 frame a 24 fps, 1920×816 (2,35:1). La storia è «Il duello», senza voce: musica, effetti e due cartelli.
+Lo stile è la mano di Botticelli (china seppia, tempera, oro, il vento di Zefiro) sulla grammatica dell'animazione d'azione giapponese.
 
 ## Consegne
 | File | Contenuto |
 |---|---|
-| `../La_Soglia_del_Vento_FINAL.mp4` | Master a piena qualità (144 MB, CRF 16). **Non nel repository**: supera il limite GitHub di 100 MB. Si rigenera con `--master`. |
-| `La_Soglia_del_Vento_web.mp4` | Copia per il repository (94 MB, H.264 a due passaggi ~6 Mbit/s): stesso audio e stessi sottotitoli. |
-| `audio/colonna_sonora.wav`, `audio/stem_*.wav`, `audio/vo/` | Colonna sonora originale, stem, 5 battute di voce narrante (vedi `NOTES_agente3.md`). |
-| `subs/la_soglia_del_vento.it.srt` | Sottotitoli italiani (anche come traccia `mov_text` nell'MP4). |
-| `qa_stills/` | Turnaround degli attori, 10 still QA, contact sheet, `qa_report.md`. |
-| `La_Soglia_del_Vento.blend` | Scena completa: set, 3 attori con rig, 11 camere. |
-| `config/production.json` | Unica fonte di verità; `validate_config.py` → "CONFIG VALIDO". |
+| `../La_Soglia_del_Vento_FINAL.mp4` | Master a piena qualità. **Non nel repository** (supera i 100 MB di GitHub): si rigenera con `--master`. |
+| `La_Soglia_del_Vento_web.mp4` | Copia per il repository, con lo stesso audio e gli stessi sottotitoli. |
+| `La_Soglia_del_Vento.blend` | Scena completa: set, 3 attori con rig, 11 setup di camera + 40 camere dei tagli, luce-chiave sulla camera. |
+| `config/production.json` | Unica fonte di verità: storia, blocking, montaggio (`edit`), segni d'inchiostro (`ink_fx`). `validate_config.py` → "CONFIG VALIDO". |
+| `SCENEGGIATURA.md` | Battute, cartelli, atti. |
 
-## Verifica del master (`logs/ffprobe_final.json`, `logs/loudness_final.txt`)
-| Requisito | Atteso | Misurato |
-|---|---|---|
-| Frame | 2880 | 2880 |
-| Risoluzione | 1920×816 (2,35:1) | 1920×816 |
-| Frame rate | 24 fps | 24/1 |
-| Durata | 120 s | 120,000 s |
-| Video | H.264 | h264 High, yuv420p |
-| Audio | AAC 48 kHz stereo | aac, 48000 Hz, 2 canali |
-| Loudness integrata | −14 LUFS | −13,9 LUFS |
-| True peak | ≤ −1 dBTP | −1,3 dBTP |
-| Sottotitoli | italiano | mov_text, `ita`, 19 battute |
+## Cosa è cambiato dalla v1
+| Versione | Lavoro |
+|---|---|
+| v2 | Storia «Il duello» al posto della voce narrante; tempo fermo (carte, cappello, mare, giostra sospesi); cartelli. |
+| v3 | Motion capture reale (camminata e corsa CMU via DeepMimic) sui rig MPFB, mescolato per velocità; piedi piantati con IK; idle a rumore coerente; svolte senza piroette. |
+| v4 | Volto vivo (ammiccamenti naturali e legati alle saccadi, palpebre che seguono lo sguardo, bocca che respira); andatura diversa per personaggio; falde del cappotto con inerzia. |
+| v5 | Il salto verso l'animazione d'azione, descritto sotto. |
+
+## v5 — recitazione, montaggio e segni da anime
+- **Volti.** Sono caricate tutte le 34 unità d'espressione FACS di MPFB e gli occhi sono più grandi. Una libreria di 17 espressioni (paura, terrore, sorpresa, rabbia, sfida, minaccia, ghigno, sforzo, soffio, fierezza, pena, sollievo, dolcezza…) è composta dalle unità e spinta oltre il 100% (×1,45). Ogni personaggio ha la sua linea temporale. I cambi d'espressione durano 3-20 frame e hanno un piccolo rimbalzo (ease-out-back). Le espressioni a bocca aperta abbassano anche la mandibola.
+- **Colpi.** Sui momenti chiave c'è uno scatto in 2-3 frame con rimbalzo smorzato, cioè l'impulso di una molla: il portale, il sussulto, la raffica, il cappello strappato, il tempo che riparte, il trombettiere che si piega. La donna alza e chiude l'orologio di scatto.
+- **Montaggio.** Il film passa da 11 a 71 tagli, con una durata media di 1,7 s. Gli 11 movimenti di camera originali restano e si alternano a sei «ricette» calcolate sulle pose registrate frame per frame: primissimo piano sugli occhi, primo piano, ripresa dal basso, carrello laterale, controcampo di spalle e inserto sulla mano. Il tutto è completato da zoom improvvisi, spinte in avanti e camera a mano. Sugli impatti la camera dà uno scossone: rumore a 7-9 Hz che decade, con un primo colpo secco verso il basso.
+- **Segni d'inchiostro** (`lib/ink_fx.py`). Sono effetti 2D agganciati alla camera tramite `cache/fx_track.json`:
+  - il **vento di Zefiro**: nastri di china e crema che escono dalla campana della tromba e finiscono in volute. Restano sospesi per tutto il tempo fermo e ripartono con il tempo;
+  - **linee di velocità**: parallele al moto, oppure radiali quando la corsa va verso la camera;
+  - **linee di concentrazione** sui volti;
+  - **frame d'impatto** in bicromia china/carta, con il primo frame invertito: portale, squillo, cappello, tempo fermo, ripartenza.
+
+  Tutti i tratti cambiano disegno ogni 2 frame, come i disegni a mano.
+- **China più decisa** (×1,3), con lo spessore calibrato per ogni taglio.
+- **Luce-chiave da anime.** Un sole segue la camera attiva, arriva dall'alto a sinistra e illumina solo gli attori (light linking): i volti si leggono anche sotto i portici senza appiattire il set.
 
 ## Pipeline
-1. `00_probe_env.py`: sonda dell'ambiente (`logs/env_report.json`).
-2. `01_build_world_and_set.py`: corridoio, piazza con rosa dei venti, balaustra, mare, giostra, vento, luci e line art.
-3. `02_actors_and_cameras.py`: attori MPFB2 (CC0) con rig, performance procedurali, oggetti di scena e 11 camere.
-4. `03_audio_and_voiceover.py`: musica sintetizzata (re minore → Re maggiore), effetti, voce narrante e sottotitoli.
-5. `04_render_and_master.py`: QA, passate di render riprendibili, master FFmpeg e verifica.
-
-Stile: la "mano" di Botticelli, cioè linea seppia a china con rumore, tratteggio a tempera nelle ombre profonde, onde a V sul mare, oro e vento. A questo si aggiunge la luce del tramonto in stile Ghibli, con toni piatti a 3 livelli e cielo dipinto.
+1. `00_probe_env.py`: sonda dell'ambiente.
+2. `01_build_world_and_set.py`: corridoio, piazza con rosa dei venti, balaustra, mare, giostra, vento, luci, line art.
+3. `02_actors_and_cameras.py`: attori MPFB2, motion capture, recitazione, volti, piedi, falde, camere e montaggio, luce-chiave.
+4. `03_audio_and_voiceover.py`: musica ed effetti del duello, cartelli.
+5. `tools/export_fx_track.py`: traccia della camera e dei punti da seguire per i segni d'inchiostro.
+6. `04_render_and_master.py`: passate di render riprendibili, segni d'inchiostro, master FFmpeg, verifica, copia web.
+7. `tools/preview_workbench.py`: anteprima veloce del film intero (Workbench, ~1,3 s a frame al 50%) con segni, cartelli e musica.
 
 ## Render
-- Il render usa EEVEE (Blender 5.3 come modulo Python) su CPU con llvmpipe, perché non c'è GPU: in media 12,4 s per frame a 1920×816 con 3 campioni.
-- Sono stati renderizzati 1550 frame su 2880, in 5 passate, per un totale di 5 h 21 min:
-
-| Passata | Frame | Tempo |
-|---|---|---|
-| 1a | 1–1440, uno ogni 4 | 4930 s |
-| 1b | 1441–2880, uno ogni 4 | 4008 s |
-| 2a | 3–1440, uno ogni 4 | 4971 s |
-| 2b | 1443–2880, uno ogni 4 | 4042 s |
-| 3 | 982–1200, frame pari (ECU) | 1309 s |
-
-- **On twos.** Tutto il film è animato su frame alterni, come nell'animazione giapponese. I primi piani estremi sugli occhi (III-c, III-d) sono invece a tutti i frame. I frame non dipinti ripetono il precedente: `fill_sequence` crea dei symlink in `render/seq`.
+- EEVEE (Blender 5.3 come modulo Python) su CPU con llvmpipe, senza GPU: circa 13 s a frame a 1920×816 con 3 campioni, quindi circa 10,5 h per il film intero.
+- **On ones**: tutti i 2880 frame sono disegnati, in quattro passate da 720 frame.
 
 ## Ripieghi rispetto al prompt originale
 | Previsto | Usato | Motivo |
 |---|---|---|
-| edge-tts | Piper `it-riccardo_fasol-x-low` | Rete bloccata (403) |
 | Modelli AI opzionali | Disattivati | Hugging Face bloccato |
-| Render GPU, on ones | EEVEE su CPU, on twos; ECU on ones | Tempo: on ones avrebbe richiesto circa 10 h |
-| Shot VI on ones (`always_on_ones_shots`) | On twos | Tempo |
-| Simulazione cloth per cappotto e sciarpa | Modificatori Wave su falde e code | Costo e stabilità su CPU |
+| Render GPU | EEVEE su CPU | Nessuna GPU |
+| Simulazione cloth | Wave sulle falde + pendolo d'inerzia (Hook) | Costo e stabilità su CPU |
 | Ombre da tutte le luci | Ombre solo da sole e lampadina | Costo su llvmpipe |
-| Fade, grana e vignettatura in Blender | In FFmpeg | Costo per frame nullo |
+| Effetti 2D in Blender (Grease Pencil) | Passaggio numpy/Pillow sui frame, agganciato alla camera | Controllo e costo per frame (~0,05 s) |
 
 ## Difetti residui noti
-- **Atto IV (orbita):** l'interno dei portici resta quasi nero.
-- **Atto VII (zenit):** l'inquadratura è dominata dal pavimento e dalle ombre della balaustra; gli attori risultano molto piccoli.
-- **Orologio:** quadrante, corona e alone sono figli dell'orologio, ma `hide_render` è impostato solo sul genitore. Prima del frame 2160 il quadrante potrebbe quindi vedersi per pochi pixel alla posizione della tasca. Non l'ho osservato nei frame controllati.
-- **Copia web:** la grana a 6 Mbit/s è meno fine che nel master.
+- I segni d'inchiostro sono disegnati sopra l'immagine: un nastro di vento può passare davanti a un volto anche quando nello spazio sarebbe dietro.
+- Le espressioni MPFB spinte al 145% restano meno estreme di un disegno a mano: niente deformazioni «a gomma» della testa.
+- Nell'Atto VII (zenit) gli attori sono piccoli nel quadro.
 
 ## Rigenerare
 ```
-.venv/bin/python 04_render_and_master.py --pass A,B,STEP   # riprendibile, non sovrascrive
-.venv/bin/python 04_render_and_master.py --master          # master + verifica + copia web
+EGL_PLATFORM=surfaceless .venv/bin/python 02_actors_and_cameras.py        # scena
+EGL_PLATFORM=surfaceless .venv/bin/python tools/export_fx_track.py        # traccia per i segni
+EGL_PLATFORM=surfaceless .venv/bin/python tools/preview_workbench.py --pct 50   # anteprima veloce
+EGL_PLATFORM=surfaceless .venv/bin/python 04_render_and_master.py --pass A,B,1  # riprendibile
+EGL_PLATFORM=surfaceless .venv/bin/python 04_render_and_master.py --master      # segni + master + verifica + copia web
 ```
