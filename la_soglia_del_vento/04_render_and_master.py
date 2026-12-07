@@ -42,6 +42,7 @@ def frame_plan(twos):
 
 
 RENDER_SPP = 3
+RENDER_SUBDIV = 1
 
 
 def open_scene(pct=100, samples=None):
@@ -53,6 +54,11 @@ def open_scene(pct=100, samples=None):
     sc = bpy.context.scene
     sc.render.resolution_percentage = pct
     sc.eevee.taa_render_samples = samples or RENDER_SPP
+    # v5: suddivisione dei corpi a 1 livello al render (la china ricalcola su ogni triangolo: ~2x più veloce)
+    sub = arg("--subdiv", RENDER_SUBDIV, int)
+    if sub is not None and sub >= 0:
+        sc.render.use_simplify = True
+        sc.render.simplify_subdivision_render = sub
     # ottimizzazione per EEVEE su CPU (llvmpipe): ombre solo da sole e lampadina
     for o in bpy.data.objects:
         if o.type == "LIGHT" and o.data.type in ("POINT", "SPOT", "AREA") and o.name != "luce_lampadina":
