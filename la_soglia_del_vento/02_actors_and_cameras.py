@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
-from mathutils import Quaternion, Vector  # noqa: E402
+from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
 from lib import common as C  # noqa: E402
 from lib import actors as A  # noqa: E402
@@ -355,6 +355,12 @@ def freeze_cloth(act, frozen, gust):
 # ------------------------------------------------------------------ attore v2
 ACT_VI0 = next(a for a in CFG["acts"] if a["id"] == "VI")["frames"][0]
 # l'Uomo e il Trombettiere restano fermi per tutto il tempo fermo; la Donna si risveglia all'Atto VI
+# andatura di ciascuno: stesso motion capture, tre persone diverse
+WALK_STYLE = {
+    "uomo": {"arm": 1.0, "hip": 1.0, "chest": 1.0, "lean": 1.0, "bounce": 1.0},          # nervoso, normale
+    "donna": {"arm": 0.85, "hip": 1.35, "chest": 0.9, "lean": -1.5, "bounce": 0.85},     # eretta, d'anca
+    "trombettiere": {"arm": 0.6, "hip": 0.75, "chest": 1.3, "lean": 5.0, "bounce": 0.7},  # pesante, minaccioso
+}
 FREEZES = {"uomo": [(FRZ0, FRZ1)], "trombettiere": [(FRZ0, FRZ1)], "donna": [(FRZ0, ACT_VI0 - 1)]}
 
 
@@ -388,6 +394,7 @@ class Act2:
         self.gy_prev = None
         self.gspring = (M.Spring(1.6, 1.0), M.Spring(1.6, 1.0), M.Spring(2.0, 1.0))
         self.g_first = True
+        self.br_log, self.fx, self.eye_log = {}, {}, {}   # respiro, tromba, occhi: per il volto a posa finita
         self.gaze_log = {}   # bersaglio dello sguardo per frame: lo usano gli occhi, a posa finita
         self.mp, self.mw, self.ws, self.off_w = None, 0.0, 0.0, Vector((0, 0))
         # le braccia entrano nel passo più tardi e più lente delle gambe (prima il passo, poi l'oscillazione)
@@ -404,7 +411,11 @@ class Act2:
         ph, w, run = trk.phase[f], trk.w[f], trk.run[f]
         spd = trk.vel[f].length
         _, k = MC.cadence(spd, run, self.L)
-        mp = MC.pose(ph, run, k)
+        # ampiezza delle braccia con la velocità: piena alla velocità naturale del ciclo, metà da fermi
+        v_nat = (1 - run) * MC.nat("walk", self.L)[0] + run * MC.nat("run", self.L)[0]
+        arm_amp = min(1.0, max(0.45, spd / max(0.1, v_nat))) ** 0.7
+        st = WALK_STYLE[self.key]
+        mp = MC.pose(ph, run, k, arm_amp * st["arm"], st["hip"], st["chest"])
         I = Quaternion()
         t = (f - 1) / FPS
         ws = M.noise(t * 0.14, self.seed) * (1 - w) * idle
@@ -435,7 +446,9 @@ class Act2:
             ank = hip_w + Rt @ thigh_v + Rs @ shin_v
             sole.append(min((ank + Rf @ heel_o).z, (ank + Rf @ ball_o).z))
         drop = min(sole) - mp["gap"] * self.ratio * min(1.0, k) * w
-        o = Y @ (mp["off"] * self.ratio * w) + Vector((dx, 0, 0))
+        off = mp["off"] * self.ratio * w
+        off.z *= WALK_STYLE[self.key]["bounce"]
+        o = Y @ off + Vector((dx, 0, 0))
         a = math.radians(180 + trk.face[f])
         self.off_w = Vector((o.x * math.cos(a) - o.y * math.sin(a), o.x * math.sin(a) + o.y * math.cos(a)))
         out["root"] = (None, P)
@@ -451,11 +464,14 @@ class Act2:
         w = self.mw
         I = Quaternion()
         # respiro: frequenza che respira anch'essa, mai un metronomo
-        br = math.sin(2 * math.pi * (t * bhz + 0.35 * M.noise(t * 0.11, self.seed + 5))) * breath
+        ph_br = math.sin(2 * math.pi * (t * bhz + 0.35 * M.noise(t * 0.11, self.seed + 5)))
+        br = ph_br * breath
+        self.br_log[f] = (ph_br, breath)
         nz = lambda s, fr: M.noise(t * fr, self.seed + s)  # noqa: E731
         sway = sway * (0.6 + 0.4 * nz(7, 0.09)) + 1.1 * nz(8, 0.21) * (1 - w)
         mp = self.mp
-        Rc = tip(-15.0 * trk.run[f] * w) @ I.slerp(mp["chest"], w)
+        Rc = tip(-15.0 * trk.run[f] * w + WALK_STYLE[self.key]["lean"] * w * (1 - trk.run[f])) @ \
+            I.slerp(mp["chest"], w)
         Dc = Rc @ self.P.inverted()
         # contrapposto: le spalle si inclinano al contrario del bacino
         cp = Quaternion((0, 1, 0), math.radians(2.0 * self.ws))
@@ -591,6 +607,11 @@ def animate(a2, pose_fn):
         last = (out, root)
 
 
+# il mocap fa scivolare il piede fino a ~20 cm nei primi frame d'appoggio: il blocco lo tiene fermo
+# e restituisce lo scarto nei primi frame di volo, dove non si vede
+LEASH = 0.15
+
+
 def foot_lock(A2):
     """Piedi piantati: dalla cinematica diretta valutata frame per frame trova gli appoggi; durante
     ogni appoggio l'avampiede resta nel punto dove ha preso terra e la suola non entra nel suolo.
@@ -629,7 +650,8 @@ def foot_lock(A2):
             hb = rig.data.bones["head"]
             Hw = mw.to_quaternion().to_matrix() @ rig.pose.bones["head"].matrix.to_3x3() @ \
                 hb.matrix_local.to_3x3().inverted()
-            look[k][f] = (Hw, {s: mw @ rig.pose.bones[f"eye.{s}"].head for s in ("L", "R")})
+            look[k][f] = (Hw, {s: mw @ rig.pose.bones[f"eye.{s}"].head for s in ("L", "R")},
+                          mw @ rig.pose.bones["spine05"].head, mw.to_quaternion())
     for o in hidden:
         o.hide_viewport = False
     n_lock = {}
@@ -680,8 +702,8 @@ def foot_lock(A2):
                     ref = d[pt][f].xy + off
                     pivot = pt
                 c = ref - d[pt][f].xy
-                if c.length > 0.08:   # guinzaglio: un piede trascinato oltre 8 cm segue, non scatta
-                    ref = d[pt][f].xy + c.normalized() * 0.08
+                if c.length > LEASH:   # guinzaglio: un piede trascinato oltre LEASH segue, non scatta
+                    ref = d[pt][f].xy + c.normalized() * LEASH
                     c = ref - d[pt][f].xy
                 cc[f] = c
             for f in range(max(1, a - 4), min(F_END, b + 6) + 1):
@@ -729,6 +751,8 @@ def foot_lock(A2):
         n_lock[f"{k}.{s}"] = len(iv)
     print("piedi bloccati (appoggi):", n_lock, flush=True)
     eyes(A2, look)
+    faces(A2)
+    coat_swing(A2, look)
 
 
 def eyes(A2, look):
@@ -759,7 +783,7 @@ def eyes(A2, look):
                 if f in fz and last_q:
                     key(f, last_q)
                 continue
-            Hw, ep_w = look[k][f]
+            Hw, ep_w = look[k][f][:2]
             hf = Hw @ Vector((0, -1, 0))
             g = a2.gaze_log.get(f)
             if last_q is None or f in trk.cut:
@@ -783,7 +807,10 @@ def eyes(A2, look):
                 lo = Hi @ d
                 ey = soft(math.degrees(math.atan2(lo.x, -lo.y)), 30.0) + my
                 ep = math.degrees(math.asin(max(-1.0, min(1.0, -lo.z))))
-                ep = (soft(ep, 24.0) if ep > 0 else soft(ep, 18.0)) + mp
+                ep = (soft(ep, 24.0) if ep > 0 else soft(ep, 18.0))
+                if s == "L":
+                    a2.eye_log[f] = (ey - my, ep)
+                ep += mp
                 qs[s] = P.to_local(rig, f"eye.{s}", M.yaw(ey) @ tip(ep))
             key(f, qs)
             last_q = qs
@@ -809,7 +836,7 @@ def perform_all(acts):
         trk = U.trk
         w, run = trk.w[f], trk.run[f]
         hide, antic = B(1, 2, 106, 121), B(100, 110, 118, 126)
-        push, pant = B(250, 258, 318, 334), B(558, 572, 604, 642)
+        push, pant = B(246, 259, 318, 334), B(558, 572, 604, 642)
         duel = E(705, 750) * (1 - E(2449, 2520))
         tense = B(1586, 1630, 1945, 1950)
         blast = B(1700, 1712, 2449, 2505)
@@ -934,6 +961,7 @@ def perform_all(acts):
         sp = dict(legs)
         sp.update(T.torso(f, lean, 1.0 + 1.5 * inhale + 0.6 * blow, 0.25, sway, gaze=g))
         sp.update(T.arms(f, [("tromba", up)], [("tromba_bassa", (1 - up) * (1 - 0.6 * T.wa)), ("tromba", up)]))
+        T.fx[f] = (up, blow)
         valves = 0.08 * math.sin(t * 9.0) * blow
         fr = fingers(T.act.rig, 0.6, 0.55 - 0.15 * up + valves)
         return sp, fr, T.root(f, drop)
@@ -941,31 +969,201 @@ def perform_all(acts):
     for a2, fn in ((U, uomo), (D, donna), (T, tromb)):
         animate(a2, fn)
         print("animato", a2.key, flush=True)
-    faces(U, D, T)
     return {"uomo": U, "donna": D, "trombettiere": T}
 
 
-def faces(U, D, T):
-    for a2, brows, slit, inner, blinks in (
-        (U, [(700, 0), (760, 0.45), (2449, 0.45), (2520, 0.0)],
-         [(700, 0), (760, 0.25), (1700, 0.25), (1715, 0.6), (2449, 0.6), (2500, 0.0)],
-         [(2520, 0), (2600, 0.3), (2880, 0.3)],
-         ACT_CFG["uomo"]["blinks"] + [60, 200, 345, 600, 830, 1290, 1520, 1660, 2560, 2700, 2800, 2860]),
-        (T, [(700, 0), (760, 0.5), (2519, 0.5), (2580, 0.0)], [(700, 0), (760, 0.2), (2519, 0.2), (2560, 0)],
-         [(2560, 0), (2600, 0.25), (2736, 0.25)],
-         ACT_CFG["trombettiere"]["blinks"] + [400, 900, 1400, 2600, 2790]),
-        (D, [(2320, 0), (2345, 0.3), (2449, 0.3), (2520, 0.0)], [(1700, 0), (1715, 0.4), (2041, 0.4), (2070, 0)],
-         [(561, 0), (620, 0.35), (1200, 0.35), (2041, 0.25), (2320, 0.25), (2345, 0), (2600, 0), (2650, 0.15)],
-         ACT_CFG["donna"]["blinks"] + [150, 420, 980, 1640, 2290, 2520, 2690, 2850]),
-    ):
-        body = a2.act.body
-        for s in ("left", "right"):
-            shape_key_anim(body, f"eyebrows-{s}-down", brows)
-            shape_key_anim(body, f"eye-{s}-slit", slit)
-            shape_key_anim(body, f"eyebrows-{s}-inner-up", inner)
-        for b in blinks:
-            if not any(a <= b <= c for a, c in FREEZES[a2.key]):
-                blink(body, b)
+FACE_SCRIPT = {   # espressioni della messa in scena: (sopracciglia giù, occhi socchiusi, interno su, ammiccamenti)
+    "uomo": ([(700, 0), (760, 0.45), (2449, 0.45), (2520, 0.0)],
+             [(700, 0), (760, 0.25), (1700, 0.25), (1715, 0.6), (2449, 0.6), (2500, 0.0)],
+             [(2520, 0), (2600, 0.3), (2880, 0.3)],
+             ACT_CFG["uomo"]["blinks"] + [60, 200, 345, 600, 830, 1290, 1520, 1660, 2560, 2700, 2800, 2860]),
+    "trombettiere": ([(700, 0), (760, 0.5), (2519, 0.5), (2580, 0.0)], [(700, 0), (760, 0.2), (2519, 0.2), (2560, 0)],
+                     [(2560, 0), (2600, 0.25), (2736, 0.25)],
+                     ACT_CFG["trombettiere"]["blinks"] + [400, 900, 1400, 2600, 2790]),
+    "donna": ([(2320, 0), (2345, 0.3), (2449, 0.3), (2520, 0.0)], [(1700, 0), (1715, 0.4), (2041, 0.4), (2070, 0)],
+              [(561, 0), (620, 0.35), (1200, 0.35), (2041, 0.25), (2320, 0.25), (2345, 0), (2600, 0), (2650, 0.15)],
+              ACT_CFG["donna"]["blinks"] + [150, 420, 980, 1640, 2290, 2520, 2690, 2850]),
+}
+BLINK = {-2: 0.35, -1: 0.8, 0: 1.0, 1: 1.0, 2: 0.72, 3: 0.42, 4: 0.16}   # chiude in 2 frame, riapre in 4
+
+
+def _pw(keys, f):
+    if f <= keys[0][0]:
+        return keys[0][1]
+    for (a, va), (b, vb) in zip(keys, keys[1:]):
+        if f <= b:
+            return va + (vb - va) * (f - a) / max(1, b - a)
+    return keys[-1][1]
+
+
+def faces(A2):
+    """Volto vivo, a posa finita, frame per frame:
+    - ammiccamenti: quelli del copione, più un ritmo naturale (2-6 s, meno frequente nel duello, dove si fissa)
+      e quelli che accompagnano i grandi spostamenti dello sguardo, come nelle persone;
+    - palpebre che seguono lo sguardo verso il basso; sopracciglia che salgono guardando in alto e a ogni
+      spostamento d'attenzione; micro-movimenti continui;
+    - bocca che respira: socchiusa a riposo, aperta col fiato corto (affanno, corsa); il trombettiere che suona
+      chiude le labbra sul bocchino."""
+    import random
+    for k, a2 in A2.items():
+        brows, slit, inner, scripted = FACE_SCRIPT[k]
+        body, rig, trk, seed = a2.act.body, a2.act.rig, a2.trk, a2.seed
+        kbs = body.data.shape_keys.key_blocks
+        frozen = FREEZES[k]
+        frz = lambda f: any(a <= f <= b for a, b in frozen)  # noqa: E731
+        rng = random.Random(seed * 7919 + 1)
+        # sguardo per frame (tenuto nei frame fermi)
+        eye, last = {}, (0.0, 0.0)
+        for f in range(1, F_END + 1):
+            last = a2.eye_log.get(f, last)
+            eye[f] = last
+        # ammiccamenti: copione (prioritari), naturali, legati alle saccadi
+        cand = [(b, 0) for b in scripted]
+        f = 1 + rng.randint(12, 60)
+        while f <= F_END:
+            cand.append((f, 2))
+            stare = 1.7 if 705 <= f <= 2449 else 1.0
+            f += int(max(1.8, 1.0 + rng.expovariate(1 / 2.4)) * stare * FPS)
+        for f in range(3, F_END + 1):
+            d = math.hypot(eye[f][0] - eye[f - 2][0], eye[f][1] - eye[f - 2][1])
+            if d > 9.0 and not frz(f) and rng.random() < 0.65:
+                cand.append((f, 1))
+        cand.sort(key=lambda x: (x[1], x[0]))
+        chosen = []
+        for b, pri in cand:
+            if frz(b) or any(a - 8 <= b <= c for a, c in frozen) and pri:
+                continue
+            if all(abs(b - c) >= (int(0.55 * FPS) if pri else 1) for c in chosen):
+                chosen.append(b)
+        # attenzione: impulso a ogni saccade grande, decade in ~0.5 s
+        att, a_ = {}, 0.0
+        for f in range(1, F_END + 1):
+            d = math.hypot(eye[f][0] - eye[max(1, f - 2)][0], eye[f][1] - eye[max(1, f - 2)][1])
+            a_ = max(a_ * math.exp(-1.0 / (0.5 * FPS)), M.ss(6.0, 20.0, d))
+            att[f] = a_
+        names = {n: kbs.get(n) for n in ("eye-left-closure", "eye-right-closure", "eyebrows-left-down",
+                                          "eyebrows-right-down", "eyebrows-left-inner-up", "eyebrows-right-inner-up",
+                                          "eye-left-slit", "eye-right-slit", "mouth-compression")}
+        names = {n: kb for n, kb in names.items() if kb is not None}
+        jaw = rig.pose.bones.get("jaw")
+        if jaw:
+            jaw.rotation_mode = "QUATERNION"
+        jsp = M.Spring(3.5, 1.0)
+        held = None
+        for f in range(1, F_END + 1):
+            fz = next(((a, b) for a, b in frozen if a <= f <= b), None)
+            if fz:
+                if f in fz and held:
+                    vals, jq = held
+                    for n, v in vals.items():
+                        names[n].value = v
+                        names[n].keyframe_insert("value", frame=f)
+                    if jaw:
+                        jaw.rotation_quaternion = jq
+                        jaw.keyframe_insert("rotation_quaternion", frame=f)
+                continue
+            t = (f - 1) / FPS
+            nz = lambda sd, fr: M.noise(t * fr, seed + sd)  # noqa: E731
+            ey, ep = eye[f]
+            blink = max((BLINK.get(f - b, 0.0) for b in chosen if -2 <= f - b <= 4), default=0.0)
+            lid = 0.36 * M.ss(2.0, 28.0, ep) + 0.03 * (1 + nz(61, 0.4))
+            up_look = M.ss(4.0, 22.0, -ep)
+            vals = {}
+            for side, sg in (("left", 1.0), ("right", -1.0)):
+                vals[f"eye-{side}-closure"] = min(1.0, lid + (1 - lid) * blink)
+                vals[f"eyebrows-{side}-down"] = max(0.0, min(1.0, _pw(brows, f) + 0.06 * nz(63, 0.37)
+                                                              + 0.02 * sg * nz(64, 0.21) - 0.12 * up_look))
+                vals[f"eyebrows-{side}-inner-up"] = max(0.0, min(1.0, _pw(inner, f) + 0.2 * up_look + 0.16 * att[f]
+                                                                  + 0.05 * (1 + nz(65, 0.29)) + 0.02 * sg * nz(66, 0.5)))
+                vals[f"eye-{side}-slit"] = max(0.0, min(1.0, _pw(slit, f) + 0.04 * (1 + nz(67, 0.23))))
+            # bocca
+            ph_br, breath = a2.br_log.get(f, (0.0, 1.0))
+            effort = max(min(1.0, max(0.0, breath - 1.2) / 2.4), 0.55 * trk.run[f] * trk.w[f])
+            jd = 0.9 + 0.5 * nz(68, 0.17) + effort * (3.0 + 5.0 * max(0.0, ph_br))
+            up, blow = a2.fx.get(f, (0.0, 0.0))
+            jd *= (1.0 - up)
+            vals["mouth-compression"] = min(1.0, 0.7 * up + 0.25 * blow)
+            vals = {n: v for n, v in vals.items() if n in names}
+            for n, v in vals.items():
+                names[n].value = v
+                names[n].keyframe_insert("value", frame=f)
+            jq = None
+            if jaw:
+                if f == 1 or f in trk.cut:
+                    jsp.reset(jd)
+                jd = jsp.step(jd, 1.0 / FPS)
+                jq = P.to_local(rig, "jaw", tip(max(0.0, jd)))
+                jaw.rotation_quaternion = jq
+                jaw.keyframe_insert("rotation_quaternion", frame=f)
+            held = (vals, jq)
+        print(f"volto {k}: {len(chosen)} ammiccamenti", flush=True)
+
+
+def coat_swing(A2, look):
+    """Falde del cappotto con inerzia: un pendolo smorzato (≈1.1 Hz, rimbalzo da stoffa) spinto dalle
+    accelerazioni del corpo e trascinato indietro dalla corsa; agisce sull'orlo (gruppo "vento") con un
+    Hook dopo l'armatura. Il vento (Wave) resta sopra, più leggero."""
+    for k, a2 in A2.items():
+        falde = a2.act.parts.get("falde")
+        if not falde or "vento" not in falde.vertex_groups:
+            continue
+        rig, trk = a2.act.rig, a2.trk
+        frozen = FREEZES[k]
+        emp = bpy.data.objects.new(f"falde_{k}_inerzia", None)
+        a2.act.col.objects.link(emp)
+        emp.empty_display_size = 0.05
+        emp.parent = rig
+        emp.matrix_parent_inverse = Matrix.Identity(4)
+        emp.location = (0.0, 0.0, 0.0)
+        bpy.context.view_layer.update()
+        m = falde.modifiers.new("Inerzia", "HOOK")
+        m.object = emp
+        m.vertex_group = "vento"
+        m.matrix_inverse = emp.matrix_world.inverted() @ falde.matrix_world
+        arm = [i for i, mm in enumerate(falde.modifiers) if mm.type == "ARMATURE"]
+        with bpy.context.temp_override(object=falde):
+            bpy.ops.object.modifier_move_to_index(modifier=m.name, index=(arm[0] + 1) if arm else 0)
+        for mm in falde.modifiers:
+            if mm.type == "WAVE":
+                mm.height *= 0.6
+        om, ze, sub = 2 * math.pi * 1.1, 0.3, 4
+        h = 1.0 / FPS / sub
+        x, v = Vector((0, 0, 0)), Vector((0, 0, 0))
+        vel_p, held = None, None
+        vb_sp = M.Spring(4.0, 1.0)
+        for f in range(1, F_END + 1):
+            fz = next(((a, b) for a, b in frozen if a <= f <= b), None)
+            if fz:
+                if f in fz and held is not None:
+                    emp.location = held
+                    emp.keyframe_insert("location", frame=f)
+                continue
+            pel, rq = look[k][f][2], look[k][f][3]
+            prev = look[k].get(f - 1)
+            if prev is None or f in trk.cut:
+                vel = Vector((0, 0, 0))
+                vb_sp.reset(vel)
+                vel_p = vel.copy()
+                x, v = Vector((0, 0, 0)), Vector((0, 0, 0))
+            else:
+                vel = vb_sp.step((pel - prev[2]) * FPS, 1.0 / FPS)
+            acc = (vel - vel_p) * FPS
+            vel_p = vel.copy()
+            eq = Vector((-vel.x, -vel.y, 0.0)) * 0.05
+            if eq.length > 0.16:
+                eq = eq.normalized() * 0.16
+            drive = Vector((acc.x, acc.y, 0.3 * acc.z)) * 0.03
+            for _ in range(sub):
+                a_ = (eq - x) * (om * om) - v * (2 * ze * om) - drive * (om * om)
+                v += a_ * h
+                x += v * h
+            if x.length > 0.22:
+                x = x.normalized() * 0.22
+            loc = rq.inverted() @ x
+            emp.location = loc
+            emp.keyframe_insert("location", frame=f)
+            held = loc.copy()
+        print(f"falde {k}: inerzia", flush=True)
 
 
 # ------------------------------------------------------------------ cappello in volo e raffica dalla tromba

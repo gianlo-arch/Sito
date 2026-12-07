@@ -149,6 +149,8 @@ class Cycle:
         kseg = {"uparm.L": k_arm, "uparm.R": k_arm, "forearm.L": k_arm, "forearm.R": k_arm,
                 "chest": k_trunk, "neck": k_trunk, "pelvis": k_trunk}
         self.four = {k_: fit([list(self.seg[j][k_]) for j in range(n)], kseg.get(k_, K)) for k_ in SEG}
+        # posa media del ciclo (armonica 0): attorno a lei si scala l'ampiezza delle braccia
+        self.mean = {k_: Quaternion([float(x.real) for x in self.four[k_][0]]).normalized() for k_ in SEG}
         self.four["off"] = fit([list(o) for o in self.off])
         self.four["gap"] = fit([[g] for g in self.gap])
         self.harm = np.arange(K + 1)
@@ -202,17 +204,45 @@ def scale_rot(q, k):
     return Quaternion(ax, ang * k)
 
 
-def pose(phase, run, k):
-    """Posa mocap mista camminata/corsa alla fase data; falcata scalata di k (rotazioni anca)."""
-    a = cycle("walk").sample(phase)
+ARMS = ("uparm.L", "forearm.L", "uparm.R", "forearm.R")
+
+
+def _amp(m, q, a):
+    """q scalato di a (anche > 1) attorno a m."""
+    if m.dot(q) < 0:
+        m = -m
+    return m @ scale_rot(m.inverted() @ q, a)
+
+
+def pose(phase, run, k, arm_amp=1.0, hip=1.0, chest=1.0):
+    """Posa mocap mista camminata/corsa alla fase data; falcata scalata di k (rotazioni anca); oscillazione
+    delle braccia scalata di arm_amp attorno alla posa media (chi corre piano non pompa come uno sprinter)."""
+    cw = cycle("walk")
+    a = cw.sample(phase)
+    mean = {key: cw.mean[key] for key in ARMS + ("pelvis", "chest", "neck")}
     if run > 0.0:
-        b = cycle("run").sample(phase)
+        cr = cycle("run")
+        b = cr.sample(phase)
         for key in SEG:
             a[key] = a[key].slerp(b[key], run)
+        for key in ARMS + ("pelvis", "chest", "neck"):
+            m2 = cr.mean[key]
+            if m2.dot(mean[key]) < 0:
+                m2 = -m2
+            mean[key] = mean[key].slerp(m2, run)
         a["off"] = a["off"].lerp(b["off"], run)
         a["gap"] = max(0.0, b["gap"] - 0.01) * run     # solo la corsa ha una fase di volo
     else:
         a["gap"] = 0.0
+    if arm_amp != 1.0:
+        for key in ARMS:
+            a[key] = _amp(mean[key], a[key], max(0.0, arm_amp))
+    # stile del personaggio: ondeggio del bacino e rollio delle spalle (le gambe restano del mocap)
+    if hip != 1.0:
+        a["pelvis"] = _amp(mean["pelvis"], a["pelvis"], hip)
+    if chest != 1.0:
+        a["chest"] = _amp(mean["chest"], a["chest"], chest)
+        a["neck"] = _amp(mean["neck"], a["neck"], chest)
     P = a["pelvis"]
     Pi = P.inverted()
     # passi corti (girarsi sul posto, partenze): anche la flessione del ginocchio cala, altrimenti il piede
