@@ -10,3 +10,8 @@ logs/_bench.py
 logs/pass*.log
 logs/render.log
 logs/fx_track.log
+logs/render_v5*
+logs/master_v5.log
+logs/bench_v5.log
+logs/stills_wb.log
+logs/anteprima_v5.log

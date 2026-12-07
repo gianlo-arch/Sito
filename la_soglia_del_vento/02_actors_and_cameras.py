@@ -1816,6 +1816,48 @@ def edit_cameras(A2, cams, col, rk, lam):
         for kp in fcv.keyframe_points:
             kp.interpolation = "LINEAR" if int(round(kp.co.x)) in lin else "CONSTANT"
     print(f"montaggio: {len(EDIT)} tagli, {sum('setup' not in e for e in EDIT)} camere nuove", flush=True)
+    camera_key(A2)
+
+
+def _cam_matrix(cam, f):
+    """Matrice mondo della camera al frame f dalle sue curve (niente frame_set: le camere non hanno genitori)."""
+    fcs = {(fc.data_path, fc.array_index): fc for fc in _fcurves(cam)}
+    loc = Vector([fcs[("location", i)].evaluate(f) if ("location", i) in fcs else cam.location[i] for i in range(3)])
+    if cam.rotation_mode == "QUATERNION":
+        q = Quaternion([fcs[("rotation_quaternion", i)].evaluate(f) if ("rotation_quaternion", i) in fcs
+                        else cam.rotation_quaternion[i] for i in range(4)]).normalized()
+    else:
+        q = Euler([fcs[("rotation_euler", i)].evaluate(f) if ("rotation_euler", i) in fcs
+                   else cam.rotation_euler[i] for i in range(3)], cam.rotation_euler.order).to_quaternion()
+    return loc, q
+
+
+def camera_key(A2):
+    """Luce-chiave da anime: un sole che arriva sempre dall'alto a sinistra della camera attiva e illumina
+    solo gli attori (light linking), così i volti si leggono anche sotto i portici senza appiattire il set."""
+    col = bpy.data.collections.new("chiave_attori")
+    for a2 in A2.values():
+        col.children.link(a2.act.col)
+    k = bpy.data.objects.new("chiave_camera", bpy.data.lights.new("chiave_camera", "SUN"))
+    k.data.energy = 3.5
+    k.data.color = C.hexrgb("#ffe2bf")[:3]
+    k.data.angle = math.radians(8)
+    k.data.use_shadow = False
+    bpy.data.collections["LUCI"].objects.link(k)
+    k.light_linking.receiver_collection = col
+    k.rotation_mode = "QUATERNION"
+    # verso trovato sui render di prova (con il verso opposto la luce sfiora solo i contorni)
+    q_loc = Vector((0, 0, -1)).rotation_difference(Vector((-0.4, 0.5, 1.0)).normalized())
+    for e in EDIT:
+        cam = CUT_CAM[e["id"]]
+        for f in range(e["f"][0], e["f"][1] + 1):
+            _, q = _cam_matrix(cam, f)
+            k.rotation_quaternion = q @ q_loc
+            k.keyframe_insert("rotation_quaternion", frame=f)
+    for fc in _fcurves(k):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
+    print("luce-chiave sulla camera attiva (solo attori)", flush=True)
 
 
 def _fcurves(idb):
