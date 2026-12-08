@@ -52,8 +52,17 @@ Lo stile è la mano di Botticelli (china seppia, tempera, oro, il vento di Zefir
 7. `tools/preview_workbench.py`: anteprima veloce del film intero (Workbench, ~1,3 s a frame al 50%) con segni, cartelli e musica.
 
 ## Render
-- EEVEE (Blender 5.3 come modulo Python) su CPU con llvmpipe, senza GPU: circa 13 s a frame a 1920×816 con 3 campioni, quindi circa 10,5 h per il film intero.
+- EEVEE (Blender 5.3 come modulo Python) su CPU con llvmpipe, senza GPU: in media 9,3 s a frame a 1920×816 con 3 campioni. Il render v6 è durato circa 6 h 45 min. I 275 frame della clip di prova sono stati riusati, e la ripresa dopo un riavvio del container è ripartita dall'ultimo frame salvato.
 - **On ones**: tutti i 2880 frame sono disegnati, in quattro passate da 720 frame.
+
+## Verifica del master (v6)
+| Voce | Valore |
+|---|---|
+| Video | H.264, 1920×816, 24 fps, 2880 frame, 120,000 s |
+| Audio | AAC, −13,8 LUFS integrati, picco vero −1,0 dBFS |
+| Sottotitoli | mov_text, 5 cartelli |
+| Segni d'inchiostro | 1011 frame su 2880 |
+| File | master 170,5 MB (fuori dal repository), copia web 93,6 MB |
 
 ## Ripieghi rispetto al prompt originale
 | Previsto | Usato | Motivo |
@@ -68,6 +77,7 @@ Lo stile è la mano di Botticelli (china seppia, tempera, oro, il vento di Zefir
 - I segni d'inchiostro sono disegnati sopra l'immagine: un nastro di vento può passare davanti a un volto anche quando nello spazio sarebbe dietro.
 - Le espressioni MPFB spinte al 145% restano meno estreme di un disegno a mano: niente deformazioni «a gomma» della testa.
 - Nell'Atto VII (zenit) gli attori sono piccoli nel quadro.
+- Sotto gli occhi resta una mezzaluna nera spessa (l'orbita che il bulbo non riempie del tutto dopo il ridisegno anime); si nota soprattutto sul trombettiere.
 
 ## Rigenerare
 ```
