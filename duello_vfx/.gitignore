@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+render/
+logs/
+test/
+audio/
+*.mp4
+*.wav
+*.blend
+*.blend1

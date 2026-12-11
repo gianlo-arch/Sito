@@ -1,0 +1,7 @@
+# post-produzione e audio (il Blender usato è il modulo bpy della venv di la_soglia_del_vento)
+numpy
+opencv-python-headless
+pillow
+scipy
+pedalboard
+pyloudnorm
