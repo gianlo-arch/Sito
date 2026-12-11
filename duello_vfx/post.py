@@ -251,20 +251,20 @@ def sfx(img, text, xy, size, f, f0, seed, fill=0, stroke_fill=255, stroke=None, 
     layer = Image.new("LA", (AW, AH), (0, 0))
     d = ImageDraw.Draw(layer)
     x, y = xy
-    bbox_w = sum(fnt.getlength(c) for c in text) * 0.86
+    bbox_w = sum(fnt.getlength(c) for c in text) * 0.95
     if anchor[0] == "m":
         x -= bbox_w / 2
     for i, c in enumerate(shown):
         age = f - (f0 + i * reveal)
         sc = 1.0
         if pop:
-            sc = 1.0 + 0.45 * math.exp(-max(0, age) / 2.0)
+            sc = 1.0 + 0.3 * math.exp(-max(0, age) / 2.0)
         cf = font(font_path, int(size * sc)) if sc > 1.02 else fnt
         jx, jy = rng.normal(0, jitter), rng.normal(0, jitter)
         dy = -0.05 * size * i * math.sin(math.radians(angle)) if angle else 0.0
         d.text((x + jx, y + jy + dy), c, font=cf, fill=(fill, 255), anchor="lm",
                stroke_width=stroke, stroke_fill=(stroke_fill, 255))
-        x += fnt.getlength(c) * 0.86
+        x += fnt.getlength(c) * 0.95
     arr = np.asarray(layer, dtype=np.float32)
     a = arr[..., 1] / 255.0
     img[:] = img * (1 - a) + arr[..., 0] * a
@@ -424,6 +424,7 @@ def compose(f, tone, paper, fx, cache):
 
 
 def main():
+    global RENDER
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", default="")
     ap.add_argument("--stills", default=str(ROOT / "test"))
@@ -432,7 +433,6 @@ def main():
     ap.add_argument("--crf", default="20")
     ap.add_argument("--render", default=str(RENDER))
     args = ap.parse_args()
-    global RENDER
     RENDER = Path(args.render)
     tone = Tone()
     paper = paper_texture()

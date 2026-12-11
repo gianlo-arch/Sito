@@ -502,9 +502,9 @@ def muzzle_fx(a_act, col):
             f = f0 + k
             ease = 1 - (1 - min(1.0, k / 8.0)) ** 3
             o.location = muzzle + d * ease + Vector((0.0, 0.0, 0.25 * u * u)) + fwd * 0.12 * u
-            s = 0.03 + (0.09 + 0.05 * rng.random()) * ease + 0.12 * u
+            s = 0.02 + (0.05 + 0.03 * rng.random()) * ease + 0.07 * u
             o.scale = (s, s * 0.85, s * 0.9)
-            o.color = (1, 1, 1, max(0.0, 0.85 * (1 - u) ** 1.6))
+            o.color = (1, 1, 1, max(0.0, 0.6 * (1 - u) ** 1.8))
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
             o.keyframe_insert("color", frame=f)
@@ -802,15 +802,15 @@ def main(out_blend=None):
     key_cam(c3, 601, eB + Vector((-0.78, 0.0, 0.0)), eB + Vector((0, 0, -0.012)))
     key_cam(c3, 840, eB + Vector((-0.60, 0.0, 0.0)), eB + Vector((0, 0, -0.012)))
     # dietro la mano, guardando verso il bandito: la mano a sinistra, lui piccolo a destra
-    l0, l1 = hand + Vector((-0.95, -0.30, 0.06)), hand + Vector((-0.72, -0.25, 0.05))
-    c4 = cams.make("CAM_S4", 45, l0, l0 + cam_dir(10, -1) * 5, fstop=5.6)
+    l0, l1 = hand + Vector((-0.95, -0.30, -0.05)), hand + Vector((-0.72, -0.25, -0.05))
+    c4 = cams.make("CAM_S4", 45, l0, l0 + cam_dir(10, 0.6) * 5, fstop=5.6)
     c4.data.dof.focus_distance = 0.9
-    key_cam(c4, 841, l0, l0 + cam_dir(10, -1) * 5)
-    key_cam(c4, 1032, l1, l1 + cam_dir(11.5, -1) * 5)
+    key_cam(c4, 841, l0, l0 + cam_dir(10, 0.6) * 5)
+    key_cam(c4, 1032, l1, l1 + cam_dir(11.5, 0.6) * 5)
     m_a = cams.make("CAM_M_occhiA", 150, eA + Vector((0.56, 0, 0.003)), eA, fstop=2.8, focus=fA)
     m_b = cams.make("CAM_M_occhiB", 150, eB + Vector((-0.56, 0, 0.0)), eB + Vector((0, 0, -0.01)), fstop=2.8, focus=fB)
-    lm = hand + Vector((-0.6, -0.22, 0.04))
-    m_h = cams.make("CAM_M_mano", 60, lm, lm + cam_dir(14, -1.5) * 5, fstop=4.0)
+    lm = hand + Vector((-0.6, -0.22, -0.05))
+    m_h = cams.make("CAM_M_mano", 60, lm, lm + cam_dir(14, 0.3) * 5, fstop=4.0)
     m_h.data.dof.focus_distance = 0.62
     for cam, lens0, lens1 in ((m_a, 140, 175), (m_b, 140, 175), (m_h, 55, 70)):
         cam.data.lens = lens0
@@ -862,12 +862,18 @@ def main(out_blend=None):
     set_interp(key, "CONSTANT")
     set_interp(key.data, "CONSTANT")
 
-    # --- niente retino nello shader: lo fa la post, a 45° e sincronizzato con la risoluzione finale
+    # --- materiali toon: (1) niente retino nello shader, lo fa la post a 45° alla risoluzione finale;
+    # (2) l'ingresso Normal del gruppo, se lasciato libero, vale (0,0,0) e spegne la luce diretta:
+    #     gli colleghiamo la normale di shading vera (sole e luce chiave tornano a contare)
     for m in bpy.data.materials:
-        if m.node_tree:
-            for n in m.node_tree.nodes:
-                if n.type == "GROUP" and n.node_tree and "ToneStrength" in n.inputs:
-                    n.inputs["ToneStrength"].default_value = 0.0
+        if not m.node_tree:
+            continue
+        for n in list(m.node_tree.nodes):
+            if n.type == "GROUP" and n.node_tree and "ToneStrength" in n.inputs:
+                n.inputs["ToneStrength"].default_value = 0.0
+                if "Normal" in n.inputs and not n.inputs["Normal"].is_linked:
+                    geo = m.node_tree.nodes.new("ShaderNodeNewGeometry")
+                    m.node_tree.links.new(geo.outputs["Normal"], n.inputs["Normal"])
 
     # --- china: tutta la scena tranne il terreno
     S["ground"].lineart.usage = "EXCLUDE"
