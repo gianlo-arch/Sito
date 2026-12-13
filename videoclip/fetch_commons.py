@@ -7,8 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "assets")
 # Wikimedia richiede un contatto nello User-Agent (https://w.wiki/4wJS):
-#   python3 fetch_commons.py --contact tua@email.it
+#   python3 fetch_commons.py --contact tua@email.it   (oppure COMMONS_CONTACT=tua@email.it)
 UA = "MusicVideoGenerator/1.0 (generative art script)"
+if os.environ.get("COMMONS_CONTACT"):
+    UA = f"MusicVideoGenerator/1.0 ({os.environ['COMMONS_CONTACT']})"
 if "--contact" in sys.argv:
     UA = f"MusicVideoGenerator/1.0 ({sys.argv[sys.argv.index('--contact') + 1]})"
 OK_LIC = re.compile(r"^(public domain|pd|cc0|cc[- ]by(-sa)?[- ]?\d)", re.I)
