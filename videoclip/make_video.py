@@ -1323,7 +1323,7 @@ def post_assets():
     r = np.sqrt(((xx - OWc / 2) / (OWc / 2)) ** 2 + ((yy - CHc / 2) / (CHc / 2)) ** 2)
     _POST["vig"] = (1 - 0.42 * np.clip(r - 0.35, 0, 1) ** 1.6)[..., None].astype(np.float32)
     g = np.random.default_rng(3)
-    _POST["grain"] = [g.normal(0, 7, (CHc, OWc, 1)).astype(np.float32) for _ in range(8)]
+    _POST["grain"] = [np.asarray(Image.fromarray((128 + g.normal(0, 4.0, (CHc // 2, OWc // 2)) * 4.0).clip(0, 255).astype(np.uint8)).resize((OWc, CHc), Image.BILINEAR), np.float32)[..., None] / 4 - 32 for _ in range(8)]
     x = np.arange(256) / 255.0
     s = x + 0.10 * np.sin((x - 0.5) * 2 * np.pi) * -1 * 0.5  # morbida S-curve
     s = np.clip(0.5 + (x - 0.5) * 1.08, 0, 1) * 0.6 + s * 0.4
@@ -1339,7 +1339,7 @@ def grade(a, fi):
     for c in range(3):
         out[..., c] = P["lut"][idx[..., c], c]
     out *= P["vig"]
-    out += P["grain"][fi % 8]
+    out += P["grain"][(fi // 4) % 8]
     # leggero sfarfallio da pellicola
     out *= 1.0 + 0.012 * math.sin(fi * 2.1) + 0.008 * hrand(fi, 77)
     return out
@@ -1549,7 +1549,7 @@ def main():
     tmp = os.path.splitext(args.out)[0] + "_video_tmp.mp4"
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "25", "-pix_fmt", "yuv420p",
                             "-tune", "film", tmp], stdin=subprocess.PIPE)
     import time
     t_start = time.time()
@@ -1563,10 +1563,10 @@ def main():
                 print(f"  frame {f0 + i}/{f1}  ({(f0 + i) / FPS:6.1f}s)  ETA {eta / 60:4.1f} min", flush=True)
     enc.stdin.close(); enc.wait()
     # mux con audio + sottotitoli "soft" (attivabili nel player)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-ss", str(args.start), "-i", args.audio,
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-ss", str(args.start), "-t", str((f1 - f0) / FPS), "-i", args.audio,
                     "-i", srt_out, "-map", "0:v", "-map", "1:a:0", "-map", "2:s",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-c:s", "mov_text",
-                    "-metadata:s:s:0", "language=eng", "-shortest", "-movflags", "+faststart", args.out],
+                    "-metadata:s:s:0", "language=eng", "-movflags", "+faststart", args.out],
                    check=True)
     os.remove(tmp)
     print("fatto:", args.out)
