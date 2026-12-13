@@ -1432,8 +1432,8 @@ def overlay_bars(frame, t, cues):
     for ci, (a, b, s) in enumerate(cues):
         nxt = cues[ci + 1][0] if ci + 1 < len(cues) else 1e9
         end = min(b + 0.35, nxt)
-        if a - 0.25 <= t <= end:
-            fin = sstep(a - 0.25, a + 0.1, t)
+        if a <= t <= end:
+            fin = sstep(a, a + 0.22, t)
             fout = 1 - sstep(end - 0.3, end, t) if end < b + 0.35 else 1 - sstep(b, end, t)
             al = fin * fout
             if al <= 0:

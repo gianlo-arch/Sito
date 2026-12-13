@@ -71,7 +71,7 @@ def dl(item, path):
     for k in range(6):
         try:
             req = urllib.request.Request(thumb(item["url"]), headers={"User-Agent": UA})
-            data = urllib.request.urlopen(req, timeout=60).read(); time.sleep(4)
+            data = urllib.request.urlopen(req, timeout=60).read(); time.sleep(10)
             from PIL import Image
             import io
             im = Image.open(io.BytesIO(data)).convert("RGB")

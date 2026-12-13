@@ -167,7 +167,7 @@ def cam_params(sh, t):
     elif m == "tilt":
         z = 1.3; cy = lerp(0.85, 0.15, ease(u)) if fy > 0.5 else lerp(0.15, 0.85, ease(u)); cx = 0.3 + 0.4 * fx
     elif m == "roll":
-        z = lerp(1.15, 1.35, u); rot = lerp(-1, 1, u) * (4 + 5 * en) * (1 if fx > 0.5 else -1)
+        z = lerp(1.15, 1.35, u); rot = lerp(-1, 1, u) * (3 + 3 * en) * (1 if fx > 0.5 else -1)
     elif m == "crash":
         k = 1 - math.exp(-u * d * 7)
         z = lerp(1.9, 1.12, k) + 0.08 * u; cx = 0.35 + 0.3 * fx; cy = 0.4 + 0.2 * fy; rot = (fx - 0.5) * 6 * (1 - k)
@@ -191,7 +191,7 @@ def render_layer(path, z, rot, cx, cy):
     iw, ih = im.size
     base = max(OWc / iw, CHc / ih)
     th = math.radians(rot)
-    z = z * (1 + abs(math.sin(th)) * 1.4)
+    z = z * (1 + abs(math.sin(th)) * 2.6)
     S = base * z
     hw, hh = OWc / 2 / S, CHc / 2 / S
     x = clamp(cx * iw, hw, iw - hw) if iw > 2 * hw else iw / 2
@@ -334,7 +334,7 @@ def main():
     tmp = os.path.splitext(args.out)[0] + "_tmp.mp4"
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
                             f"{mv.OW}x{mv.OH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium",
-                            "-crf", "21", "-pix_fmt", "yuv420p", "-tune", "film", tmp], stdin=subprocess.PIPE)
+                            "-crf", "26", "-pix_fmt", "yuv420p", "-tune", "film", tmp], stdin=subprocess.PIPE)
     t_start = time.time()
     with Pool(args.workers) as pool:
         for i, buf in enumerate(pool.imap(render_frame, range(f0, f1), chunksize=4)):
