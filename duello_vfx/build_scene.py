@@ -15,8 +15,8 @@ os.environ.setdefault("EGL_PLATFORM", "surfaceless")
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+import bpy  # noqa: E402  (prima di bmesh: col modulo bpy, bmesh esiste solo dopo import bpy)
 import bmesh  # noqa: E402
-import bpy  # noqa: E402
 from mathutils import Euler, Matrix, Quaternion, Vector, noise  # noqa: E402
 
 import cast  # noqa: E402

@@ -5,8 +5,8 @@ Tutto generato da codice: nessun asset esterno.
 import math
 import random
 
-import bmesh
 import bpy
+import bmesh
 from mathutils import Matrix, Vector, noise
 
 from cast import C
