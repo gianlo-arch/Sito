@@ -37,9 +37,10 @@ FALL = (1273, 1380)
 END = (1381, 1440)
 MONTAGE_CUTS = [1033, 1050, 1067, 1083, 1100, 1117, 1125, 1134, 1142, 1151, 1159, 1167, 1176, 1184, 1193]
 
-FONT_SFX = "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"
-FONT_SFX_UP = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-FONT_TITLE = "/usr/share/fonts/X11/Type1/c0632bt_.pfb"       # Bitstream Charter Bold (stirato: legno da tipografia)
+FONTS = ROOT / "fonts"                                          # caratteri inclusi nel repository (licenze accanto)
+FONT_SFX = str(FONTS / "Inter-BlackItalic.otf")
+FONT_SFX_UP = str(FONTS / "Inter-Black.otf")
+FONT_TITLE = str(FONTS / "c0632bt_.pfb")                        # Bitstream Charter Bold (stirato: legno da tipografia)
 FONT_TITLE_FB = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
 

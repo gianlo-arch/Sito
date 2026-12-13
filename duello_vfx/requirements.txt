@@ -1,7 +1,7 @@
-# post-produzione e audio (il Blender usato è il modulo bpy della venv di la_soglia_del_vento)
-numpy
-opencv-python-headless
-pillow
-scipy
-pedalboard
-pyloudnorm
+# post-produzione e audio (versioni collaudate; Blender = modulo bpy 5.3.0 nella venv di la_soglia_del_vento, vedi setup.sh)
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+scipy==1.18.1
+pedalboard==0.9.26
+pyloudnorm==0.2.0
