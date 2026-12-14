@@ -647,7 +647,7 @@ def main():
     tmp = os.path.splitext(args.out)[0] + "_tmp.mp4"
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
                             f"{mv.OW}x{mv.OH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium",
-                            "-crf", "22", "-pix_fmt", "yuv420p", "-tune", "film", tmp], stdin=subprocess.PIPE)
+                            "-crf", "25", "-pix_fmt", "yuv420p", "-tune", "film", tmp], stdin=subprocess.PIPE)
     t_start = time.time()
     with Pool(args.workers) as pool:
         for i, buf in enumerate(pool.imap(render_frame, range(f0, f1), chunksize=6)):
