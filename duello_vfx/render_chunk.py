@@ -13,7 +13,11 @@ import bpy  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "render"
-SKIP = set(range(1201, 1207)) | set(range(1381, 1441))   # lampo bianco e cartello FINE: solo post
+sys.path.insert(0, str(ROOT))
+import timeline as TL  # noqa: E402
+
+# lampo bianco e nero finale: solo post
+SKIP = set(range(TL.R["S6"][0], TL.R["S6"][1] + 1)) | set(range(TL.R["S9"][0], TL.N_FRAMES + 1))
 
 
 def main():

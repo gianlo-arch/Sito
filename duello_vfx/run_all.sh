@@ -11,7 +11,7 @@ export BLENDER_PY=${BLENDER_PY:-../la_soglia_del_vento/.venv/bin/python}
 export PCT=${PCT:-75} SPP=${SPP:-4}
 PYP=.venv/bin/python
 OUT=${OUT:-Il_duello_del_vento_VFX.mp4}
-QA_FRAMES="200 450 720 960 1215 1345"
+QA_FRAMES="300 470 1250 1550 1765 1950"
 mkdir -p logs render qa
 t0=$(date +%s)
 step() { printf '\n== [%s] %s\n' "$(date +%T)" "$*"; }
@@ -40,7 +40,8 @@ if [ "${STOP_AFTER_QA:-0}" = 1 ]; then echo "STOP_AFTER_QA: guarda qa/foglio_qa.
 
 step "3/6 render di tutti i fotogrammi (a blocchi, ripristinabile) — è la parte lunga"
 bash render.sh
-missing=$(for f in $(seq 1 1380); do [ "$f" -ge 1201 ] && [ "$f" -le 1206 ] && continue; [ -s "render/$(printf %04d "$f").png" ] || echo "$f"; done | wc -l)
+read LAST FL0 FL1 NTOT < <(python3 -c "import timeline as T; print(T.R['S8'][1], *T.R['S6'], T.N_FRAMES)")
+missing=$(for f in $(seq 1 "$LAST"); do [ "$f" -ge "$FL0" ] && [ "$f" -le "$FL1" ] && continue; [ -s "render/$(printf %04d "$f").png" ] || echo "$f"; done | wc -l)
 [ "$missing" -eq 0 ] || { echo "ERRORE: $missing fotogrammi mancanti, rilancia run_all.sh"; exit 1; }
 
 step "4/6 colonna sonora (audio/duello_mix.wav)"
@@ -56,6 +57,6 @@ ffprobe -v error -count_frames -select_streams v:0 \
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$OUT" | tee -a logs/verifica.txt
 ffmpeg -hide_banner -nostats -i "$OUT" -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:" | tail -2 | tee -a logs/verifica.txt
 frames=$(grep nb_read_frames logs/verifica.txt | cut -d= -f2)
-[ "$frames" = 1440 ] || { echo "ATTENZIONE: attesi 1440 fotogrammi, trovati $frames"; exit 1; }
+[ "$frames" = "$NTOT" ] || { echo "ATTENZIONE: attesi $NTOT fotogrammi, trovati $frames"; exit 1; }
 echo
 echo "FATTO in $(( ($(date +%s) - t0) / 60 )) minuti: $(pwd)/$OUT"

@@ -20,7 +20,7 @@ Il codice è già scritto e verificato su fotogrammi di prova.
 git clone -b claude/magical-darwin-e1h1aw https://github.com/gianlo-arch/Sito.git
 cd Sito/duello_vfx
 bash setup.sh        # circa 5–10 min: ffmpeg, uv, Blender 5.3 (bpy), MPFB2, librerie Python, verifica finale
-bash run_all.sh      # scena → 6 fotogrammi di controllo → render 1375 fotogrammi → audio → montaggio finale
+bash run_all.sh      # scena → 6 fotogrammi di controllo → render 2058 fotogrammi → audio → montaggio finale
 ```
 
 Se il repo è privato, il proprietario deve dare all'agente accesso in lettura, oppure passargli una copia della cartella `Sito/`.
@@ -29,13 +29,13 @@ Se il repo è privato, il proprietario deve dare all'agente accesso in lettura, 
 
 | File | Cos'è |
 |---|---|
-| `duello_vfx/Il_duello_del_vento_VFX.mp4` | **il corto**: 60 s, 1920×1080, 24 fps, H.264 + AAC |
+| `duello_vfx/Il_duello_del_vento_VFX.mp4` | **il corto**: 90 s, 1920×1080, 24 fps, H.264 + AAC |
 | `duello_vfx/logs/verifica.txt` | controllo automatico: numero di fotogrammi, durata, loudness |
 | `duello_vfx/qa/foglio_qa.png` | foglio con 6 fotogrammi di controllo (utile per capire subito se qualcosa non va) |
 
 ## Tempi
 
-- Sulla CPU a 4 core usata qui servono circa 10–14 s a fotogramma, cioè **circa 4–5 ore** in tutto. Con più core si va più veloci.
+- Sulla CPU a 4 core usata qui servono circa 11–16 s a fotogramma, cioè **circa 7–8 ore** in tutto. Con più core si va più veloci.
 - Qualità più alta: `PCT=100 SPP=8 bash run_all.sh`. Ci mette circa 3–4 volte di più.
 - Solo controllo rapido: `STOP_AFTER_QA=1 bash run_all.sh`. Fa i 6 fotogrammi e il foglio `qa/foglio_qa.png`, poi si ferma.
 
@@ -61,6 +61,7 @@ Se il repo è privato, il proprietario deve dare all'agente accesso in lettura, 
 - `cast.py`: i due pistoleri, fatti con l'add-on MPFB2 (MakeHuman per Blender): corpi, rig, costumi, cappelli, cinturone, revolver ed espressioni.
 - `set_desert.py`: il deserto con mesas, sole basso, saguari, sassi, rotolacampo e vento.
 - `build_scene.py`: 11 inquadrature con camere a obiettivi diversi; recitazione procedurale (mano che sfiora la fondina, estrazione, sparo, caduta); sudore, polvere, fumo e cappello che vola; shader toon e Line Art.
-- `post.py`: look manga in bianco e nero (retino a 45°, linee d'inchiostro, linee di velocità, onomatopee BANG!!), grana di pellicola, letterbox e montaggio con ffmpeg.
-- `audio.py`: vento, chitarra, fischio, campana, battito, sparo. Tutto è sintetizzato e passato negli effetti `pedalboard`, normalizzato a −14 LUFS.
+- `timeline.py`: i tempi del corto da 90 s (inquadrature, tagli del montaggio, sparo), condivisi da scena, post e musica.
+- `post.py`: look manga in bianco e nero (retino a 45°, linee d'inchiostro e di velocità, nessuna scritta), grana di pellicola, letterbox e montaggio con ffmpeg.
+- `audio.py`: partitura in crescendo (chitarra, archi, coro, ottoni, timpani, fischio, campana) che si spezza prima dello sparo, più vento ed effetti. Tutto è sintetizzato e passato negli effetti `pedalboard`, normalizzato a −14 LUFS.
 - `fonts/`: Inter (OFL) e Bitstream Charter, con le licenze.

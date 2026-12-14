@@ -162,14 +162,42 @@ def terrain(col):
     speckle(mat, "#a88c66", scale=55.0, lo=0.62, hi=0.66, strength=0.75)
     speckle(mat, "#8a7258", scale=9.0, lo=0.66, hi=0.7, strength=0.5)
     haze(mat, start=150.0, end=1300.0, amount=0.7)
+    sand_ripples(mat)
     C.set_material(o, mat)
     return o
+
+
+def sand_ripples(mat, period=0.16, near=22.0, far=80.0):
+    """Increspature del vento sulla sabbia: onde sinuose (creste lungo X, il vento soffia lungo Y)
+    come bump sulla normale del gruppo toon; svaniscono con la distanza, così non sfarfallano."""
+    nt = mat.node_tree
+    grp = next(n for n in nt.nodes if n.type == "GROUP" and "Normal" in n.inputs)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "Y"
+    wave.inputs["Scale"].default_value = 2 * math.pi / (20.0 * period)
+    wave.inputs["Distortion"].default_value = 7.0
+    wave.inputs["Detail"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+    cam = nt.nodes.new("ShaderNodeCameraData")
+    fade = nt.nodes.new("ShaderNodeMapRange")
+    fade.inputs["From Min"].default_value = near
+    fade.inputs["From Max"].default_value = far
+    fade.inputs["To Min"].default_value = 0.22
+    fade.inputs["To Max"].default_value = 0.0
+    nt.links.new(cam.outputs["View Distance"], fade.inputs["Value"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Distance"].default_value = 0.02
+    nt.links.new(fade.outputs["Result"], bump.inputs["Strength"])
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], grp.inputs["Normal"])
 
 
 # --------------------------------------------------------------------------- mesas
 def mesa(name, center, R, H, seed, col, mat):
     rng = random.Random(seed)
-    segs = 72
+    segs = 144
     ph = [rng.uniform(0, 6.28) for _ in range(4)]
 
     def foot(a):
@@ -194,7 +222,8 @@ def mesa(name, center, R, H, seed, col, mat):
         ring = []
         for i in range(segs):
             a = 2 * math.pi * i / segs
-            rr = R * rf * foot(a) * (1.0 + 0.035 * noise.noise(Vector((a * 3.0, zf * 9.0, seed))))
+            gully = 0.05 * noise.noise(Vector((a * 17.0, zf * 2.2, seed * 1.3))) * _sm(0.2, 0.3, zf)
+            rr = R * rf * foot(a) * (1.0 + 0.035 * noise.noise(Vector((a * 3.0, zf * 9.0, seed))) + gully)
             ring.append(bm.verts.new((center[0] + rr * math.cos(a), center[1] + rr * math.sin(a), zf * H - 2.0)))
         rings.append(ring)
     for ra, rb in zip(rings, rings[1:]):
@@ -229,6 +258,77 @@ def mesas(col):
 
 
 # --------------------------------------------------------------------------- vegetazione e oggetti
+def _scatter(rng, n, xr=(-34.0, 34.0), yr=(-24.0, 40.0)):
+    """punti sparsi attorno al duello, fuori dalla striscia dove stanno i piedi dei due"""
+    pts = []
+    while len(pts) < n:
+        x, y = rng.uniform(*xr), rng.uniform(*yr)
+        if abs(y) < 1.4 and abs(x) < 11.5:
+            continue
+        pts.append((x, y))
+    return pts
+
+
+def grass_tufts(col, mat, n=120, seed=8):
+    """ciuffi d'erba secca: 14-26 fili ricurvi, larghi alla base, aperti a ventaglio"""
+    rng = random.Random(seed)
+    out = []
+    for i, (x, y) in enumerate(_scatter(rng, n)):
+        bm = bmesh.new()
+        size = rng.uniform(0.6, 1.25)
+        for _ in range(rng.randint(14, 26)):
+            a = rng.uniform(0, 2 * math.pi)
+            lean = math.radians(rng.uniform(8, 42))
+            h = rng.uniform(0.12, 0.38) * size
+            w = rng.uniform(0.004, 0.008) * size
+            b0 = Vector((math.cos(a), math.sin(a), 0.0)) * rng.uniform(0.0, 0.06) * size
+            d = Vector((math.cos(a) * math.sin(lean), math.sin(a) * math.sin(lean), math.cos(lean)))
+            side = Vector((-math.sin(a), math.cos(a), 0.0))
+            prev = None
+            for k in range(4):
+                u = k / 3
+                c = b0 + d * h * u + Vector((math.cos(a), math.sin(a), 0)) * (0.35 * h * u * u)  # si piega
+                c.z -= 0.25 * h * u * u * math.sin(lean)
+                ww = w * (1 - u)
+                pair = (bm.verts.new(c - side * ww), bm.verts.new(c + side * ww))
+                if prev:
+                    bm.faces.new((prev[0], prev[1], pair[1], pair[0]))
+                prev = pair
+        me = bpy.data.meshes.new(f"ciuffo_{i}")
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(f"ciuffo_{i}", me)
+        col.objects.link(o)
+        o.location = (x, y, -0.01)
+        o.rotation_euler.z = rng.uniform(0, 6.28)
+        C.set_material(o, mat)
+        out.append(o)
+    return out
+
+
+def pebbles(col, mat, n=170, seed=12):
+    """sassolini schiacciati e irregolari, tanti piccoli e qualcuno più grosso"""
+    rng = random.Random(seed)
+    out = []
+    for i, (x, y) in enumerate(_scatter(rng, n, (-26.0, 26.0), (-20.0, 30.0))):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+        for v in bm.verts:
+            v.co *= 1.0 + 0.3 * noise.noise(v.co * 1.7 + Vector((i, 0, 0)))
+        r = rng.uniform(0.025, 0.07) * (2.2 if rng.random() < 0.12 else 1.0)
+        me = bpy.data.meshes.new(f"sassolino_{i}")
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(f"sassolino_{i}", me)
+        col.objects.link(o)
+        o.location = (x, y, -0.25 * r)
+        o.scale = (r * rng.uniform(0.9, 1.4), r, r * rng.uniform(0.45, 0.7))
+        o.rotation_euler = (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, 6.28))
+        C.set_material(o, mat)
+        out.append(o)
+    return out
+
+
 def _tube(bm, pts, r0, r1, segs=10):
     """Tubo lungo una polilinea con raggio da r0 a r1."""
     rings = []
@@ -359,6 +459,10 @@ def props(col):
         out.append(saguaro(f"saguaro_{i}", (x, y, 0.0), h, 40 + i, col, cact))
     out.append(dead_tree("albero_secco", (9.0, 24.0, 0.0), 5.5, 7, col, wood))
     out.append(dead_tree("albero_secco_2", (-70.0, 210.0, 0.0), 6.5, 11, col, wood))
+    straw = C.toon_material("ERBA_SECCA", "#d1bc8e", "#a48c62", "#4f4232", tone=0.4)
+    haze(straw, start=40.0, end=600.0, amount=0.6)
+    out += grass_tufts(col, straw)
+    out += pebbles(col, stone)
     rng = random.Random(5)
     for i in range(60):
         r = rng.uniform(6, 160)

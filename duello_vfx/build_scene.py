@@ -20,38 +20,13 @@ import bmesh  # noqa: E402
 from mathutils import Euler, Matrix, Quaternion, Vector, noise  # noqa: E402
 
 import cast  # noqa: E402
+import timeline  # noqa: E402,F401
 import set_desert  # noqa: E402
 
 C, A, P = cast.C, cast.A, cast.P
-FPS = 24
-N_FRAMES = 1440
-
-
-def F(t):
-    return int(round(t * FPS)) + 1
-
-
-# ------------------------------------------------------------------ découpage (frame inclusi)
-SHOTS = [
-    # id, inizio, fine, descrizione
-    ("S0_titolo", 1, 120, "dal sole al deserto, i due puntini"),
-    ("S1_campo", 121, 264, "campo lunghissimo, sole tra i due"),
-    ("S1b_raso", 265, 360, "raso terra tra le gambe, raffica e rotolacampo"),
-    ("S2_occhiA", 361, 600, "occhi dello straniero"),
-    ("S3_occhiB", 601, 840, "occhi del bandito, sudore"),
-    ("S4_mano", 841, 1032, "la mano sopra la fondina"),
-    ("S5_montaggio", 1033, 1200, "montaggio accelerato"),
-    ("S6_lampo", 1201, 1206, "lampo bianco (post)"),
-    ("S7_bang", 1207, 1272, "lo sparo verso la camera"),
-    ("S8_caduta", 1273, 1380, "campo lungo: il bandito cade"),
-    ("S9_fine", 1381, 1440, "FINE (post)"),
-]
-MONTAGE_CUTS = [1033, 1050, 1067, 1083, 1100, 1117, 1125, 1134, 1142, 1151, 1159, 1167, 1176, 1184, 1193]
-F_FLASH, F_SHOT = 1201, 1207
-F_B_FALL = 1287          # il bandito resta in piedi, poi crolla
-F_B_GROUND = 1306
-F_HAT = 1299
-F_LOWER = (1300, 1345)   # lo straniero abbassa l'arma
+from timeline import (F_B_FALL, F_B_GROUND, F_FLASH, F_HAT, F_LOWER, F_SHOT, FPS, MONTAGE_CUTS,  # noqa: E402
+                      N_FRAMES, SHOTS, T, montage_shot)
+from timeline import R as SR  # noqa: E402
 
 POS_A, POS_B = (-9.0, 0.0), (9.0, 0.0)
 
@@ -119,7 +94,22 @@ def fade_material(name, color, alpha_attr="color"):
     attr.attribute_name = alpha_attr
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(attr.outputs["Alpha"], mix.inputs[0])
+    # bordi morbidi: l'opacità cala dove la superficie si gira di taglio (niente sagome a poligoni)
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.5
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(lw.outputs["Facing"], inv.inputs[1])
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    pw.inputs[1].default_value = 2.2
+    nt.links.new(inv.outputs[0], pw.inputs[0])
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    nt.links.new(attr.outputs["Alpha"], mul.inputs[0])
+    nt.links.new(pw.outputs[0], mul.inputs[1])
+    nt.links.new(mul.outputs[0], mix.inputs[0])
     nt.links.new(tr.outputs[0], mix.inputs[1])
     nt.links.new(src, mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
@@ -132,9 +122,9 @@ def fade_material(name, color, alpha_attr="color"):
 
 def puff_mesh(name, col, mat, r=1.0, seed=0):
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
     for v in bm.verts:
-        v.co *= 1.0 + 0.22 * noise.noise(v.co * 2.3 + Vector((seed, 0, 0)))
+        v.co *= 1.0 + 0.18 * noise.noise(v.co * 2.3 + Vector((seed, 0, 0))) + 0.07 * noise.noise(v.co * 6.1 + Vector((0, seed, 0)))
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -190,7 +180,7 @@ class Perf:
                 bend -= 4.0 * k            # il busto accusa il rinculo
                 twist -= 6.0
             return bend, twist, side
-        nerv = smooth01(601, 1200, f)
+        nerv = smooth01(T(601), T(1200), f)
         per = (3.0 - 1.2 * nerv) * FPS
         br = math.sin(2 * math.pi * f / per)
         bend = 4.0 + (0.8 + 0.8 * nerv) * br
@@ -234,8 +224,11 @@ class Perf:
         """Sguardi (ossa degli occhi). A fisso; B guizza a destra e sinistra durante S3 e il montaggio."""
         yaw = pitch = 0.0
         if self.who == "B":
-            darts = [(640, 7), (664, 0), (702, -8), (724, 0), (770, 6), (784, 0),
-                     (812, -5), (820, 0), (1050, 6), (1058, 0), (1117, -6), (1123, 0)]
+            darts = [(T(fr), v) for fr, v in ((640, 7), (664, 0), (702, -8), (724, 0), (770, 6), (784, 0),
+                                              (812, -5), (820, 0), (1050, 6), (1058, 0), (1117, -6), (1123, 0))]
+            mc = MONTAGE_CUTS
+            darts += [(mc[i] + 3, (-1) ** i * 7) for i in range(1, len(mc) - 4, 2)] + [(mc[-4], 0)]
+            darts.sort()
             cur, prev, start = 0.0, 0.0, None
             for fr, v in darts:
                 if f >= fr:
@@ -257,24 +250,24 @@ class Perf:
     def right_arm(self, f, Q):
         if self.who == "A":
             if f < F_FLASH:
-                u = smooth01(850, 960, f)
-                T = self.hover_hi.lerp(self.hover_lo, u)
-                T = T + Vector((0.004 * n1(f, 11, 0.07), 0.004 * n1(f, 12, 0.07), 0.006 * n1(f, 13, 0.05)))
-                return self.arm("R", T, (-0.45, 1.0, -0.2), Q), "hover"
+                u = smooth01(T(850), T(960), f)
+                tgt = self.hover_hi.lerp(self.hover_lo, u)
+                tgt = tgt + Vector((0.004 * n1(f, 11, 0.07), 0.004 * n1(f, 12, 0.07), 0.006 * n1(f, 13, 0.05)))
+                return self.arm("R", tgt, (-0.45, 1.0, -0.2), Q), "hover"
             # estrazione avvenuta durante il lampo; mira, rinculo, poi abbassa
             rec = math.exp(-(f - F_SHOT) / 3.5) * smooth01(F_SHOT - 1, F_SHOT + 1, f) if f >= F_SHOT else 0.0
             lo = smooth01(*F_LOWER, f)
-            T = self.aim.lerp(self.lowered, lo) + Vector((0, 0.02, 0.07)) * rec
+            tgt = self.aim.lerp(self.lowered, lo) + Vector((0, 0.02, 0.07)) * rec
             kick = Quaternion((1, 0, 0), math.radians(-28.0 * rec + 38.0 * lo))
-            return self.arm("R", T, (-0.6, 0.1, -1), Q, kick), "gun"
+            return self.arm("R", tgt, (-0.6, 0.1, -1), Q, kick), "gun"
         if f < F_FLASH - 3:
-            u = smooth01(820, 1000, f)
-            T = self.hover_hi.lerp(self.hover_lo, u)
-            T = T + Vector((0.006 * n1(f, 21, 0.12), 0.006 * n1(f, 22, 0.12), 0.008 * n1(f, 23, 0.1)))
-            return self.arm("R", T, (-0.45, 1.0, -0.2), Q), "hover"
+            u = smooth01(T(820), T(1000), f)
+            tgt = self.hover_hi.lerp(self.hover_lo, u)
+            tgt = tgt + Vector((0.006 * n1(f, 21, 0.12), 0.006 * n1(f, 22, 0.12), 0.008 * n1(f, 23, 0.1)))
+            return self.arm("R", tgt, (-0.45, 1.0, -0.2), Q), "hover"
         if f < F_B_FALL:
-            T = self.hover_lo.lerp(self.grip, smooth01(F_FLASH - 3, F_FLASH + 2, f))
-            return self.arm("R", T, (-0.45, 1.0, -0.2), Q), "grip"
+            tgt = self.hover_lo.lerp(self.grip, smooth01(F_FLASH - 3, F_FLASH + 2, f))
+            return self.arm("R", tgt, (-0.45, 1.0, -0.2), Q), "grip"
         return self.fall_arm(f, "R", Q), "fall"
 
     def fall_arm(self, f, s, Q):
@@ -293,21 +286,24 @@ class Perf:
         return {k: v for k, v in q.items() if k.endswith(".L")}
 
     def hands(self, f, state):
-        q = cast.fingers(self.rig, "L", curl=0.4)
+        q = cast.fingers(self.rig, "L", curl=0.32, spread=0.3, thumb=0.15)
         if state == "hover":
-            tw = 0.0
-            if self.who == "A" and 880 <= f < F_FLASH:
-                tw = max(0.0, n1(f, 41, 0.25)) * 0.5
+            # tremito: ogni dito per conto suo, piccolo (una mano vera non si chiude a pugno)
+            amp = 0.0
+            if self.who == "A" and T(880) <= f < F_FLASH:
+                amp = 0.09
             if self.who == "B":
-                tw = max(0.0, n1(f, 42, 0.35)) * 0.6 * smooth01(700, 1000, f)
-            q.update(cast.fingers(self.rig, "R", curl=0.18 + tw, spread=1.0, index_curl=0.1 + tw * 1.4))
+                amp = 0.15 * smooth01(T(700), T(1000), f)
+            base = 40 if self.who == "A" else 60
+            per = {k: amp * 2.0 * max(0.0, n1(f, base + 3 * k, 0.21)) for k in (2, 3, 4, 5)}
+            q.update(cast.fingers(self.rig, "R", curl=0.22, spread=1.0, index_curl=0.12, thumb=0.12, per=per))
         elif state == "grip":
-            q.update(cast.fingers(self.rig, "R", curl=0.8, index_curl=0.6, thumb=0.4))
+            q.update(cast.fingers(self.rig, "R", curl=0.85, index_curl=0.55, thumb=0.45))
         elif state == "gun":
-            pull = 0.75 - 0.35 * (1.0 if F_SHOT - 1 <= f <= F_SHOT + 1 else 0.0)
-            q.update(cast.fingers(self.rig, "R", curl=0.82, index_curl=pull, thumb=0.35))
+            pull = 0.55 + (0.3 if F_SHOT - 1 <= f <= F_SHOT + 1 else 0.0)   # l'indice preme il grilletto
+            q.update(cast.fingers(self.rig, "R", curl=0.85, index_curl=pull, thumb=0.45))
         else:
-            q.update(cast.fingers(self.rig, "R", curl=0.25, spread=0.6))
+            q.update(cast.fingers(self.rig, "R", curl=0.3, spread=0.6))
         return q
 
     def pose(self, f):
@@ -343,7 +339,7 @@ def bake_frames():
     fr = set(range(1, N_FRAMES + 1, 2))
     fr |= set(range(F_FLASH - 4, F_SHOT + 30))            # sparo e rinculo frame per frame
     fr |= set(range(F_B_FALL - 2, F_B_GROUND + 14))       # caduta
-    fr |= set(range(880, 1200))                           # mano che trema, sguardi rapidi
+    fr |= set(range(T(880), T(1200)))                     # mano che trema, sguardi rapidi
     return sorted(fr)
 
 
@@ -351,23 +347,23 @@ def bake_frames():
 def expressions(a_act, b_act):
     E = cast.set_expr
     # straniero: occhi socchiusi, sopracciglia basse, bocca serrata; si stringono nel montaggio
-    for f, sl, bd, mc in ((1, 0.55, 0.45, 0.25), (600, 0.6, 0.5, 0.3), (1033, 0.62, 0.55, 0.35),
-                          (1190, 0.85, 0.7, 0.45), (F_SHOT, 0.9, 0.75, 0.6), (F_SHOT + 12, 0.6, 0.5, 0.3)):
+    for f, sl, bd, mc in ((1, 0.55, 0.45, 0.25), (T(600), 0.6, 0.5, 0.3), (T(1033), 0.62, 0.55, 0.35),
+                          (T(1190), 0.85, 0.7, 0.45), (F_SHOT, 0.9, 0.75, 0.6), (F_SHOT + 12, 0.6, 0.5, 0.3)):
         E(a_act, {"eye-left-slit": sl, "eye-right-slit": sl, "eyebrows-left-down": bd, "eyebrows-right-down": bd,
                   "mouth-compression": mc}, f)
     # battito di ciglia dello straniero (lento, uno solo: chi non sbatte le palpebre fa paura)
-    for f, v in ((466, 0.0), (468, 1.0), (470, 1.0), (473, 0.0)):
+    for f, v in ((T(466), 0.0), (T(466) + 2, 1.0), (T(466) + 4, 1.0), (T(466) + 7, 0.0)):
         E(a_act, {"eye-left-closure": v, "eye-right-closure": v}, f)
     # bandito: preoccupazione crescente
-    for f, iu, ou, md, nd in ((1, 0.2, 0.1, 0.1, 0.0), (601, 0.35, 0.2, 0.15, 0.1), (840, 0.7, 0.35, 0.3, 0.4),
-                              (1033, 0.8, 0.4, 0.35, 0.5), (1190, 1.0, 0.55, 0.45, 0.7), (F_SHOT + 60, 1.0, 0.7, 0.5, 0.2)):
+    for f, iu, ou, md, nd in ((1, 0.2, 0.1, 0.1, 0.0), (T(601), 0.35, 0.2, 0.15, 0.1), (T(840), 0.7, 0.35, 0.3, 0.4),
+                              (T(1033), 0.8, 0.4, 0.35, 0.5), (T(1190), 1.0, 0.55, 0.45, 0.7), (F_SHOT + 60, 1.0, 0.7, 0.5, 0.2)):
         E(b_act, {"eyebrows-left-inner-up": iu, "eyebrows-right-inner-up": iu,
                   "eye-left-opened-up": ou, "eye-right-opened-up": ou, "mouth-depression": md,
                   "nose-left-dilatation": nd, "nose-right-dilatation": nd}, f)
     # il bandito sbatte le palpebre spesso
     for fb in (630, 690, 745, 800, 1060, 1140):
         for df, v in ((0, 0.0), (2, 1.0), (3, 1.0), (5, 0.0)):
-            E(b_act, {"eye-left-closure": v, "eye-right-closure": v}, fb + df)
+            E(b_act, {"eye-left-closure": v, "eye-right-closure": v}, T(fb) + df)
     # colpito: bocca che si apre, occhi che si chiudono a metà nella caduta
     for f, mo, cl in ((F_B_FALL - 4, 0.0, 0.0), (F_B_FALL + 4, 0.5, 0.2), (F_B_GROUND + 4, 0.35, 0.65)):
         E(b_act, {"mouth-open": mo, "eye-left-closure": cl, "eye-right-closure": cl}, f)
@@ -492,9 +488,9 @@ def muzzle_fx(a_act, col):
     fwd = (mw.to_3x3() @ Vector((1, 0, 0))).normalized()
     smoke = fade_material("FUMO", "#e9e6e0")
     rng = __import__("random").Random(21)
-    for i in range(9):
+    for i in range(14):
         o = puff_mesh(f"fumo_{i}", col, smoke, r=1.0, seed=i)
-        f0 = F_SHOT + (i // 3)
+        f0 = F_SHOT + (i // 4)
         life = 40 + rng.randint(0, 22)
         d = fwd * rng.uniform(0.25, 1.1) + Vector((rng.uniform(-0.15, 0.15), rng.uniform(-0.2, 0.2), rng.uniform(0.05, 0.35)))
         for k in range(0, life + 1, 3):
@@ -504,7 +500,7 @@ def muzzle_fx(a_act, col):
             o.location = muzzle + d * ease + Vector((0.0, 0.0, 0.25 * u * u)) + fwd * 0.12 * u
             s = 0.02 + (0.05 + 0.03 * rng.random()) * ease + 0.07 * u
             o.scale = (s, s * 0.85, s * 0.9)
-            o.color = (1, 1, 1, max(0.0, 0.6 * (1 - u) ** 1.8))
+            o.color = (1, 1, 1, max(0.0, 0.85 * (1 - u) ** 1.6))
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
             o.keyframe_insert("color", frame=f)
@@ -532,7 +528,7 @@ def dust_burst(col, center, f0, n=10, seed=3):
         vis_keys(o, [(f0, f0 + life)])
 
 
-def sweat_drop(b_act, col, f_start=690, f_end=800):
+def sweat_drop(b_act, col, f_start=T(690), f_end=T(800)):
     """Goccia di sudore che scivola dalla tempia lungo la guancia (raycast sulla pelle del bandito)."""
     sc = bpy.context.scene
     sc.frame_set(f_start)
@@ -587,7 +583,7 @@ def sweat_drop(b_act, col, f_start=690, f_end=800):
         f = f_start + int(round((u ** 1.6) * (f_end - f_start)))
         o.location = loc
         o.keyframe_insert("location", frame=f)
-    vis_keys(o, [(f_start - 1, 1200)])
+    vis_keys(o, [(f_start - 1, F_FLASH - 1)])
     return o
 
 
@@ -599,7 +595,7 @@ def wind(acts, col):
     drv = bpy.data.objects.new("vento_campo", None)
     col.objects.link(drv)
     for f in range(1, N_FRAMES + 2, 12):
-        gust = 1.0 + 2.2 * smooth01(255, 285, f) * (1 - smooth01(345, 380, f))
+        gust = 1.0 + 2.2 * smooth01(T(255), T(285), f) * (1 - smooth01(T(345), T(380), f))
         drv.location = (0.35 * math.sin(f * 0.01), -0.04 * f * (1 + 0.5 * gust), 0.02 * math.sin(f * 0.03))
         drv.keyframe_insert("location", frame=f)
     for a in acts:
@@ -616,8 +612,9 @@ def wind(acts, col):
         d2.direction = "Y"
         d2.space = "GLOBAL"
         d2.mid_level = 0.0
-        for f, s1, s2 in ((1, 0.035, -0.03), (250, 0.035, -0.03), (275, 0.09, -0.14), (350, 0.08, -0.12),
-                          (380, 0.035, -0.035), (1033, 0.045, -0.04), (1200, 0.05, -0.05), (1440, 0.035, -0.03)):
+        for f, s1, s2 in ((1, 0.035, -0.03), (T(250), 0.035, -0.03), (T(275), 0.09, -0.14), (T(350), 0.08, -0.12),
+                          (T(380), 0.035, -0.035), (T(1033), 0.045, -0.04), (T(1200), 0.05, -0.05),
+                          (N_FRAMES, 0.035, -0.03)):
             d1.strength, d2.strength = s1, s2
             sk.keyframe_insert('modifiers["Vento"].strength', frame=f)
             sk.keyframe_insert('modifiers["Vento_spinta"].strength', frame=f)
@@ -738,9 +735,10 @@ def main(out_blend=None):
     bpy.context.view_layer.update()
 
     # niente sassi o cactus addosso alle camere (la china in primo piano sarebbe enorme)
-    keep_out = [Vector((0, -26)), Vector((0, -22)), Vector((-10.6, -0.8)), Vector((0, -55)), Vector((1, -19))]
+    keep_out = [Vector((0, -26)), Vector((0, -22)), Vector((-10.6, -0.8)), Vector((10.6, 0.8)), Vector((0, -55)),
+                Vector((1, -19)), Vector((-13.2, -1.6))]
     for o in list(S["props"]):
-        if o.name.startswith("sasso") and any((o.location.xy - k).length < 6.0 for k in keep_out):
+        if o.name.startswith(("sasso", "ciuffo", "sassolino")) and any((o.location.xy - k).length < 6.0 for k in keep_out):
             bpy.data.objects.remove(o, do_unlink=True)
 
     # --- recitazione
@@ -768,70 +766,75 @@ def main(out_blend=None):
     sweat_drop(b, col_fx)
     wind([a, b], col_fx)
     tw = S["tumbleweeds"]
-    roll_tumbleweed(tw[0], 0.38, ((1.5, 16.0, 0), (3.0, -14.0, 0)), 268, 356, hops=5)
-    roll_tumbleweed(tw[1], 0.46, ((14.0, 10.0, 0), (12.5, -12.0, 0)), 1300, 1440, hops=4, hop_h=0.25)
+    roll_tumbleweed(tw[0], 0.38, ((1.5, 16.0, 0), (3.0, -14.0, 0)), T(268), T(356), hops=6)
+    roll_tumbleweed(tw[1], 0.46, ((14.0, 10.0, 0), (12.5, -12.0, 0)), T(1340), T(1340) + 190, hops=6, hop_h=0.25)
 
     # --- camere e marker
     cams = Cams(col_cam)
-    sc.frame_set(450)
-    eA = cast.eyes_mid(a, 450)
-    eB = cast.eyes_mid(b, 700)
+    sc.frame_set(T(450))
+    eA = cast.eyes_mid(a, T(450))
+    eB = cast.eyes_mid(b, T(700))
     fA = focus_empty("fuoco_A", a.rig, "eye.L", col_cam)
     fB = focus_empty("fuoco_B", b.rig, "eye.L", col_cam)
-    sc.frame_set(960)
+    sc.frame_set(T(960))
     hand = a.rig.matrix_world @ a.rig.pose.bones["wrist.R"].tail
+    hand_b = b.rig.matrix_world @ b.rig.pose.bones["wrist.R"].tail
     sc.frame_set(F_SHOT)
     gun_w = a.parts["revolver_mano"].matrix_world @ cast.MUZZLE_LOCAL
     sc.frame_set(1)
 
     c0 = cams.make("CAM_S0", 45, (0, -58, 2.2), (0, 0, 13))
     key_cam(c0, 1, (0.0, -58.0, 2.2), (0, 0, 13.0))
-    key_cam(c0, 30, (0.0, -57.6, 2.2), (0, 0, 12.0))
-    key_cam(c0, 105, (0.0, -54.0, 1.9), (0, 0, 1.6))
-    key_cam(c0, 120, (0.0, -53.6, 1.9), (0, 0, 1.5))
+    key_cam(c0, T(30), (0.0, -57.6, 2.2), (0, 0, 12.0))
+    key_cam(c0, T(105), (0.0, -54.0, 1.9), (0, 0, 1.6))
+    key_cam(c0, T(120), (0.0, -53.6, 1.9), (0, 0, 1.5))
     c1 = cams.make("CAM_S1", 28, (0, -26, 1.0), (0, 0, 3.0))
-    key_cam(c1, 121, (0.0, -26.0, 1.0), (0, 0, 3.0))
-    key_cam(c1, 264, (0.0, -22.5, 1.0), (0, 0, 3.0))
+    key_cam(c1, T(121), (0.0, -26.0, 1.0), (0, 0, 3.0))
+    key_cam(c1, T(264), (0.0, -22.5, 1.0), (0, 0, 3.0))
     c1b = cams.make("CAM_S1b", 35, (-13.2, -1.6, 0.28), (9.0, 0.4, 0.9))
-    key_cam(c1b, 265, (-13.35, -1.65, 0.27), (9.0, 0.45, 0.9))
-    key_cam(c1b, 360, (-12.95, -1.55, 0.29), (9.0, 0.45, 0.9))
+    key_cam(c1b, T(265), (-13.35, -1.65, 0.27), (9.0, 0.45, 0.9))
+    key_cam(c1b, T(360), (-12.95, -1.55, 0.29), (9.0, 0.45, 0.9))
     c2 = cams.make("CAM_S2", 135, eA + Vector((1.05, 0, 0.004)), eA, fstop=2.8, focus=fA)
-    key_cam(c2, 361, eA + Vector((0.78, 0.0, 0.004)), eA + Vector((0, 0, -0.004)))
-    key_cam(c2, 600, eA + Vector((0.60, 0.0, 0.004)), eA + Vector((0, 0, -0.004)))
+    key_cam(c2, T(361), eA + Vector((0.78, 0.0, 0.004)), eA + Vector((0, 0, -0.004)))
+    key_cam(c2, T(600), eA + Vector((0.60, 0.0, 0.004)), eA + Vector((0, 0, -0.004)))
     c3 = cams.make("CAM_S3", 135, eB + Vector((-1.0, 0, 0.0)), eB, fstop=2.8, focus=fB)
-    key_cam(c3, 601, eB + Vector((-0.78, 0.0, 0.0)), eB + Vector((0, 0, -0.012)))
-    key_cam(c3, 840, eB + Vector((-0.60, 0.0, 0.0)), eB + Vector((0, 0, -0.012)))
+    key_cam(c3, T(601), eB + Vector((-0.78, 0.0, 0.0)), eB + Vector((0, 0, -0.012)))
+    key_cam(c3, T(840), eB + Vector((-0.60, 0.0, 0.0)), eB + Vector((0, 0, -0.012)))
     # dietro la mano, guardando verso il bandito: la mano a sinistra, lui piccolo a destra
     l0, l1 = hand + Vector((-0.95, -0.30, -0.05)), hand + Vector((-0.72, -0.25, -0.05))
     c4 = cams.make("CAM_S4", 45, l0, l0 + cam_dir(10, 0.6) * 5, fstop=5.6)
     c4.data.dof.focus_distance = 0.9
-    key_cam(c4, 841, l0, l0 + cam_dir(10, 0.6) * 5)
-    key_cam(c4, 1032, l1, l1 + cam_dir(11.5, 0.6) * 5)
+    key_cam(c4, T(841), l0, l0 + cam_dir(10, 0.6) * 5)
+    key_cam(c4, T(1032), l1, l1 + cam_dir(11.5, 0.6) * 5)
     m_a = cams.make("CAM_M_occhiA", 150, eA + Vector((0.56, 0, 0.003)), eA, fstop=2.8, focus=fA)
     m_b = cams.make("CAM_M_occhiB", 150, eB + Vector((-0.56, 0, 0.0)), eB + Vector((0, 0, -0.01)), fstop=2.8, focus=fB)
     lm = hand + Vector((-0.6, -0.22, -0.05))
     m_h = cams.make("CAM_M_mano", 60, lm, lm + cam_dir(14, 0.3) * 5, fstop=4.0)
     m_h.data.dof.focus_distance = 0.62
-    for cam, lens0, lens1 in ((m_a, 140, 175), (m_b, 140, 175), (m_h, 55, 70)):
+    # la mano del bandito, speculare: da dietro il suo fianco destro, verso lo straniero
+    lb = hand_b + Vector((0.6, 0.22, -0.05))
+    m_hb = cams.make("CAM_M_manoB", 60, lb, lb + cam_dir(194, 0.3) * 5, fstop=4.0)
+    m_hb.data.dof.focus_distance = 0.62
+    for cam, lens0, lens1 in ((m_a, 140, 180), (m_b, 140, 180), (m_h, 55, 72), (m_hb, 55, 72)):
         cam.data.lens = lens0
-        cam.data.keyframe_insert("lens", frame=1033)
+        cam.data.keyframe_insert("lens", frame=SR["S5"][0])
         cam.data.lens = lens1
-        cam.data.keyframe_insert("lens", frame=1200)
+        cam.data.keyframe_insert("lens", frame=SR["S5"][1])
     # quasi sulla linea di tiro, dal fianco sinistro dello straniero: il volto resta accanto alla pistola
     c7 = cams.make("CAM_S7", 35, gun_w + Vector((1.9, 0.45, -0.05)), gun_w + Vector((-0.45, 0.05, 0.08)), fstop=5.6)
     c7.data.dof.focus_distance = 2.2
-    key_cam(c7, 1207, gun_w + Vector((1.9, 0.45, -0.05)), gun_w + Vector((-0.45, 0.05, 0.08)))
-    key_cam(c7, 1272, gun_w + Vector((2.15, 0.5, -0.06)), gun_w + Vector((-0.45, 0.05, 0.07)))
+    key_cam(c7, T(1207), gun_w + Vector((1.9, 0.45, -0.05)), gun_w + Vector((-0.45, 0.05, 0.08)))
+    key_cam(c7, T(1272), gun_w + Vector((2.15, 0.5, -0.06)), gun_w + Vector((-0.45, 0.05, 0.07)))
     shake(c7, F_SHOT, F_SHOT + 10, 0.05, seed=7)
     c8 = cams.make("CAM_S8", 26, (1.0, -18.5, 0.5), (1.2, 0.0, 1.3))
-    key_cam(c8, 1273, (1.0, -18.3, 0.5), (1.2, 0.0, 1.3))
-    key_cam(c8, 1440, (1.0, -20.3, 0.56), (1.2, 0.0, 1.35))
+    key_cam(c8, T(1273), (1.0, -18.3, 0.5), (1.2, 0.0, 1.3))
+    key_cam(c8, T(1380), (1.0, -20.3, 0.56), (1.2, 0.0, 1.35))
 
-    sched = [(1, c0), (121, c1), (265, c1b), (361, c2), (601, c3), (841, c4)]
-    cyc = [m_a, m_b, m_h]
+    sched = [(1, c0), (SR["S1"][0], c1), (SR["S1b"][0], c1b), (SR["S2"][0], c2), (SR["S3"][0], c3), (SR["S4"][0], c4)]
+    mcam = {"occhiA": m_a, "occhiB": m_b, "manoA": m_h, "manoB": m_hb}
     for i, f in enumerate(MONTAGE_CUTS):
-        sched.append((f, cyc[i % 3]))
-    sched += [(F_FLASH, c7), (F_SHOT, c7), (1273, c8)]
+        sched.append((f, mcam[montage_shot(i)]))
+    sched += [(F_FLASH, c7), (F_SHOT, c7), (SR["S8"][0], c8)]
     for f, cam in sched:
         mk = sc.timeline_markers.new(f"{cam.name}_{f}", frame=f)
         mk.camera = cam
@@ -846,13 +849,13 @@ def main(out_blend=None):
     key.rotation_mode = "XYZ"
     sun_dir = Vector((0.0, -math.cos(set_desert.SUN_ELEV), -math.sin(set_desert.SUN_ELEV)))
     plan = {  # frame: (energia, direzione della luce)
-        1: (0.0, sun_dir), 361: (1.0, Vector((-0.75, 0.25, -0.55))), 601: (1.0, Vector((0.8, 0.3, -0.5))),
-        841: (0.9, Vector((0.4, 0.8, -0.45))), F_FLASH: (1.2, Vector((-0.6, 0.6, -0.4))), 1273: (0.0, sun_dir),
+        1: (0.0, sun_dir), SR["S2"][0]: (1.0, Vector((-0.75, 0.25, -0.55))), SR["S3"][0]: (1.0, Vector((0.8, 0.3, -0.5))),
+        SR["S4"][0]: (0.9, Vector((0.4, 0.8, -0.45))), F_FLASH: (1.2, Vector((-0.6, 0.6, -0.4))), SR["S8"][0]: (0.0, sun_dir),
     }
     for i, fcut in enumerate(MONTAGE_CUTS):
-        c = cyc[i % 3]
+        c = mcam[montage_shot(i)]
         plan[fcut] = {m_a: (1.05, Vector((-0.75, 0.25, -0.55))), m_b: (1.0, Vector((0.8, 0.3, -0.5))),
-                      m_h: (0.9, Vector((0.4, 0.8, -0.45)))}[c]
+                      m_h: (0.9, Vector((0.4, 0.8, -0.45))), m_hb: (0.9, Vector((-0.4, -0.8, -0.45)))}[c]
     for f in sorted(plan):
         e, d = plan[f]
         key.data.energy = e
@@ -880,15 +883,15 @@ def main(out_blend=None):
     gp, lmod = C.setup_lineart(None, thickness=0.002, crease_deg=140)
     rad = {}
     for f, cam in sched:
-        d = {c0: 55, c1: 24, c1b: 8, c2: 0.7, c3: 0.7, c4: 1.0, m_a: 0.56, m_b: 0.56, m_h: 0.6,
+        d = {c0: 55, c1: 24, c1b: 8, c2: 0.7, c3: 0.7, c4: 1.0, m_a: 0.56, m_b: 0.56, m_h: 0.6, m_hb: 0.6,
              c7: 2.2, c8: 19}[cam]
-        lens = cam.data.lens if cam not in (m_a, m_b, m_h) else {m_a: 155, m_b: 155, m_h: 62}[cam]
+        lens = cam.data.lens if cam not in (m_a, m_b, m_h, m_hb) else {m_a: 160, m_b: 160, m_h: 63, m_hb: 63}[cam]
         rad[f] = C.line_radius_for(lens, d)
     for f in sorted(rad):
         lmod.radius = rad[f]
         gp.keyframe_insert('modifiers["LineArt"].radius', frame=f)
     set_interp(gp, "CONSTANT")
-    for c in (c0, c1, c1b, c2, c3, c4, c7, c8, m_a, m_b, m_h):
+    for c in (c0, c1, c1b, c2, c3, c4, c7, c8, m_a, m_b, m_h, m_hb):
         set_interp(c.data, "LINEAR", "lens")
 
     # Simplify: corpi a suddivisione 1 nelle inquadrature larghe, 2 nei primi piani

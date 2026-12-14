@@ -174,20 +174,27 @@ def arm_to(rig, s, target_arm, pole_arm, wrist_extra=None):
     return P.arm_pose(rig, s, E - S, W - E, wrist_extra)
 
 
-def fingers(rig, s, curl=0.35, spread=0.0, index_curl=None, thumb=None):
+def fingers(rig, s, curl=0.35, spread=0.0, index_curl=None, thumb=None, per=None):
+    """Dita con flessione anatomica: nocca 35°, falange media 62°, distale 2/3 della media;
+    il mignolo si chiude più dell'indice; `per` = offset per dito (2..5), ad es. per il tremito."""
     res = {}
     for f in range(1, 6):
         for seg in range(1, 4):
             name = f"finger{f}-{seg}.{s}"
             if name not in rig.data.bones:
                 continue
-            c = curl if (f != 2 or index_curl is None) else index_curl
-            if f == 1 and thumb is not None:
-                c = thumb
-            deg = (55 if seg > 1 else 30) * c * (0.6 if f == 1 else 1.0)
+            if f == 1:
+                c = thumb if thumb is not None else curl * 0.6
+                deg = (12, 28, 30)[seg - 1] * c
+            else:
+                c = index_curl if (f == 2 and index_curl is not None) else curl * (1.0 + 0.12 * (f - 2))
+                if per:
+                    c += per.get(f, 0.0)
+                c = max(-0.08, c)
+                deg = (35, 62, 42)[seg - 1] * c
             q = Quaternion((1, 0, 0), math.radians(deg))
             if seg == 1 and spread and f > 1:
-                q = Quaternion((0, 0, 1), math.radians(spread * (f - 3.5) * 6)) @ q
+                q = Quaternion((0, 0, 1), math.radians(spread * (f - 3.5) * 4.5)) @ q
             res[name] = q
     return res
 
@@ -268,7 +275,8 @@ def western_costume(act, d, srcs):
 
     # pantaloni e stivali
     legs = A._dup(act.body, f"{key}_pantaloni", col)
-    A._keep_only(legs, [v.index for v in legs.data.vertices if ankle_z + 0.02 < v.co.z < hip_z + 0.07])
+    # |x| < 0.3: nella posa di riposo MPFB le punte delle dita scendono fino ai fianchi (erano finite nei pantaloni)
+    A._keep_only(legs, [v.index for v in legs.data.vertices if ankle_z + 0.02 < v.co.z < hip_z + 0.07 and abs(v.co.x) < 0.3])
     _finish(act, legs, C.toon_material(f"PANTS_{key}", *W["trousers"]), 0.01)
     boots = A._dup(act.body, f"{key}_stivali", col)
     A._keep_only(boots, [v.index for v in boots.data.vertices if v.co.z < knee_z - 0.1])
@@ -416,13 +424,49 @@ def revolver(name, col):
     _box(bm, (0.014, 0.008, 0.024), Matrix.Translation((-0.04, 0, 0.022)) @ Matrix.Rotation(math.radians(-25), 4, "Y"), 0)  # cane
     _torus(bm, 0.015, 0.0025, Matrix.Translation((0.0, 0, -0.03)), 0, arc=(math.radians(180), math.radians(360)))  # ponticello
     _box(bm, (0.004, 0.004, 0.018), Matrix.Translation((-0.003, 0, -0.026)) @ Matrix.Rotation(math.radians(15), 4, "Y"), 0)  # grilletto
-    _box(bm, (0.03, 0.026, 0.08), Matrix.Translation((-0.048, 0, -0.052)) @ Matrix.Rotation(math.radians(-22), 4, "Y"), 1)  # calcio
+    _plow_grip(bm)                                                                          # calcio a manico d'aratro
     o = _mesh_obj(name, bm, col, [steel, wood])
+    for p in o.data.polygons:
+        p.use_smooth = p.material_index == 1
     bev = o.modifiers.new("Bevel", "BEVEL")
     bev.width = 0.0025
     bev.segments = 2
     bev.limit_method = "ANGLE"
     return o
+
+
+def _plow_grip(bm, rings=10, segs=14):
+    """Calcio curvo a «manico d'aratro» (come i revolver a singola azione): sezione ovale che si
+    allarga verso il fondo e piega all'indietro, con il tacco arrotondato."""
+    from mathutils import Vector as V
+    pts = []
+    for i in range(rings + 1):
+        u = i / rings
+        c = V((-0.028 - 0.030 * u - 0.016 * u * u, 0.0, -0.008 - 0.086 * u))
+        pts.append((u, c))
+    loops = []
+    for i, (u, c) in enumerate(pts):
+        nxt = pts[min(i + 1, rings)][1] if i < rings else c + (c - pts[i - 1][1])
+        prv = pts[max(i - 1, 0)][1] if i > 0 else c - (pts[1][1] - c)
+        tng = (nxt - prv).normalized()
+        nrm = V((tng.z, 0.0, -tng.x))            # perpendicolare nel piano XZ, verso il davanti
+        half_d = 0.0145 + 0.004 * u + 0.004 * max(0.0, u - 0.75) / 0.25   # pancia in basso
+        half_w = 0.0125 + 0.0015 * u
+        ring = []
+        for k in range(segs):
+            a = 2 * math.pi * k / segs
+            ring.append(bm.verts.new(c + nrm * (half_d * math.cos(a)) + V((0, half_w * math.sin(a), 0))))
+        loops.append(ring)
+    faces = []
+    for ra, rb in zip(loops, loops[1:]):
+        for k in range(segs):
+            j = (k + 1) % segs
+            faces.append(bm.faces.new((ra[k], ra[j], rb[j], rb[k])))
+    tip = bm.verts.new(pts[-1][1] + V((-0.002, 0, -0.006)))
+    for k in range(segs):
+        faces.append(bm.faces.new((loops[-1][k], loops[-1][(k + 1) % segs], tip)))
+    for f in faces:
+        f.material_index = 1
 
 
 GRIP_LOCAL = Vector((-0.048, 0.0, -0.052))

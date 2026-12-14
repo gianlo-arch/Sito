@@ -9,8 +9,10 @@ PCT=${PCT:-75}; SPP=${SPP:-4}; CHUNK=${CHUNK:-36}; MAXRSS_KB=${MAXRSS_KB:-125000
 export EGL_PLATFORM=surfaceless
 mkdir -p render logs
 [ -f duello.blend ] || $PY build_scene.py > logs/build.log 2>&1 || { echo "build fallita"; exit 1; }
-for ((a=1; a<=1380; a+=CHUNK)); do
-  b=$((a+CHUNK-1)); [ $b -gt 1380 ] && b=1380
+# ultimo fotogramma 3D e lampo (solo post), dal modulo dei tempi
+read LAST FL0 FL1 < <(cd "$(dirname "$0")" && python3 -c "import timeline as T; print(T.R['S8'][1], *T.R['S6'])")
+for ((a=1; a<=LAST; a+=CHUNK)); do
+  b=$((a+CHUNK-1)); [ $b -gt $LAST ] && b=$LAST
   for try in 1 2 3; do
     $PY render_chunk.py "$PWD/duello.blend" $a $b $PCT $SPP >> logs/render.log 2>&1 &
     pid=$!
@@ -22,7 +24,7 @@ for ((a=1; a<=1380; a+=CHUNK)); do
     rm -f render/_tmp_*.png
     missing=0
     for ((f=a; f<=b; f++)); do
-      [ $f -ge 1201 ] && [ $f -le 1206 ] && continue
+      [ $f -ge $FL0 ] && [ $f -le $FL1 ] && continue
       [ -s render/$(printf %04d $f).png ] || missing=$((missing+1))
     done
     [ $missing -eq 0 ] && break

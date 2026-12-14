@@ -22,20 +22,24 @@ RENDER = ROOT / "render"
 W, H = 1920, 1080
 AW, AH = 1920, 816
 BAR = (H - AH) // 2
-FPS, N = 24, 1440
+sys.path.insert(0, str(ROOT))
+import timeline as TL  # noqa: E402
 
-# eventi (frame, coerenti con build_scene.py)
-TITLE = (1, 120)
-GUST = (265, 360)
-EYES_A = (361, 600)
-EYES_B = (601, 840)
-HAND = (841, 1032)
-MONTAGE = (1033, 1200)
-FLASH = (1201, 1206)
-BANG = (1207, 1272)
-FALL = (1273, 1380)
-END = (1381, 1440)
-MONTAGE_CUTS = [1033, 1050, 1067, 1083, 1100, 1117, 1125, 1134, 1142, 1151, 1159, 1167, 1176, 1184, 1193]
+FPS, N = TL.FPS, TL.N_FRAMES
+
+# eventi (frame, dal modulo comune dei tempi: coerenti con build_scene.py e audio.py)
+OPEN = TL.R["S0"]
+WIDE = TL.R["S1"]
+GUST = TL.R["S1b"]
+EYES_A = TL.R["S2"]
+EYES_B = TL.R["S3"]
+HAND = TL.R["S4"]
+MONTAGE = TL.R["S5"]
+FLASH = TL.R["S6"]
+BANG = TL.R["S7"]
+FALL = TL.R["S8"]
+END = TL.R["S9"]
+MONTAGE_CUTS = TL.MONTAGE_CUTS
 
 FONTS = ROOT / "fonts"                                          # caratteri inclusi nel repository (licenze accanto)
 FONT_SFX = str(FONTS / "Inter-BlackItalic.otf")
@@ -332,31 +336,20 @@ def compose(f, tone, paper, fx, cache):
         k = 1.0 - 0.15 * (f - FLASH[0]) / 5
         return np.full((H, W), int(255 * k), np.uint8)
     if f >= END[0]:
-        # cartello FINE su nero, come l'originale
-        img = np.zeros((AH, AW), np.float32)
-        a = sm(END[0] + 6, END[0] + 22, f)
-        layer = Image.new("L", (AW, AH), 0)
-        fnt = font(FONT_TITLE, 150)
-        tl = Image.new("L", (520, 220), 0)
-        ImageDraw.Draw(tl).text((260, 110), "FINE", font=fnt, fill=255, anchor="mm")
-        tl = tl.resize((int(520 * 0.95), int(220 * 1.45)), Image.LANCZOS)
-        layer.paste(tl, ((AW - tl.width) // 2, (AH - tl.height) // 2))
-        img = np.asarray(layer, dtype=np.float32) * a
-        full = np.zeros((H, W), np.float32)
-        full[BAR:BAR + AH] = img
-        return fx.apply(full, f, strength=0.6)
+        # nero (niente scritte): resta solo la pellicola, appena accennata
+        return fx.apply(np.zeros((H, W), np.float32), f, strength=0.4)
 
     src = source_frame(f)
     img = manga(load(src), tone)
 
     # miraggio sulle inquadrature larghe
-    if inside(f, (121, 264)) or inside(f, FALL) or f <= TITLE[1]:
-        img = heat_haze(img, f, 1.0 if f > TITLE[1] else 0.6)
+    if inside(f, WIDE) or inside(f, FALL) or f <= OPEN[1]:
+        img = heat_haze(img, f, 1.0 if f > OPEN[1] else 0.6)
 
     ink = Ink()
     seed = f * 7 + 1
-    if inside(f, (121, 264)):
-        dust(ink, f, 121, 40, 11, drift=(5.0, -0.2), size=(0.8, 2.0), area=(0.5, 1.0))
+    if inside(f, WIDE):
+        dust(ink, f, WIDE[0], 40, 11, drift=(5.0, -0.2), size=(0.8, 2.0), area=(0.5, 1.0))
     if inside(f, GUST):
         g = sm(GUST[0], GUST[0] + 12, f) * (1 - sm(GUST[1] - 14, GUST[1], f))
         wind_streaks(ink, f, GUST[0], 0.6 + 0.9 * g, 5, direction=1, n=int(8 + 14 * g), speed=85)
@@ -364,8 +357,8 @@ def compose(f, tone, paper, fx, cache):
     if inside(f, FALL):
         wind_streaks(ink, f, FALL[0], 0.5, 6, direction=1, n=5, speed=50, y_range=(0.5, 0.95))
         dust(ink, f, FALL[0], 50, 13, drift=(7.0, -0.3), size=(0.8, 2.2), area=(0.55, 1.0))
-    if inside(f, HAND) and f > 960:
-        k = sm(960, 1032, f)
+    if inside(f, HAND) and f > TL.T(960):
+        k = sm(TL.T(960), HAND[1], f)
         focus_lines(ink, *shot_center(f), int(20 + 60 * k), 560 - 120 * k, seed, width=(1, 4))
     if inside(f, MONTAGE):
         k = sm(MONTAGE[0], MONTAGE[1], f)
@@ -376,25 +369,6 @@ def compose(f, tone, paper, fx, cache):
             focus_lines(ink, AW * 0.42, AH * 0.48, int(170 * k), 210, seed, width=(2, 10))
     k_ink, w_ink = ink.result()
     img = img * (1 - k_ink) + 255.0 * w_ink * (1 - k_ink)
-
-    # onomatopee
-    if inside(f, GUST) and f >= 271:
-        sfx(img, "VOOOOSH...", (110, 150), 112, f, 271, 1, jitter=4.0, reveal=4)
-    if inside(f, (390, 590)):
-        sfx(img, "DOOM...", (90, AH - 120), 104, f, 390, 2, fill=0, jitter=1.6, reveal=6)
-    if inside(f, (630, 830)):
-        for i, (dx, dy) in enumerate(((0, 0), (150, 70), (300, 140))):
-            if f >= 630 + i * 14:
-                sfx(img, "GO", (AW - 640 + dx, 170 + dy), 120, f, 630 + i * 14, 3 + i, fill=0,
-                    jitter=2.4 + 1.5 * sm(630, 830, f), reveal=0, font_path=FONT_SFX_UP)
-        if f >= 680:
-            sfx(img, "...", (AW - 210, 380), 90, f, 680, 9, reveal=0, pop=False)
-    if inside(f, BANG) and f >= BANG[0] + 2:
-        shake = 14.0 * math.exp(-(f - BANG[0]) / 9.0) + 1.2
-        sfx(img, "BANG!!", (AW // 2 + 60, AH // 2 - 10), 250, f, BANG[0] + 2, 4, fill=0, stroke=16,
-            jitter=shake, reveal=0, anchor="mm", font_path=FONT_SFX)
-    if f <= TITLE[1]:
-        title_card(img, f)
 
     # fotogramma d'impatto: negativo, due fotogrammi
     if f in (BANG[0], BANG[0] + 1):
@@ -407,7 +381,9 @@ def compose(f, tone, paper, fx, cache):
     # carta (solo sui bianchi) e chiusura in nero nel finale del campo lungo
     img = img * paper[BAR:BAR + AH]
     if inside(f, FALL):
-        img = img * (1 - sm(FALL[1] - 14, FALL[1], f))
+        img = img * (1 - sm(FALL[1] - 40, FALL[1], f))
+    if f <= OPEN[1]:
+        img = img * sm(1, 30, f)
 
     # scossone 2D all'impatto
     if inside(f, (BANG[0], BANG[0] + 10)):
