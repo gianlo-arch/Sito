@@ -73,7 +73,12 @@ def load_pools():
 _IMG = {}
 
 
-def img(path):
+def img(path, mir=False):
+    if mir:
+        key = path + "#m"
+        if key not in _IMG:
+            _IMG[key] = ImageOps.mirror(img(path))
+        return _IMG[key]
     if path not in _IMG:
         im = Image.open(path).convert("RGB")
         im.thumbnail((2000, 2000), Image.LANCZOS)
@@ -98,6 +103,7 @@ def plan_shots(duration):
     onsets = AUD.onset_frames / FPS
     shots = []
     used = {}
+    recent = []
     k = 0
     for si, (a, b, themes, L, tone, en) in enumerate(SECTIONS):
         if a >= duration:
@@ -115,19 +121,29 @@ def plan_shots(duration):
                 nt = b
             th = themes[k % len(themes)]
             pool = pools.get(th) or allf
-            i = used.get(th, int(hrand(th.__hash__() % 1000, 1) * len(pool)))
+            i = used.get(th, int(hrand(len(th), 1) * len(pool)))
+            for _ in range(len(pool)):
+                if pool[i % len(pool)] not in recent:
+                    break
+                i += 1
             used[th] = i + 1
             A = pool[i % len(pool)]
+            recent.append(A); del recent[:-4]
             th2 = themes[(k + 1) % len(themes)]
             pool2 = pools.get(th2) or allf
             B = pool2[int(hrand(si, k, 9) * len(pool2))]
-            if B == A:
-                B = allf[int(hrand(si, k, 10) * len(allf))]
+            for j in range(10):
+                if B != A:
+                    break
+                B = allf[int(hrand(si, k, 10 + j) * len(allf))]
             mv_ = MOVES[int(hrand(si, k, 3) * len(MOVES))]
             if en > 1.5 and hrand(si, k, 4) < 0.5:
                 mv_ = "crash"
             shots.append(dict(t0=t, t1=nt, A=A, B=B, move=mv_, tone=tone, en=en, seed=k,
-                              fx=hrand(si, k, 6), fy=hrand(si, k, 7), dbl=0.18 + 0.32 * hrand(si, k, 8)))
+                              fx=hrand(si, k, 6), fy=hrand(si, k, 7), dbl=0.18 + 0.32 * hrand(si, k, 8),
+                              # varietà: dettagli ravvicinati alternati ai campi larghi, specchiature
+                              dz=(1.55 + 0.6 * hrand(si, k, 11)) if (k % 2 and si > 0) else 1.0,
+                              mir=False, mirB=False))
             t = nt
             k += 1
     return shots
@@ -186,8 +202,8 @@ def cam_params(sh, t):
     return z, rot, cx, cy
 
 
-def render_layer(path, z, rot, cx, cy):
-    im = img(path)
+def render_layer(path, z, rot, cx, cy, mir=False):
+    im = img(path, mir)
     iw, ih = im.size
     base = max(OWc / iw, CHc / ih)
     th = math.radians(rot)
@@ -216,12 +232,12 @@ def tone(a, name, t):
 
 def render_shot(sh, t):
     z, rot, cx, cy = cam_params(sh, t)
-    A = render_layer(sh["A"], z, rot, cx, cy)
+    A = render_layer(sh["A"], z * sh["dz"], rot, cx, cy, sh["mir"])
     # doppia esposizione: la seconda immagine respira lentamente e controcorrente,
     # appare solo dove c'è luce (screen mascherato)
     u = (t - sh["t0"])
     B = render_layer(sh["B"], 1.35 + 0.05 * math.sin(u * 0.7), -rot * 0.5 + 3 * math.sin(u * 0.3),
-                     1 - cx + 0.05 * math.sin(u * 0.4), 0.5 + 0.1 * math.cos(u * 0.33))
+                     1 - cx + 0.05 * math.sin(u * 0.4), 0.5 + 0.1 * math.cos(u * 0.33), sh["mirB"])
     lumB = (B.mean(-1, keepdims=True) / 255.0) ** 1.6
     alpha = sh["dbl"] * (0.6 + 0.4 * AUD.at(AUD.rms, t))
     scr = 255 - (255 - A) * (255 - B) / 255
