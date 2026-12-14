@@ -1,5 +1,30 @@
 # MY ACHILLES' HEEL — videoclip generativo in Python
 
+## v3 — mondo raymarchato (`make_video3.py` + `raymarch/world.frag`)
+
+Il mondo è un unico shader GLSL: architetture descritte da funzioni di distanza (SDF),
+illuminate con ombre morbide vere, occlusione ambientale, nebbia, riflessi, luminarie
+e riflettori volumetrici. Python fa la regia (camera 3D con tagli sui colpi di cassa,
+carrellate nei portici, voli attraverso gli archi, orbite), anima il mondo sul testo
+(l'erba su *"Think grass"*, lo spazio che si piega su *"Even the sky bends"*, l'oro che diventa
+carne, le crepe d'oro kintsugi su *"everything that breaks"*), post-produce (bloom,
+aberrazione cromatica sui colpi, grana) e scrive i testi parola per parola.
+Lo shader gira su Chromium headless (WebGL2/SwiftShader) via Playwright, 4 processi in parallelo.
+
+```bash
+pip install numpy pillow playwright
+python3 make_video3.py "My_Achilles_Heel.m4a"            # ~25 min su 4 core
+python3 make_video3.py "My_Achilles_Heel.m4a" --stills 30,100,225
+```
+
+Mondi: piazza metafisica (portico infinito, torre rossa, treno all'orizzonte) · Colosseo quadrato
+attraversabile · arena circense di archi con testa d'oro · mare di Amarcord con transatlantico ·
+architettura frattale razionalista (assolo) · manichini con crepe d'oro · finale notturno con fuochi.
+
+---
+
+## v1 — versione disegnata (`make_video.py`)
+
 Un sogno metafisico in otto quadri: le piazze di **De Chirico** (ombre lunghe, arcate,
 torre rossa, treno all'orizzonte, manichini), le griglie del **Razionalismo italiano**
 (il "Colosseo quadrato" dell'EUR, le proporzioni auree di Terragni) e il mondo di
