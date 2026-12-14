@@ -1,5 +1,43 @@
 # MY ACHILLES' HEEL — videoclip generativo in Python
 
+## v4 — «Il palazzo della canzone» (`make_video4.py`)
+
+Un **lyric video in cui le parole sono l'architettura**. Niente 3D: solo grafica piatta,
+tipografia e luce, come una stampa.
+
+- **50 archi, 50 versi.** La facciata razionalista ha 10 × 5 archi, tanti quanti i versi
+  del brano. Ogni verso viene *scolpito* nel suo arco nell'istante in cui è cantato, parola
+  per parola, con la polvere dello scalpello. La camera salta da un arco all'altro con
+  panoramiche a frusta e motion blur, con colpi di zoom sulla cassa. A fine riga torna a
+  capo come una macchina da scrivere.
+  Alla fine si allontana: tutta la canzone è diventata un monumento. Poi gli archi si
+  spengono uno a uno e resta acceso solo il tallone, l'ultimo arco in basso a destra.
+- **Una meridiana.** Il sole attraversa la canzone: alba, mezzogiorno, un timelapse fino
+  al tramonto e alla notte (*Nights crawl sideways*), poi di nuovo l'alba (*The sea calls
+  every morning*). Le ombre lunghe alla De Chirico tagliano gli archi e le lettere cambiano
+  colore da sole quando attraversano la linea d'ombra: inchiostro sulla luce, avorio nel buio.
+- **Parole che fanno quello che dicono:**
+  - *dust* si sbriciola nel vento, *soft* si scioglie, *thunder* trema e lampeggia.
+  - *grass* germoglia, *the sky bends* si piega, *sideways* striscia di lato.
+  - *the sea* ondeggia, *running barefoot* corrono, *its shape* si scompone.
+  - *heel* viene trafitta da una freccia rossa e sanguina.
+  - *NAME* esplode a tutto schermo, *holy* ha l'aureola.
+  - *breaks* si spezza con una giuntura d'oro.
+- **Kintsugi.** Da *breaks* e *break* partono crepe d'oro che attraversano il muro (evitando
+  gli archi) fino alla fine del brano.
+- **Fellini.** Di notte gli archi scolpiti si accendono come un transatlantico. All'alba
+  attraverso gli archi si vede un mare di plastica a strisce. Nell'assolo la facciata diventa
+  un equalizzatore (colonne = bande di frequenza) e dietro gli archi passa una nave illuminata.
+- **De Chirico.** Ombre lunghe, cieli verdi, una bambina col cerchio che attraversa la piazza.
+- **Tipografia futurista** (parole in libertà): Bebas Neue per le parole piene, Abril
+  Fatface per quelle chiave, Cormorant corsivo per le parole di collegamento, Italiana per
+  l'iscrizione sull'attico.
+
+```bash
+python3 make_video4.py "My_Achilles_Heel.m4a"                       # ~20-25 min con 4 core
+python3 make_video4.py "My_Achilles_Heel.m4a" --stills 21,95,156.4  # anteprime PNG in stills4/
+```
+
 ## v3 — mondo raymarchato (`make_video3.py` + `raymarch/world.frag`)
 
 Il mondo è un unico shader GLSL: architetture descritte da funzioni di distanza (SDF),
@@ -65,4 +103,4 @@ python3 make_video.py "My_Achilles_Heel.m4a" --srt testi.srt       # tempi dei t
 - **Immagini**: interamente generate dal codice (nessuna immagine di terzi, nessuna opera
   protetta): puoi riutilizzarle liberamente.
 - **Font** (cartella `fonts/`, da Google Fonts, SIL Open Font License 1.1):
-  Italiana e Cormorant Garamond.
+  Italiana, Cormorant Garamond, Abril Fatface, Bebas Neue.
