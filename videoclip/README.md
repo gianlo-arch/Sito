@@ -1,5 +1,30 @@
 # MY ACHILLES' HEEL — videoclip generativo in Python
 
+## v5 — montaggio da videoclip (`make_video5.py`)
+
+Stesso mondo della v4, ma **montato come un videoclip vero**, a partire dal ritmo del brano:
+
+- **Griglia ritmica:** beat tracking con `librosa` (circa 161 BPM, un beat ogni 0,37 s).
+  - I tagli cadono sul beat: ogni 4 beat nelle strofe, ogni 2 nei ritornelli e nell'assolo.
+  - Sui riempimenti partono raffiche da 1 beat.
+  - In tutto sono 384 inquadrature, con durata media di 0,73 s.
+- **Ogni verso entra con un taglio, ogni parola chiave è un colpo:** stacco su un cartello
+  tipografico a tutto schermo (anche fuori quadro) o su un primissimo piano della parola.
+  Le parole sono agganciate alle crome e sbattono dentro in 2 fotogrammi.
+- **Inserti di foto vere** in bianco e nero (vedi `CREDITS.md`): il Palazzo della Civiltà, la
+  statua di Achille, navi, giostre e manichini, scelti in base alle parole del verso.
+- **Niente dissolvenze né motion blur.** Ci sono tagli secchi, camera a mano e zoom d'impatto.
+  All'attacco dei ritornelli c'è uno stutter in negativo, sui colpi forti fotogrammi flash
+  (bianco, negativo, rosso) e nelle strofe dei light leak.
+- **Pellicola 16 mm:** grana a ogni fotogramma, gate weave, flicker, polvere e graffi,
+  alone rosso (halation) sulle luci, angoli arrotondati del fotogramma.
+
+```bash
+pip install numpy pillow librosa
+python3 make_video5.py "My_Achilles_Heel.m4a"                       # ~15 min con 4 core
+python3 make_video5.py "My_Achilles_Heel.m4a" --stills 24,96.4,156.4  # anteprime in stills5/
+```
+
 ## v4 — «Il palazzo della canzone» (`make_video4.py`)
 
 Un **lyric video in cui le parole sono l'architettura**. Niente 3D: solo grafica piatta,

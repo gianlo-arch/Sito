@@ -1,6 +1,6 @@
 # Crediti immagini (Wikimedia Commons)
 
-Tutte le foto usate nel videoclip v2, con licenza libera. Sono state rielaborate (ritaglio, viraggio, sovrapposizione).
+Tutte le foto usate nei videoclip v2 e v5, con licenza libera. Sono state rielaborate (ritaglio, viraggio, sovrapposizione).
 
 | tema | opera | autore | licenza |
 |---|---|---|---|

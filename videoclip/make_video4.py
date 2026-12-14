@@ -46,6 +46,9 @@ FAC_W = COLS * CW
 BASE = ROW0 + ROWS * CHC
 PODIUM = BASE + 150.0
 TW, TH, TYC = 236.0, 290.0, 262.0     # riquadro del testo nell'arco
+APPEAR, SLAM = 0.16, 0.3                # durata e forza dell'entrata delle parole
+PUFF_MAX = 99.0                         # raggio massimo (px) della polvere dello scalpello
+SHADOW_MAX = 9999.0                     # spostamento massimo (px, mezza risoluzione) delle ombre
 
 # stato globale (impostato nel processo principale, ereditato dai worker via fork)
 AUD = None
@@ -933,7 +936,7 @@ def fx_extras(Ly, wd, tau, t, cam, dxw, dyw, sc, alpha):
             xw += (r2 - .5) * 1.4 * hw * tau
             yw += (-0.6 - r3 * 0.7) * hw * tau + 1.6 * hw * tau * tau
             X, Y = cam.scr(xw, yw)
-            rad = max(0.8, (0.022 + 0.02 * r3) * hw * s)
+            rad = min(max(0.8, (0.022 + 0.02 * r3) * hw * s), PUFF_MAX)
             fd.ellipse([X - rad, Y - rad, X + rad, Y + rad], fill=(238, 222, 192, int(210 * (1 - tau / 0.9))))
     if "arrow" in fx:
         x0, y0, x1, y1 = wd["box"]
@@ -1060,7 +1063,7 @@ def fx_extras(Ly, wd, tau, t, cam, dxw, dyw, sc, alpha):
             xw = x0 + xn[m] * (x1 - x0) + dxw + (0.8 + 0.9 * ra[m]) * hw * age
             yw = y0 + yn[m] * (y1 - y0) + dyw + (-0.25 - 0.35 * rb[m]) * hw * age + 0.08 * hw * age * age
             X, Y = cam.scr(xw, yw)
-            rr = max(0.7, 0.022 * hw * s)
+            rr = min(max(0.7, 0.022 * hw * s), PUFF_MAX)
             for xx, yy, ag in zip(X, Y, age):
                 fd.rectangle([xx - rr, yy - rr, xx + rr, yy + rr], fill=(214, 198, 170, int(230 * (1 - ag / 2.6))))
     if "kintsugi" in fx:
@@ -1094,11 +1097,11 @@ def draw_word(Ly, wd, t, cam, st, fi):
         e = fss(0, .22, tau)
         alpha, sc = e, 1 + 0.15 * (1 - e)
     elif wd["key"] == "cormo":
-        e = fss(0, .3, tau)
+        e = fss(0, APPEAR * 1.9, tau)
         alpha, dxw = e, -(1 - e) ** 2 * 0.8 * hw
     else:
-        e = fss(0, .16, tau)
-        sc, alpha = 1 + 0.3 * (1 - e) ** 2, fss(0, .06, tau)
+        e = fss(0, APPEAR, tau)
+        sc, alpha = 1 + SLAM * (1 - e) ** 2, fss(0, min(.06, APPEAR * .5), tau)
     j1, j2 = hrand(fi, wd["id"], 1) - .5, hrand(fi, wd["id"], 2) - .5
     amp = 0.0
     if "shake" in fx:
@@ -1472,7 +1475,11 @@ def composite(bg, Ly, void_h, sunlit_h, cam, st):
         d = st["d"]
         dx = (cam.c * float(d[0]) - cam.sn * float(d[1])) * cam.s * 0.5
         dy = (cam.sn * float(d[0]) + cam.c * float(d[1])) * cam.s * 0.5
-        sh = void_h * shift2(Ah, dx * 0.14, dy * 0.14) + (1 - void_h) * shift2(Ah, dx * 0.05, dy * 0.05)
+        dx, dy = dx * 0.14, dy * 0.14
+        mag = math.hypot(dx, dy)
+        if mag > SHADOW_MAX:
+            dx, dy = dx * SHADOW_MAX / mag, dy * SHADOW_MAX / mag
+        sh = void_h * shift2(Ah, dx, dy) + (1 - void_h) * shift2(Ah, dx * 0.36, dy * 0.36)
         sh = sh * sunlit_h
         if sh.max() > 0.01:
             shf = np.asarray(Image.fromarray((np.clip(sh, 0, 1) * 255).astype(np.uint8)).filter(
