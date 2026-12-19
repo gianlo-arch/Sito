@@ -14,6 +14,7 @@ if ! command -v ffprobe >/dev/null; then
   (apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null) || true
 fi
 command -v ffprobe >/dev/null || { log "ERRORE: ffmpeg non disponibile"; exit 1; }
+apt-get install -y -qq libsm6 libxext6 libxrender1 libxi6 libxkbcommon0 libgl1 libxxf86vm1 libxfixes3 >/dev/null 2>&1 || true
 
 if [ ! -x /workspace/bvenv/bin/python ]; then
   log "Blender (bpy 4.5, Python 3.11)"
@@ -34,6 +35,14 @@ fi
 if [ ! -f /workspace/models/qwen-image/model_index.json ]; then
   log "Qwen-Image 20B (Apache 2.0)"
   hf download Qwen/Qwen-Image --local-dir /workspace/models/qwen-image >/dev/null
+fi
+if [ ! -f /workspace/models/qwen-image-edit/model_index.json ]; then
+  log "Qwen-Image-Edit 2509 (Apache 2.0)"
+  hf download Qwen/Qwen-Image-Edit-2509 --local-dir /workspace/models/qwen-image-edit >/dev/null
+fi
+if [ "${WAN22:-0}" = "1" ] && [ ! -f /workspace/models/wan22-i2v/model_index.json ]; then
+  log "Wan 2.2 I2V A14B (Apache 2.0)"
+  hf download Wan-AI/Wan2.2-I2V-A14B-Diffusers --local-dir /workspace/models/wan22-i2v >/dev/null
 fi
 du -sh /workspace/models/*
 log "PRONTO"

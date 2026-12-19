@@ -11,3 +11,6 @@ audio.wav
 __pycache__/
 primavera_di_piombo*.mp4
 anteprima/*.mp4
+chiavi/
+fotogrammi/
+fotogrammi_web/

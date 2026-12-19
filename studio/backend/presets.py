@@ -56,8 +56,15 @@ MODELS = {
         "fps": 1,
         "base": 1328,
     },
+    "qwen-image-edit": {
+        "repo": os.environ.get("VORTICE_QWEN_EDIT_PATH", "Qwen/Qwen-Image-Edit-2509"),
+        "mode": "edit",
+        "label": "Qwen-Image-Edit 2509 · modifica e composizione da più immagini (Apache 2.0)",
+        "fps": 1,
+        "base": 1328,
+    },
     "wan2.2-i2v-a14b": {
-        "repo": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+        "repo": os.environ.get("VORTICE_WAN22_I2V_PATH", "Wan-AI/Wan2.2-I2V-A14B-Diffusers"),
         "mode": "i2v",
         "label": "Wan 2.2 · A14B Image→Video",
         "fps": 16,

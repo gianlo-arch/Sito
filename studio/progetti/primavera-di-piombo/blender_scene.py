@@ -506,6 +506,24 @@ def save_depth_video(frames, d):
         Image.fromarray(f).save(os.path.join(d, f"d_{i:04d}.png"))
 
 
+def render_chiavi(ids, res, samples, gpu=False):
+    """Primo fotogramma di ogni inquadratura, pulito, in chiavi/<id>.png (base dei fotogrammi chiave)."""
+    setup_render(res, samples, gpu)
+    sc = bpy.context.scene
+    sc.cycles.use_denoising = True
+    out = os.path.join(HERE, "chiavi")
+    os.makedirs(out, exist_ok=True)
+    sc.node_tree.nodes["zout"].base_path = "/tmp/zscarto"
+    for shot in SHOTS:
+        if shot["kind"] != "gen" or (ids and shot["id"] not in ids):
+            continue
+        sc.camera = bpy.data.objects[f"cam_{shot['id']}"]
+        sc.frame_set(F(shot["t0"]))
+        sc.render.filepath = os.path.join(out, f"{shot['id']}.png")
+        bpy.ops.render.render(write_still=True)
+        print(f"[chiave] {shot['id']}", flush=True)
+
+
 def render_shots(ids, res, samples, keyframes_only=False, depth_only=False, gpu=False):
     setup_render(res, samples, gpu)
     sc = bpy.context.scene
@@ -544,6 +562,7 @@ def main():
     ap.add_argument("--save", default="primavera_previs.blend")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--keyframes", action="store_true", help="solo primo, medio e ultimo frame")
+    ap.add_argument("--chiavi", action="store_true", help="solo il primo fotogramma pulito di ogni inquadratura")
     ap.add_argument("--depth-only", action="store_true", help="solo le inquadrature guidate dalla profondità")
     ap.add_argument("--gpu", action="store_true", help="Cycles su GPU (CUDA/OptiX)")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
@@ -563,6 +582,9 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, args.save))
     if not args.no_render:
         ids = set(filter(None, args.shots.split(",")))
+        if args.chiavi:
+            render_chiavi(ids, tuple(map(int, args.res.split("x"))), args.samples, args.gpu)
+            return
         render_shots(ids, tuple(map(int, args.res.split("x"))), args.samples, args.keyframes, args.depth_only, args.gpu)
 
 

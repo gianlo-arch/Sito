@@ -2,17 +2,17 @@
  "fps": 16,
  "duration": 118.8,
  "style": "live-action cinematic film still, photorealistic, shot on 35mm anamorphic Kodak film, real actors, natural skin texture, 1970s Italian crime film, Spaghetti-western framing, dramatic chiaroscuro, sun blades through the window with floating dust, shallow depth of field, warm amber color grade with saturated reds and yellows, film grain, halation on highlights, anamorphic lens flare, vignette, Florence 1975",
- "negative": "anime, manga, cartoon, animation, illustration, drawing, painting, comic book, caricature, cel shading, 3d render, cgi, video game, plastic skin, doll, wax figure, oversaturated, text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, modern objects, smartphone, static image, jpeg artifacts",
+ "negative": "hat, cap, beard on Zeffiro, two barmen, duplicate person, anime, manga, cartoon, animation, illustration, drawing, painting, comic book, caricature, cel shading, 3d render, cgi, video game, plastic skin, doll, wax figure, oversaturated, text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, modern objects, smartphone, static image, jpeg artifacts",
  "chars": {
-  "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar",
+  "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar",
   "mercurio": "Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck",
-  "sandro": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron",
+  "sandro": "Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron",
   "flora": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers"
  },
  "refs": {
-  "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, smoking a cigarette, full body, standing, neutral pose",
+  "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, smoking a cigarette, full body, standing, neutral pose",
   "mercurio": "Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck, full body, standing, arms crossed",
-  "sandro": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron, holding a glass and a white cloth, full body, standing",
+  "sandro": "Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron, holding a glass and a white cloth, full body, standing",
   "flora": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers, holding an open mother-of-pearl seashell full of pearls, full body, standing"
  },
  "lines": [
@@ -164,7 +164,7 @@
    "t0": 7.0,
    "t1": 10.0,
    "desc": "Campo medio del bar, pistole sul tavolo, fumo, lama di luce. Didascalia «Firenze, 1975.»",
-   "prompt": "medium wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; at a small table by the window two men sit facing each other: Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smoking, and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck; two revolvers lie on the table next to espresso cups, cigarette smoke curling in the sunbeam, slow push-in",
+   "prompt": "medium wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; at a small table by the window two men sit facing each other: Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smoking, and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck; two revolvers lie on the table next to espresso cups, cigarette smoke curling in the sunbeam, slow push-in",
    "refs": [
     "zeffiro",
     "mercurio"
@@ -205,7 +205,7 @@
    "t0": 10.0,
    "t1": 12.0,
    "desc": "PP Zeffiro che fuma, juke-box sfocato (bokeh)",
-   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smoking, exhaling smoke, sitting at a café table, background out of focus with pulsing warm bokeh lights of a jukebox",
+   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smoking, exhaling smoke, sitting at a café table, background out of focus with pulsing warm bokeh lights of a jukebox",
    "refs": [
     "zeffiro"
    ],
@@ -285,7 +285,7 @@
    "t0": 14.0,
    "t1": 17.3,
    "desc": "Campo medio con Sandro che asciuga un bicchiere sullo sfondo",
-   "prompt": "medium shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; the two men at the table in the foreground, in the background behind the counter Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron slowly drying a glass with a cloth",
+   "prompt": "medium shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; the two men at the table in the foreground, in the background behind the counter Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron slowly drying a glass with a cloth",
    "refs": [
     "zeffiro",
     "mercurio",
@@ -327,7 +327,7 @@
    "t0": 17.3,
    "t1": 20.8,
    "desc": "MPP Zeffiro che parla, fumo",
-   "prompt": "medium close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar talking animatedly with a cigarette between his fingers, smoke",
+   "prompt": "medium close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar talking animatedly with a cigarette between his fingers, smoke",
    "refs": [
     "zeffiro"
    ],
@@ -407,7 +407,7 @@
    "t0": 21.7,
    "t1": 24.4,
    "desc": "Zeffiro sorride, «Il Cavaliere Solitario…», fumo",
-   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar grinning with self-satisfaction, smoke rising from his cigarette",
+   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar grinning with self-satisfaction, smoke rising from his cigarette",
    "refs": [
     "zeffiro"
    ],
@@ -447,7 +447,7 @@
    "t0": 24.4,
    "t1": 27.5,
    "desc": "Quinta di spalle su Zeffiro, Mercurio ascolta, Sandro sullo sfondo",
-   "prompt": "over-the-shoulder shot from behind Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, facing Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck who listens at the table, far in the background behind the counter Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
+   "prompt": "over-the-shoulder shot from behind Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, facing Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck who listens at the table, far in the background behind the counter Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
    "refs": [
     "zeffiro",
     "mercurio",
@@ -489,7 +489,7 @@
    "t0": 27.5,
    "t1": 31.0,
    "desc": "MPP Sandro che asciuga un bicchiere: il compare. Push-in lento.",
-   "prompt": "medium close-up of Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron behind the bar counter drying a glass with a white cloth, unnoticed, mirrors and bottles behind him, slow push-in",
+   "prompt": "medium close-up of Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron behind the bar counter drying a glass with a white cloth, unnoticed, mirrors and bottles behind him, slow push-in",
    "refs": [
     "sandro"
    ],
@@ -529,7 +529,7 @@
    "t0": 31.0,
    "t1": 32.5,
    "desc": "PP Zeffiro che sorride con la sigaretta",
-   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smiling with a cigarette in his lips",
+   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smiling with a cigarette in his lips",
    "refs": [
     "zeffiro"
    ],
@@ -649,7 +649,7 @@
    "t0": 37.5,
    "t1": 38.8,
    "desc": "PPP Zeffiro occhi sgranati, la sigaretta scivola dalle labbra",
-   "prompt": "extreme close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar eyes wide open in shock, the cigarette slipping from his lips",
+   "prompt": "extreme close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar eyes wide open in shock, the cigarette slipping from his lips",
    "refs": [
     "zeffiro"
    ],
@@ -727,7 +727,7 @@
    "t0": 41.0,
    "t1": 43.0,
    "desc": "Flora percorre il bancone verso gli sgabelli, Sandro la osserva",
-   "prompt": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers walks gracefully along the bar counter towards the red stools, Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron watches her from behind the counter; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
+   "prompt": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers walks gracefully along the bar counter towards the red stools, Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron watches her from behind the counter; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
    "refs": [
     "flora",
     "sandro"
@@ -808,7 +808,7 @@
    "t0": 44.6,
    "t1": 47.3,
    "desc": "Campo lungo: Flora al bancone, i due al tavolo, Sandro dietro il bancone",
-   "prompt": "wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers sits on the last red stool at the counter, the two men sit at the table by the window, Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron behind the counter",
+   "prompt": "wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers sits on the last red stool at the counter, the two men sit at the table by the window, Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron behind the counter",
    "refs": [
     "flora",
     "zeffiro",
@@ -851,7 +851,7 @@
    "t0": 47.3,
    "t1": 52.5,
    "desc": "Due-figure al tavolo, sguardi, fumo, push-in",
-   "prompt": "two-shot in profile of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck sitting face to face at a café table, tense glances, cigarette smoke, slow push-in",
+   "prompt": "two-shot in profile of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck sitting face to face at a café table, tense glances, cigarette smoke, slow push-in",
    "refs": [
     "zeffiro",
     "mercurio"
@@ -892,7 +892,7 @@
    "t0": 52.5,
    "t1": 56.0,
    "desc": "Dettaglio: Sandro estrae la doppietta da sotto il bancone",
-   "prompt": "close shot behind a bar counter, the hands of Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron pulling a double-barreled shotgun out from under the counter, shallow depth of field",
+   "prompt": "close shot behind a bar counter, the hands of Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron pulling a double-barreled shotgun out from under the counter, shallow depth of field",
    "refs": [
     "sandro"
    ],
@@ -932,7 +932,7 @@
    "t0": 56.0,
    "t1": 60.0,
    "desc": "Mercurio e Zeffiro, seduti, puntano le pistole",
-   "prompt": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck remain seated at the table and raise their revolvers, aiming towards the bar counter",
+   "prompt": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck remain seated at the table and raise their revolvers, aiming towards the bar counter",
    "refs": [
     "zeffiro",
     "mercurio"
@@ -1054,7 +1054,7 @@
    "t0": 65.0,
    "t1": 66.5,
    "desc": "PPP Zeffiro: sudore, battito di ciglia",
-   "prompt": "extreme close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, a drop of sweat on his forehead, he blinks, tense",
+   "prompt": "extreme close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, a drop of sweat on his forehead, he blinks, tense",
    "refs": [
     "zeffiro"
    ],
@@ -1134,7 +1134,7 @@
    "t0": 68.0,
    "t1": 69.2,
    "desc": "PPP Sandro che prende la mira, baffi",
-   "prompt": "extreme close-up of Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron aiming down a shotgun, one eye squinting, big moustache",
+   "prompt": "extreme close-up of Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron aiming down a shotgun, one eye squinting, big moustache",
    "refs": [
     "sandro"
    ],
@@ -1472,7 +1472,7 @@
    "t0": 80.0,
    "t1": 81.8,
    "desc": "Zeffiro e Mercurio coperti di petali, impietriti",
-   "prompt": "two-shot of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck frozen in shock at the table, covered in red rose petals, smoke from their revolver barrels",
+   "prompt": "two-shot of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck frozen in shock at the table, covered in red rose petals, smoke from their revolver barrels",
    "refs": [
     "zeffiro",
     "mercurio"
@@ -1606,7 +1606,7 @@
    "t0": 91.0,
    "t1": 95.0,
    "desc": "Sandro e Flora complici al bancone; lui piega il panno: «Il caffè lo offre la casa.»",
-   "prompt": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron and Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers at the bar counter sharing a complicit look, he folds his white cloth; rose petals everywhere; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
+   "prompt": "Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron and Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers at the bar counter sharing a complicit look, he folds his white cloth; rose petals everywhere; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
    "refs": [
     "sandro",
     "flora"
@@ -1767,7 +1767,7 @@
    "t0": 105.3,
    "t1": 110.0,
    "desc": "Nel bar pieno di petali, i due imbambolati capiscono. Push-in: «Il compare.»",
-   "prompt": "wide shot of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck sitting dazed at the table in a café covered in red rose petals, slowly realizing, slow push-in",
+   "prompt": "wide shot of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck sitting dazed at the table in a café covered in red rose petals, slowly realizing, slow push-in",
    "refs": [
     "zeffiro",
     "mercurio"

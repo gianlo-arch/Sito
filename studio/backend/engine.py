@@ -113,11 +113,11 @@ class Engine:
         if job.model not in MODELS:
             raise ValueError(f"Modello sconosciuto: {job.model}")
         spec = MODELS[job.model]
-        if spec["mode"] == "i2v" and not job.image:
+        if spec["mode"] in ("i2v", "edit") and not job.image:
             raise ValueError("Questo modello richiede un'immagine iniziale")
         job.fps = spec["fps"]
         job.width, job.height = resolution(job.model, job.aspect)
-        job.frames = 1 if spec["mode"] == "t2i" else (job.num_frames or frames_for(job.seconds, job.fps))
+        job.frames = 1 if spec["mode"] in ("t2i", "edit") else (job.num_frames or frames_for(job.seconds, job.fps))
         if (job.frames - 1) % 4:
             raise ValueError("num_frames deve essere 4k+1")
         job.final_prompt = build_prompt(job.prompt, job.camera, job.style)
@@ -199,7 +199,7 @@ class Engine:
         torch.cuda.empty_cache()
 
         repo = spec["repo"]
-        if spec["mode"] == "t2i":
+        if spec["mode"] in ("t2i", "edit"):
             from diffusers import DiffusionPipeline
 
             pipe = DiffusionPipeline.from_pretrained(repo, torch_dtype=torch.bfloat16)
@@ -252,15 +252,22 @@ class Engine:
         if self._adapters:
             weights = [1.0 if a == "lightx2v" else job.lora_scale for a in self._adapters]
             pipe.set_adapters(self._adapters, adapter_weights=weights)
-        if job.fast and MODELS[job.model]["mode"] != "t2i":
+        if job.fast and MODELS[job.model]["mode"] not in ("t2i", "edit"):
             job.steps, job.guidance = min(job.steps, 8), 1.0
 
         def on_step(_pipe, step, _t, kwargs):
             job.progress = (step + 1) / job.steps
             return kwargs
 
-        if MODELS[job.model]["mode"] == "t2i":
+        mode = MODELS[job.model]["mode"]
+        if mode in ("t2i", "edit"):
+            extra = {}
+            if mode == "edit":
+                imgs = [Image.open(UPLOAD_DIR / job.image).convert("RGB")]
+                imgs += [Image.open(UPLOAD_DIR / r).convert("RGB") for r in job.refs]
+                extra["image"] = imgs
             img = pipe(
+                **extra,
                 prompt=job.final_prompt,
                 negative_prompt=job.negative or DEFAULT_NEGATIVE,
                 height=job.height,

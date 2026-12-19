@@ -16,7 +16,7 @@ STYLE = (
     "anamorphic lens flare, vignette, Florence 1975"
 )
 NEGATIVE = (
-    "anime, manga, cartoon, animation, illustration, drawing, painting, comic book, caricature, cel shading, "
+    "hat, cap, beard on Zeffiro, two barmen, duplicate person, anime, manga, cartoon, animation, illustration, drawing, painting, comic book, caricature, cel shading, "
     "3d render, cgi, video game, plastic skin, doll, wax figure, oversaturated, "
     "text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, "
     "deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, "
@@ -25,10 +25,10 @@ NEGATIVE = (
 
 CHAR = {
     "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, "
-               "powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar",
+               "clean-shaven with no moustache, bareheaded with no hat, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar",
     "mercurio": "Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop "
                 "aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck",
-    "sandro": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt "
+    "sandro": "Sandro, a 60-year-old barman with a big grey walrus moustache and a clean-shaven chin with no beard, round tortoiseshell glasses, white shirt "
               "with rolled-up sleeves, black waistcoat, long white apron",
     "flora": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale "
              "freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers",
