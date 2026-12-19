@@ -57,6 +57,12 @@ class Job:
     image: str | None = None  # nome file in uploads/
     lora: str | None = None  # repo HF o percorso locale di una LoRA Wan
     lora_scale: float = 1.0
+    # --- VACE: controllo da Blender e coerenza dei personaggi ---
+    control: str | None = None   # video di controllo (profondità/pose) in uploads/
+    refs: list = field(default_factory=list)  # immagini di riferimento in uploads/
+    conditioning_scale: float = 1.0
+    fast: bool = False           # LoRA lightx2v: 8 step, guidance 1
+    num_frames: int | None = None  # forza il numero di frame (4k+1); 1 = immagine
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     status: str = "queued"  # queued | running | done | error
     progress: float = 0.0
@@ -79,6 +85,7 @@ class Engine:
         self.lock = threading.Lock()
         self._pipe = None
         self._pipe_key: tuple | None = None
+        self._adapters: list[str] = []
         self._load_db()
         threading.Thread(target=self._worker, daemon=True).start()
 
@@ -110,7 +117,9 @@ class Engine:
             raise ValueError("Questo modello richiede un'immagine iniziale")
         job.fps = spec["fps"]
         job.width, job.height = resolution(job.model, job.aspect)
-        job.frames = frames_for(job.seconds, job.fps)
+        job.frames = job.num_frames or frames_for(job.seconds, job.fps)
+        if (job.frames - 1) % 4:
+            raise ValueError("num_frames deve essere 4k+1")
         job.final_prompt = build_prompt(job.prompt, job.camera, job.style)
         if job.seed is None:
             job.seed = int.from_bytes(os.urandom(4), "little")
@@ -163,8 +172,12 @@ class Engine:
             self._save_db()
 
     def _export(self, job: Job, frames: list[np.ndarray]) -> None:
-        video_name = f"{job.id}.mp4"
-        _write_mp4(OUTPUT_DIR / video_name, frames, job.fps)
+        if len(frames) == 1:  # immagine (es. ritratto di riferimento)
+            video_name = f"{job.id}.png"
+            Image.fromarray(frames[0]).save(OUTPUT_DIR / video_name)
+        else:
+            video_name = f"{job.id}.mp4"
+            _write_mp4(OUTPUT_DIR / video_name, frames, job.fps)
         thumb_name = f"{job.id}.jpg"
         Image.fromarray(frames[len(frames) // 2]).save(OUTPUT_DIR / thumb_name, quality=85)
         job.video, job.thumb = video_name, thumb_name
@@ -176,7 +189,7 @@ class Engine:
 
         spec = MODELS[job.model]
         use_i2v = spec["mode"] == "i2v" or (spec["mode"] == "ti2v" and job.image)
-        key = (job.model, use_i2v, job.lora)
+        key = (job.model, use_i2v, job.lora, job.fast)
         if self._pipe_key == key:
             return self._pipe
 
@@ -187,7 +200,12 @@ class Engine:
 
         repo = spec["repo"]
         vae = AutoencoderKLWan.from_pretrained(repo, subfolder="vae", torch_dtype=torch.float32)
-        if use_i2v:
+        if spec["mode"] == "vace":
+            from diffusers import UniPCMultistepScheduler, WanVACEPipeline
+
+            pipe = WanVACEPipeline.from_pretrained(repo, vae=vae, torch_dtype=torch.bfloat16)
+            pipe.scheduler = UniPCMultistepScheduler.from_config(pipe.scheduler.config, flow_shift=5.0)
+        elif use_i2v:
             kwargs = {}
             if spec["mode"] == "i2v" and job.model.startswith("wan2.1"):
                 from transformers import CLIPVisionModel
@@ -199,8 +217,14 @@ class Engine:
         else:
             pipe = WanPipeline.from_pretrained(repo, vae=vae, torch_dtype=torch.bfloat16)
 
+        adapters = []
+        if job.fast:
+            pipe.load_lora_weights(LIGHTX2V_REPO, weight_name=LIGHTX2V_FILE, adapter_name="lightx2v")
+            adapters.append("lightx2v")
         if job.lora:
             pipe.load_lora_weights(job.lora, adapter_name="effect")
+            adapters.append("effect")
+        self._adapters = adapters
 
         if os.environ.get("VORTICE_OFFLOAD") == "1":
             pipe.enable_model_cpu_offload()
@@ -214,8 +238,11 @@ class Engine:
         import torch
 
         pipe = self._load_pipeline(job)
-        if job.lora:
-            pipe.set_adapters(["effect"], adapter_weights=[job.lora_scale])
+        if self._adapters:
+            weights = [1.0 if a == "lightx2v" else job.lora_scale for a in self._adapters]
+            pipe.set_adapters(self._adapters, adapter_weights=weights)
+        if job.fast:
+            job.steps, job.guidance = min(job.steps, 8), 1.0
 
         def on_step(_pipe, step, _t, kwargs):
             job.progress = (step + 1) / job.steps
@@ -236,6 +263,13 @@ class Engine:
         if job.image:
             img = Image.open(UPLOAD_DIR / job.image).convert("RGB")
             args["image"] = _fit(img, job.width, job.height)
+        if MODELS[job.model]["mode"] == "vace":
+            if job.control:
+                ctrl = _read_video(UPLOAD_DIR / job.control, job.frames)
+                args["video"] = [_fit(f, job.width, job.height) for f in ctrl]
+                args["conditioning_scale"] = job.conditioning_scale
+            if job.refs:
+                args["reference_images"] = [Image.open(UPLOAD_DIR / r).convert("RGB") for r in job.refs]
 
         out = pipe(**args).frames[0]  # (F, H, W, 3) float in [0, 1]
         return [(np.clip(f, 0, 1) * 255).astype(np.uint8) for f in out]
@@ -277,6 +311,21 @@ def _fit(img: Image.Image, w: int, h: int) -> Image.Image:
     img = img.resize((round(img.width * r), round(img.height * r)), Image.LANCZOS)
     left, top = (img.width - w) // 2, (img.height - h) // 2
     return img.crop((left, top, left + w, top + h))
+
+
+LIGHTX2V_REPO = os.environ.get("VORTICE_LIGHTX2V_REPO", "Kijai/WanVideo_comfy")
+LIGHTX2V_FILE = os.environ.get(
+    "VORTICE_LIGHTX2V_FILE", "Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors")
+
+
+def _read_video(path: Path, n: int) -> list[Image.Image]:
+    """Legge n frame da un video di controllo (ripete l'ultimo se è più corto)."""
+    import imageio
+
+    frames = [Image.fromarray(f).convert("RGB") for f in imageio.get_reader(path)]
+    if not frames:
+        raise ValueError("Video di controllo vuoto")
+    return (frames + [frames[-1]] * n)[:n]
 
 
 def _write_mp4(path: Path, frames: list[np.ndarray], fps: int) -> None:

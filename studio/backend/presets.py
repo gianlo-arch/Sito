@@ -3,6 +3,7 @@
 I movimenti di camera sono resi come istruzioni testuali aggiunte al prompt:
 i modelli Wan rispondono bene a descrizioni cinematografiche esplicite.
 """
+import os
 
 # Modelli open source Wan (Apache 2.0) nel formato Diffusers su Hugging Face.
 MODELS = {
@@ -38,6 +39,13 @@ MODELS = {
         "repo": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
         "mode": "t2v",
         "label": "Wan 2.2 · A14B MoE (top qualità)",
+        "fps": 16,
+        "base": 720,
+    },
+    "wan2.1-vace-14b": {
+        "repo": os.environ.get("VORTICE_VACE_PATH", "Wan-AI/Wan2.1-VACE-14B-diffusers"),
+        "mode": "vace",
+        "label": "Wan 2.1 · VACE 14B (controllo da Blender + riferimenti personaggio)",
         "fps": 16,
         "base": 720,
     },

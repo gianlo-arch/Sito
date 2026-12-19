@@ -1,0 +1,1849 @@
+{
+ "fps": 16,
+ "duration": 118.8,
+ "style": "hand-drawn 2D auteur animation, fluid sinuous ink linework with variable stroke width, transparent watercolor glazes, soft gradients, warm amber palette with saturated reds and yellows, soft shadows, 35mm anamorphic film grain, halation on highlights, vignette, Italian noir pop, Florence 1975",
+ "negative": "text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, modern objects, smartphone, 3d render, cgi, plastic, static image, jpeg artifacts, child drawing",
+ "chars": {
+  "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar",
+  "mercurio": "Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck",
+  "sandro": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron",
+  "flora": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers"
+ },
+ "refs": {
+  "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, smoking a cigarette, full body, standing, neutral pose",
+  "mercurio": "Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck, full body, standing, arms crossed",
+  "sandro": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron, holding a glass and a white cloth, full body, standing",
+  "flora": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers, holding an open mother-of-pearl seashell full of pearls, full body, standing"
+ },
+ "lines": [
+  [
+   17.3,
+   20.9,
+   "ZEFFIRO",
+   "Sai come lo chiamano il Guglielmo Tell, in America?"
+  ],
+  [
+   21.1,
+   21.7,
+   "MERCURIO",
+   "Sentiamo."
+  ],
+  [
+   21.7,
+   24.2,
+   "ZEFFIRO",
+   "Il Cavaliere Solitario."
+  ],
+  [
+   24.4,
+   25.9,
+   "ZEFFIRO",
+   "Solitario un corno…"
+  ],
+  [
+   26.0,
+   27.4,
+   "ZEFFIRO",
+   "…c'aveva sempre il compare."
+  ],
+  [
+   27.5,
+   31.0,
+   "ZEFFIRO (f.c.)",
+   "E il compare non lo guarda mai nessuno."
+  ],
+  [
+   44.6,
+   47.2,
+   "FLORA",
+   "Le perle ci sono tutte,"
+  ],
+  [
+   47.3,
+   50.5,
+   "FLORA",
+   "…ma uno di voi ha cantato."
+  ],
+  [
+   57.3,
+   60.0,
+   "ZEFFIRO",
+   "Io canto solo sotto la doccia."
+  ],
+  [
+   65.0,
+   67.0,
+   "FLORA (f.c.)",
+   "Uno…"
+  ],
+  [
+   70.0,
+   71.8,
+   "FLORA (f.c.)",
+   "Due."
+  ],
+  [
+   74.8,
+   76.8,
+   "FLORA",
+   "Tre."
+  ],
+  [
+   92.4,
+   95.0,
+   "SANDRO",
+   "Il caffè lo offre la casa."
+  ],
+  [
+   105.5,
+   107.8,
+   "ZEFFIRO",
+   "Il compare."
+  ],
+  [
+   108.3,
+   110.0,
+   "MERCURIO",
+   "Il compare."
+  ]
+ ],
+ "shots": [
+  {
+   "id": "s01",
+   "t0": 0.0,
+   "t1": 3.0,
+   "desc": "Dettaglio juke-box: gira il disco rosso, la puntina cala. Dolly-in.",
+   "prompt": "extreme close-up of a vintage jukebox turntable, a red vinyl record spinning, the tonearm needle slowly lowering onto the record, dust in the light, chrome and colored plastic reflections, slow dolly-in",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     1.5,
+     2.25,
+     1.08
+    ],
+    "loc1": [
+     1.5,
+     2.6,
+     1.02
+    ],
+    "target0": [
+     1.5,
+     3.15,
+     0.95
+    ],
+    "target1": [
+     1.5,
+     3.15,
+     0.95
+    ],
+    "lens0": 60,
+    "lens1": 60,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "title",
+   "t0": 3.0,
+   "t1": 7.0,
+   "desc": "Titolo su nero PRIMAVERA DI PIOMBO",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "title",
+   "src": null
+  },
+  {
+   "id": "s03",
+   "t0": 7.0,
+   "t1": 10.0,
+   "desc": "Campo medio del bar, pistole sul tavolo, fumo, lama di luce. Didascalia «Firenze, 1975.»",
+   "prompt": "medium wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; at a small table by the window two men sit facing each other: Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smoking, and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck; two revolvers lie on the table next to espresso cups, cigarette smoke curling in the sunbeam, slow push-in",
+   "refs": [
+    "zeffiro",
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     -2.6,
+     -3.1,
+     1.7
+    ],
+    "loc1": [
+     -1.8,
+     -2.5,
+     1.62
+    ],
+    "target0": [
+     3.0,
+     0.6,
+     1.0
+    ],
+    "target1": [
+     3.0,
+     0.6,
+     1.0
+    ],
+    "lens0": 28,
+    "lens1": 28,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s04",
+   "t0": 10.0,
+   "t1": 12.0,
+   "desc": "PP Zeffiro che fuma, juke-box sfocato (bokeh)",
+   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smoking, exhaling smoke, sitting at a café table, background out of focus with pulsing warm bokeh lights of a jukebox",
+   "refs": [
+    "zeffiro"
+   ],
+   "cam": {
+    "loc0": [
+     3.45,
+     0.75,
+     1.24
+    ],
+    "loc1": [
+     3.45,
+     0.75,
+     1.24
+    ],
+    "target0": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "lens0": 85,
+    "lens1": 85,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s05",
+   "t0": 12.0,
+   "t1": 14.0,
+   "desc": "Controcampo Mercurio impassibile",
+   "prompt": "close-up of Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck, impassive, motionless, the café reflected in his mirrored lenses",
+   "refs": [
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     2.95,
+     0.25,
+     1.24
+    ],
+    "loc1": [
+     2.95,
+     0.25,
+     1.24
+    ],
+    "target0": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "lens0": 85,
+    "lens1": 85,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s06",
+   "t0": 14.0,
+   "t1": 17.3,
+   "desc": "Campo medio con Sandro che asciuga un bicchiere sullo sfondo",
+   "prompt": "medium shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; the two men at the table in the foreground, in the background behind the counter Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron slowly drying a glass with a cloth",
+   "refs": [
+    "zeffiro",
+    "mercurio",
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     4.6,
+     -1.6,
+     1.4
+    ],
+    "loc1": [
+     4.6,
+     -1.6,
+     1.4
+    ],
+    "target0": [
+     -1.0,
+     1.4,
+     1.2
+    ],
+    "target1": [
+     -1.0,
+     1.4,
+     1.2
+    ],
+    "lens0": 32,
+    "lens1": 32,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s07",
+   "t0": 17.3,
+   "t1": 20.8,
+   "desc": "MPP Zeffiro che parla, fumo",
+   "prompt": "medium close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar talking animatedly with a cigarette between his fingers, smoke",
+   "refs": [
+    "zeffiro"
+   ],
+   "cam": {
+    "loc0": [
+     3.5,
+     0.8,
+     1.28
+    ],
+    "loc1": [
+     3.5,
+     0.8,
+     1.28
+    ],
+    "target0": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "lens0": 65,
+    "lens1": 65,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s08",
+   "t0": 20.8,
+   "t1": 21.7,
+   "desc": "PP Mercurio, riflesso sulle lenti: «Sentiamo.»",
+   "prompt": "close-up of Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck saying one word, the room reflected in his mirrored lenses",
+   "refs": [
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     2.9,
+     0.2,
+     1.24
+    ],
+    "loc1": [
+     2.9,
+     0.2,
+     1.24
+    ],
+    "target0": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "lens0": 100,
+    "lens1": 100,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s09",
+   "t0": 21.7,
+   "t1": 24.4,
+   "desc": "Zeffiro sorride, «Il Cavaliere Solitario…», fumo",
+   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar grinning with self-satisfaction, smoke rising from his cigarette",
+   "refs": [
+    "zeffiro"
+   ],
+   "cam": {
+    "loc0": [
+     2.9,
+     0.8,
+     1.22
+    ],
+    "loc1": [
+     2.9,
+     0.8,
+     1.22
+    ],
+    "target0": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "lens0": 75,
+    "lens1": 75,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s10",
+   "t0": 24.4,
+   "t1": 27.5,
+   "desc": "Quinta di spalle su Zeffiro, Mercurio ascolta, Sandro sullo sfondo",
+   "prompt": "over-the-shoulder shot from behind Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, facing Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck who listens at the table, far in the background behind the counter Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
+   "refs": [
+    "zeffiro",
+    "mercurio",
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     4.2,
+     -1.0,
+     1.3
+    ],
+    "loc1": [
+     4.2,
+     -1.0,
+     1.3
+    ],
+    "target0": [
+     -0.5,
+     1.2,
+     1.2
+    ],
+    "target1": [
+     -0.5,
+     1.2,
+     1.2
+    ],
+    "lens0": 28,
+    "lens1": 28,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s11",
+   "t0": 27.5,
+   "t1": 31.0,
+   "desc": "MPP Sandro che asciuga un bicchiere: il compare. Push-in lento.",
+   "prompt": "medium close-up of Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron behind the bar counter drying a glass with a white cloth, unnoticed, mirrors and bottles behind him, slow push-in",
+   "refs": [
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     -2.6,
+     1.0,
+     1.6
+    ],
+    "loc1": [
+     -3.0,
+     1.0,
+     1.62
+    ],
+    "target0": [
+     -4.6,
+     1.0,
+     1.66
+    ],
+    "target1": [
+     -4.6,
+     1.0,
+     1.66
+    ],
+    "lens0": 60,
+    "lens1": 60,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s12",
+   "t0": 31.0,
+   "t1": 32.5,
+   "desc": "PP Zeffiro che sorride con la sigaretta",
+   "prompt": "close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar smiling with a cigarette in his lips",
+   "refs": [
+    "zeffiro"
+   ],
+   "cam": {
+    "loc0": [
+     3.5,
+     0.75,
+     1.24
+    ],
+    "loc1": [
+     3.5,
+     0.75,
+     1.24
+    ],
+    "target0": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "lens0": 85,
+    "lens1": 85,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s13",
+   "t0": 32.5,
+   "t1": 36.0,
+   "desc": "Il vetro della porta si infrange, Flora sulla soglia in controluce",
+   "prompt": "the glass entrance door of the café shatters inward in slow motion, Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers stands in the doorway backlit by the sun, dress and hair blown by the wind, sun flare, papers and rose petals flying, dolly-in",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     1.2,
+     0.5,
+     1.4
+    ],
+    "loc1": [
+     1.35,
+     -0.6,
+     1.45
+    ],
+    "target0": [
+     1.5,
+     -3.5,
+     1.5
+    ],
+    "target1": [
+     1.5,
+     -3.5,
+     1.5
+    ],
+    "lens0": 35,
+    "lens1": 35,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s14",
+   "t0": 36.0,
+   "t1": 37.5,
+   "desc": "PPP Mercurio si abbassa gli occhiali con un dito",
+   "prompt": "extreme close-up of Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck lowering his sunglasses with one finger, eyes revealed",
+   "refs": [
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     3.05,
+     0.2,
+     1.22
+    ],
+    "loc1": [
+     3.05,
+     0.2,
+     1.22
+    ],
+    "target0": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "lens0": 135,
+    "lens1": 135,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s15",
+   "t0": 37.5,
+   "t1": 38.8,
+   "desc": "PPP Zeffiro occhi sgranati, la sigaretta scivola dalle labbra",
+   "prompt": "extreme close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar eyes wide open in shock, the cigarette slipping from his lips",
+   "refs": [
+    "zeffiro"
+   ],
+   "cam": {
+    "loc0": [
+     3.35,
+     0.8,
+     1.22
+    ],
+    "loc1": [
+     3.35,
+     0.8,
+     1.22
+    ],
+    "target0": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "lens0": 135,
+    "lens1": 135,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s16",
+   "t0": 38.8,
+   "t1": 41.0,
+   "desc": "Ralenti: la sigaretta cade tra le schegge di vetro, scintille",
+   "prompt": "slow motion macro shot of a lit cigarette falling onto a tiled floor among shards of broken glass, bouncing and rolling, tiny sparks",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     3.0,
+     -0.6,
+     0.25
+    ],
+    "loc1": [
+     3.0,
+     -0.6,
+     0.25
+    ],
+    "target0": [
+     3.1,
+     -0.4,
+     0.0
+    ],
+    "target1": [
+     3.1,
+     -0.4,
+     0.0
+    ],
+    "lens0": 50,
+    "lens1": 50,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s17",
+   "t0": 41.0,
+   "t1": 43.0,
+   "desc": "Flora percorre il bancone verso gli sgabelli, Sandro la osserva",
+   "prompt": "Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers walks gracefully along the bar counter towards the red stools, Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron watches her from behind the counter; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
+   "refs": [
+    "flora",
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     -1.2,
+     -2.8,
+     1.5
+    ],
+    "loc1": [
+     -1.2,
+     -2.8,
+     1.5
+    ],
+    "target0": [
+     -3.2,
+     0.5,
+     1.3
+    ],
+    "target1": [
+     -3.2,
+     0.5,
+     1.3
+    ],
+    "lens0": 32,
+    "lens1": 32,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s18",
+   "t0": 43.0,
+   "t1": 44.6,
+   "desc": "Dettaglio: Flora siede e apre la conchiglia, le perle brillano",
+   "prompt": "close-up of a woman's hands with red nails opening a mother-of-pearl seashell on a bar counter, full of shining pearls, cream floral sleeve",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -2.6,
+     2.1,
+     1.35
+    ],
+    "loc1": [
+     -2.6,
+     2.1,
+     1.35
+    ],
+    "target0": [
+     -3.1,
+     2.5,
+     1.05
+    ],
+    "target1": [
+     -3.1,
+     2.5,
+     1.05
+    ],
+    "lens0": 50,
+    "lens1": 50,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s19",
+   "t0": 44.6,
+   "t1": 47.3,
+   "desc": "Campo lungo: Flora al bancone, i due al tavolo, Sandro dietro il bancone",
+   "prompt": "wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window; Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers sits on the last red stool at the counter, the two men sit at the table by the window, Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron behind the counter",
+   "refs": [
+    "flora",
+    "zeffiro",
+    "mercurio",
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     4.6,
+     -3.0,
+     2.3
+    ],
+    "loc1": [
+     4.6,
+     -3.0,
+     2.3
+    ],
+    "target0": [
+     -1.0,
+     1.5,
+     1.0
+    ],
+    "target1": [
+     -1.0,
+     1.5,
+     1.0
+    ],
+    "lens0": 24,
+    "lens1": 24,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s20",
+   "t0": 47.3,
+   "t1": 52.5,
+   "desc": "Due-figure al tavolo, sguardi, fumo, push-in",
+   "prompt": "two-shot in profile of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck sitting face to face at a café table, tense glances, cigarette smoke, slow push-in",
+   "refs": [
+    "zeffiro",
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     4.6,
+     0.5,
+     1.5
+    ],
+    "loc1": [
+     4.2,
+     0.5,
+     1.45
+    ],
+    "target0": [
+     3.1,
+     0.5,
+     1.0
+    ],
+    "target1": [
+     3.1,
+     0.5,
+     1.0
+    ],
+    "lens0": 35,
+    "lens1": 35,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s21",
+   "t0": 52.5,
+   "t1": 56.0,
+   "desc": "Dettaglio: Sandro estrae la doppietta da sotto il bancone",
+   "prompt": "close shot behind a bar counter, the hands of Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron pulling a double-barreled shotgun out from under the counter, shallow depth of field",
+   "refs": [
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     -4.75,
+     -0.6,
+     1.3
+    ],
+    "loc1": [
+     -4.75,
+     -0.6,
+     1.3
+    ],
+    "target0": [
+     -4.4,
+     1.0,
+     0.9
+    ],
+    "target1": [
+     -4.4,
+     1.0,
+     0.9
+    ],
+    "lens0": 40,
+    "lens1": 40,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s22",
+   "t0": 56.0,
+   "t1": 60.0,
+   "desc": "Mercurio e Zeffiro, seduti, puntano le pistole",
+   "prompt": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck remain seated at the table and raise their revolvers, aiming towards the bar counter",
+   "refs": [
+    "zeffiro",
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     4.5,
+     0.5,
+     1.2
+    ],
+    "loc1": [
+     4.5,
+     0.5,
+     1.2
+    ],
+    "target0": [
+     2.5,
+     0.5,
+     1.1
+    ],
+    "target1": [
+     2.5,
+     0.5,
+     1.1
+    ],
+    "lens0": 30,
+    "lens1": 30,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s23",
+   "t0": 60.0,
+   "t1": 62.5,
+   "desc": "Plongée sul triangolo di armi con Flora in mezzo",
+   "prompt": "high angle shot from above of a Mexican standoff inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window: two seated men at a table aim revolvers, the barman aims a shotgun, the red-haired woman on a stool in the middle, rose petals on the floor",
+   "refs": [
+    "flora",
+    "zeffiro",
+    "mercurio",
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     0.0,
+     -2.9,
+     3.05
+    ],
+    "loc1": [
+     0.0,
+     -2.9,
+     3.05
+    ],
+    "target0": [
+     -0.3,
+     1.0,
+     0.5
+    ],
+    "target1": [
+     -0.3,
+     1.0,
+     0.5
+    ],
+    "lens0": 16,
+    "lens1": 16,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s24",
+   "t0": 62.5,
+   "t1": 65.0,
+   "desc": "Zenitale sul tavolo, canne puntate, petali, rotazione lenta 3°",
+   "prompt": "top-down overhead shot of a café table with espresso cups, two arms aiming revolvers outward, rose petals on the floor, very slow rotation",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     3.2,
+     0.5,
+     3.0
+    ],
+    "loc1": [
+     3.2,
+     0.5,
+     3.0
+    ],
+    "target0": [
+     3.2,
+     0.5,
+     0.0
+    ],
+    "target1": [
+     3.2,
+     0.5,
+     0.0
+    ],
+    "lens0": 35,
+    "lens1": 35,
+    "roll0": 0,
+    "roll1": 3
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s25",
+   "t0": 65.0,
+   "t1": 66.5,
+   "desc": "PPP Zeffiro: sudore, battito di ciglia",
+   "prompt": "extreme close-up of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar, a drop of sweat on his forehead, he blinks, tense",
+   "refs": [
+    "zeffiro"
+   ],
+   "cam": {
+    "loc0": [
+     3.3,
+     0.85,
+     1.22
+    ],
+    "loc1": [
+     3.3,
+     0.85,
+     1.22
+    ],
+    "target0": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     -0.3,
+     1.2
+    ],
+    "lens0": 135,
+    "lens1": 135,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s26",
+   "t0": 66.5,
+   "t1": 68.0,
+   "desc": "PPP Mercurio: nelle lenti si riflette la sala, luce rossa",
+   "prompt": "extreme close-up of Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck, the room and a red light reflected in his mirrored lenses",
+   "refs": [
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     3.1,
+     0.15,
+     1.22
+    ],
+    "loc1": [
+     3.1,
+     0.15,
+     1.22
+    ],
+    "target0": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "target1": [
+     3.2,
+     1.3,
+     1.2
+    ],
+    "lens0": 135,
+    "lens1": 135,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s27",
+   "t0": 68.0,
+   "t1": 69.2,
+   "desc": "PPP Sandro che prende la mira, baffi",
+   "prompt": "extreme close-up of Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron aiming down a shotgun, one eye squinting, big moustache",
+   "refs": [
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     -3.6,
+     0.7,
+     1.65
+    ],
+    "loc1": [
+     -3.6,
+     0.7,
+     1.65
+    ],
+    "target0": [
+     -4.6,
+     1.0,
+     1.66
+    ],
+    "target1": [
+     -4.6,
+     1.0,
+     1.66
+    ],
+    "lens0": 100,
+    "lens1": 100,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s28",
+   "t0": 69.2,
+   "t1": 70.0,
+   "desc": "Flora soffia sulla conchiglia",
+   "prompt": "close-up of Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers gently blowing over an open mother-of-pearl seashell, calm smile",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -2.55,
+     2.3,
+     1.52
+    ],
+    "loc1": [
+     -2.55,
+     2.3,
+     1.52
+    ],
+    "target0": [
+     -3.4,
+     2.5,
+     1.5
+    ],
+    "target1": [
+     -3.4,
+     2.5,
+     1.5
+    ],
+    "lens0": 85,
+    "lens1": 85,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "r25",
+   "t0": 70.0,
+   "t1": 70.6,
+   "desc": "Terzo giro: Zeffiro",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "reuse",
+   "src": [
+    "s25",
+    0.6
+   ]
+  },
+  {
+   "id": "r26",
+   "t0": 70.6,
+   "t1": 71.2,
+   "desc": "Terzo giro: Mercurio",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "reuse",
+   "src": [
+    "s26",
+    0.6
+   ]
+  },
+  {
+   "id": "r27",
+   "t0": 71.2,
+   "t1": 71.8,
+   "desc": "Terzo giro: Sandro",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "reuse",
+   "src": [
+    "s27",
+    0.4
+   ]
+  },
+  {
+   "id": "s30",
+   "t0": 71.8,
+   "t1": 72.6,
+   "desc": "Dettaglio: dito sul grilletto del revolver, il cane si arma",
+   "prompt": "macro close-up of a finger tightening on the trigger of a revolver, the hammer cocking back, powder-blue suit sleeve",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     2.55,
+     -0.65,
+     1.12
+    ],
+    "loc1": [
+     2.55,
+     -0.65,
+     1.12
+    ],
+    "target0": [
+     2.85,
+     -0.05,
+     1.05
+    ],
+    "target1": [
+     2.85,
+     -0.05,
+     1.05
+    ],
+    "lens0": 70,
+    "lens1": 70,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "flash",
+   "t0": 72.6,
+   "t1": 72.7,
+   "desc": "Fotogramma bianco di flash",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "flash",
+   "src": null
+  },
+  {
+   "id": "s32",
+   "t0": 72.7,
+   "t1": 73.6,
+   "desc": "Dito di Sandro sul grilletto, il cane che si alza",
+   "prompt": "macro close-up of an old man's finger on the trigger of a double-barreled shotgun, the hammer rising, white rolled-up shirt sleeve",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     -3.7,
+     0.15,
+     1.5
+    ],
+    "loc1": [
+     -3.7,
+     0.15,
+     1.5
+    ],
+    "target0": [
+     -3.97,
+     0.66,
+     1.39
+    ],
+    "target1": [
+     -3.97,
+     0.66,
+     1.39
+    ],
+    "lens0": 70,
+    "lens1": 70,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s33",
+   "t0": 73.6,
+   "t1": 74.8,
+   "desc": "Ralenti: petali rossi sul pavimento, cade una goccia",
+   "prompt": "slow motion macro of red rose petals on sea-foam green floor tiles, a single drop of liquid falls and splashes",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     0.0,
+     0.0,
+     0.15
+    ],
+    "loc1": [
+     0.0,
+     0.0,
+     0.15
+    ],
+    "target0": [
+     0.3,
+     0.3,
+     0.0
+    ],
+    "target1": [
+     0.3,
+     0.3,
+     0.0
+    ],
+    "lens0": 50,
+    "lens1": 50,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s34",
+   "t0": 74.8,
+   "t1": 77.0,
+   "desc": "PP Flora con la conchiglia: «Tre.»",
+   "prompt": "close-up of Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers holding an open seashell full of pearls, she says one word with a sly smile",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -2.5,
+     2.2,
+     1.52
+    ],
+    "loc1": [
+     -2.5,
+     2.2,
+     1.52
+    ],
+    "target0": [
+     -3.4,
+     2.5,
+     1.5
+    ],
+    "target1": [
+     -3.4,
+     2.5,
+     1.5
+    ],
+    "lens0": 85,
+    "lens1": 85,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s35",
+   "t0": 77.0,
+   "t1": 80.0,
+   "desc": "Tutte le armi sparano: esplode una nuvola di petali di rosa al ralenti",
+   "prompt": "wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window: all the guns fire at once but shoot clouds of red rose petals instead of bullets, a huge explosion of rose petals in slow motion, muzzle flashes, smoke from the barrels, camera shake",
+   "refs": [
+    "flora",
+    "zeffiro",
+    "mercurio",
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     4.6,
+     -3.0,
+     2.0
+    ],
+    "loc1": [
+     4.3,
+     -2.7,
+     1.95
+    ],
+    "target0": [
+     -1.0,
+     1.4,
+     1.1
+    ],
+    "target1": [
+     -1.0,
+     1.4,
+     1.1
+    ],
+    "lens0": 24,
+    "lens1": 24,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s36",
+   "t0": 80.0,
+   "t1": 81.8,
+   "desc": "Zeffiro e Mercurio coperti di petali, impietriti",
+   "prompt": "two-shot of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck frozen in shock at the table, covered in red rose petals, smoke from their revolver barrels",
+   "refs": [
+    "zeffiro",
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     4.4,
+     0.5,
+     1.4
+    ],
+    "loc1": [
+     4.4,
+     0.5,
+     1.4
+    ],
+    "target0": [
+     3.1,
+     0.5,
+     1.0
+    ],
+    "target1": [
+     3.1,
+     0.5,
+     1.0
+    ],
+    "lens0": 35,
+    "lens1": 35,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s37",
+   "t0": 81.8,
+   "t1": 83.0,
+   "desc": "PP Flora sorride fra i petali in caduta",
+   "prompt": "close-up of Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers smiling as red rose petals fall slowly around her",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -2.55,
+     2.75,
+     1.52
+    ],
+    "loc1": [
+     -2.55,
+     2.75,
+     1.52
+    ],
+    "target0": [
+     -3.4,
+     2.5,
+     1.5
+    ],
+    "target1": [
+     -3.4,
+     2.5,
+     1.5
+    ],
+    "lens0": 75,
+    "lens1": 75,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "black1",
+   "t0": 83.0,
+   "t1": 86.0,
+   "desc": "Stacco a nero nel silenzio",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "black",
+   "src": null
+  },
+  {
+   "id": "s39",
+   "t0": 86.0,
+   "t1": 91.0,
+   "desc": "Dettaglio: la mano di Sandro lascia cadere le perle in un bicchiere, accanto la doppietta",
+   "prompt": "close-up on a bar counter: an old man's hand lets shining pearls fall one by one into an empty glass, a double-barreled shotgun lies beside it, rose petals on the counter",
+   "refs": [
+    "sandro"
+   ],
+   "cam": {
+    "loc0": [
+     -3.4,
+     1.8,
+     1.45
+    ],
+    "loc1": [
+     -3.4,
+     1.8,
+     1.45
+    ],
+    "target0": [
+     -4.0,
+     1.3,
+     1.18
+    ],
+    "target1": [
+     -4.0,
+     1.3,
+     1.18
+    ],
+    "lens0": 60,
+    "lens1": 60,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s40",
+   "t0": 91.0,
+   "t1": 95.0,
+   "desc": "Sandro e Flora complici al bancone; lui piega il panno: «Il caffè lo offre la casa.»",
+   "prompt": "Sandro, a 60-year-old barman with a big grey moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron and Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers at the bar counter sharing a complicit look, he folds his white cloth; rose petals everywhere; inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window",
+   "refs": [
+    "sandro",
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -2.2,
+     1.3,
+     1.55
+    ],
+    "loc1": [
+     -2.2,
+     1.3,
+     1.55
+    ],
+    "target0": [
+     -4.0,
+     1.9,
+     1.45
+    ],
+    "target1": [
+     -4.0,
+     1.9,
+     1.45
+    ],
+    "lens0": 32,
+    "lens1": 32,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s40b",
+   "t0": 95.0,
+   "t1": 98.5,
+   "desc": "Flora intasca le perle",
+   "prompt": "close shot of Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers slipping the pearls into her dress pocket and closing the seashell",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -2.6,
+     2.9,
+     1.3
+    ],
+    "loc1": [
+     -2.6,
+     2.9,
+     1.3
+    ],
+    "target0": [
+     -3.15,
+     2.5,
+     1.05
+    ],
+    "target1": [
+     -3.15,
+     2.5,
+     1.05
+    ],
+    "lens0": 50,
+    "lens1": 50,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s41",
+   "t0": 98.5,
+   "t1": 104.0,
+   "desc": "Flora esce dalla porta rotta in controluce nel tramonto; i due di spalle al tavolo",
+   "prompt": "wide shot inside Bar Primavera, a 1970s Florentine café: counter with red stools, mirrors and liquor bottles, sea-foam green tiles, back wall painted with a dark and gold orange-grove mural, glowing jukebox with a red record, warm blade of sunlight with floating dust from the window: Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers walks out through the broken glass door into the sunset light, rose petals floating in the air, two men seen from behind remain seated at the table",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     4.6,
+     2.6,
+     1.6
+    ],
+    "loc1": [
+     4.6,
+     2.6,
+     1.6
+    ],
+    "target0": [
+     1.5,
+     -3.5,
+     1.2
+    ],
+    "target1": [
+     1.5,
+     -3.5,
+     1.2
+    ],
+    "lens0": 28,
+    "lens1": 28,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s42",
+   "t0": 104.0,
+   "t1": 105.3,
+   "desc": "Esterno: Alfa Spider rossa che parte sul Lungarno, Ponte Vecchio al tramonto",
+   "prompt": "wide shot of a red 1970s Italian convertible roadster pulling away along the riverside road in Florence at sunset, the old medieval bridge lined with little houses over the river, golden reflections on the water",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     -8.0,
+     98.5,
+     1.5
+    ],
+    "loc1": [
+     -8.0,
+     98.5,
+     1.5
+    ],
+    "target0": [
+     2.0,
+     101.5,
+     0.6
+    ],
+    "target1": [
+     2.0,
+     101.5,
+     0.6
+    ],
+    "lens0": 35,
+    "lens1": 35,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s43",
+   "t0": 105.3,
+   "t1": 110.0,
+   "desc": "Nel bar pieno di petali, i due imbambolati capiscono. Push-in: «Il compare.»",
+   "prompt": "wide shot of Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar and Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck sitting dazed at the table in a café covered in red rose petals, slowly realizing, slow push-in",
+   "refs": [
+    "zeffiro",
+    "mercurio"
+   ],
+   "cam": {
+    "loc0": [
+     0.5,
+     -2.2,
+     1.5
+    ],
+    "loc1": [
+     1.4,
+     -1.4,
+     1.4
+    ],
+    "target0": [
+     3.2,
+     0.5,
+     1.0
+    ],
+    "target1": [
+     3.2,
+     0.5,
+     1.0
+    ],
+    "lens0": 30,
+    "lens1": 30,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s44",
+   "t0": 110.0,
+   "t1": 115.0,
+   "desc": "Esterno: la Spider corre sul Lungarno, pan lento a destra sul Ponte Vecchio",
+   "prompt": "the red convertible roadster drives along the Arno riverside at sunset, slow pan right to the old bridge lined with houses, sparkling reflections on the river",
+   "refs": [],
+   "cam": {
+    "loc0": [
+     5.0,
+     98.0,
+     2.0
+    ],
+    "loc1": [
+     5.0,
+     98.0,
+     2.0
+    ],
+    "target0": [
+     12.0,
+     101.5,
+     0.8
+    ],
+    "target1": [
+     40.0,
+     120.0,
+     5.0
+    ],
+    "lens0": 35,
+    "lens1": 35,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": true,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "s45",
+   "t0": 115.0,
+   "t1": 118.2,
+   "desc": "PP Flora in decappottabile: occhialoni, capelli al vento, ride. Fermo immagine.",
+   "prompt": "close-up of Flora, a 28-year-old woman with long wavy copper-red hair braided with tiny pink flowers, pale freckled skin, red lips, cream-colored 1970s dress printed with Renaissance flowers driving a red convertible, huge 1970s sunglasses, hair blowing in the wind, sunset light, she smiles then bursts out laughing",
+   "refs": [
+    "flora"
+   ],
+   "cam": {
+    "loc0": [
+     0,
+     0,
+     0
+    ],
+    "loc1": [
+     0,
+     0,
+     0
+    ],
+    "target0": [
+     0,
+     0,
+     0
+    ],
+    "target1": [
+     0,
+     0,
+     0
+    ],
+    "lens0": 50,
+    "lens1": 50,
+    "roll0": 0.0,
+    "roll1": 0.0
+   },
+   "control": false,
+   "kind": "gen",
+   "src": null
+  },
+  {
+   "id": "black2",
+   "t0": 118.2,
+   "t1": 118.8,
+   "desc": "Nero. Fine.",
+   "prompt": "",
+   "refs": [],
+   "cam": null,
+   "control": true,
+   "kind": "black",
+   "src": null
+  }
+ ]
+}

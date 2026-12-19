@@ -16,7 +16,7 @@ from presets import public_catalog
 app = FastAPI(title="Vortice Studio", version="1.0")
 engine = Engine()
 FRONTEND = Path(__file__).parent.parent / "frontend"
-MAX_UPLOAD = 15 * 1024 * 1024
+MAX_UPLOAD = 60 * 1024 * 1024
 
 
 class GenerateRequest(BaseModel):
@@ -33,6 +33,11 @@ class GenerateRequest(BaseModel):
     image: str | None = None
     lora: str | None = None
     lora_scale: float = Field(1.0, ge=0, le=2)
+    control: str | None = None
+    refs: list[str] = Field(default_factory=list, max_length=4)
+    conditioning_scale: float = Field(1.0, ge=0, le=2)
+    fast: bool = False
+    num_frames: int | None = Field(None, ge=1, le=81)
 
 
 def _public(job: Job) -> dict:
@@ -52,11 +57,11 @@ def catalog():
 @app.post("/api/upload")
 async def upload(file: UploadFile = File(...)):
     ext = Path(file.filename or "").suffix.lower()
-    if ext not in (".png", ".jpg", ".jpeg", ".webp"):
-        raise HTTPException(400, "Formato immagine non supportato")
+    if ext not in (".png", ".jpg", ".jpeg", ".webp", ".mp4"):
+        raise HTTPException(400, "Formato non supportato (immagini o video di controllo .mp4)")
     data = await file.read()
     if len(data) > MAX_UPLOAD:
-        raise HTTPException(413, "Immagine troppo grande (max 15 MB)")
+        raise HTTPException(413, "File troppo grande (max 60 MB)")
     name = f"{uuid.uuid4().hex[:12]}{ext}"
     (UPLOAD_DIR / name).write_bytes(data)
     return {"image": name, "url": f"/media/uploads/{name}"}
@@ -64,8 +69,9 @@ async def upload(file: UploadFile = File(...)):
 
 @app.post("/api/generate")
 def generate(req: GenerateRequest):
-    if req.image and (Path(req.image).name != req.image or not (UPLOAD_DIR / req.image).exists()):
-        raise HTTPException(400, "Immagine non trovata")
+    for name in [req.image, req.control, *req.refs]:
+        if name and (Path(name).name != name or not (UPLOAD_DIR / name).exists()):
+            raise HTTPException(400, f"File caricato non trovato: {name}")
     try:
         job = engine.submit(Job(**req.model_dump()))
     except ValueError as e:

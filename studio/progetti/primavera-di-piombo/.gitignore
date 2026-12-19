@@ -1,2 +1,12 @@
 render/
-primavera_di_piombo.mp4
+previs/
+clips/
+controlli/
+riferimenti/
+montaggio_tmp/
+fonts/
+audio.wav
+*.blend
+*.blend1
+__pycache__/
+primavera_di_piombo*.mp4
