@@ -15,7 +15,7 @@ for s in json.loads((HERE / "piano.json").read_text()):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s["start"] + 0.03), "-i", src, "-frames:v", "1", str(p)], check=True)
     im = cv2.imread(str(p))
     if 8.0 <= s["start"] <= 16.8:
-        m = np.zeros(im.shape[:2], np.uint8); m[560:665, 100:520] = 255
+        m = np.zeros(im.shape[:2], np.uint8); m[650:750, 60:560] = 255
         txt = ((cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) > 150) & (m > 0)).astype(np.uint8) * 255
         im = cv2.inpaint(im, cv2.dilate(txt, np.ones((9, 9), np.uint8)), 7, cv2.INPAINT_TELEA)
     cv2.imwrite(str(p), cv2.resize(im, (1280, 548), interpolation=cv2.INTER_AREA)[2:546])

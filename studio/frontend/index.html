@@ -81,6 +81,32 @@
     </section>
   </main>
 
+  <section class="regia" id="regia">
+    <div class="regia-head">
+      <h2>Regia <em>· rigira un film shot per shot con Wan 2.2</em></h2>
+      <p>Carica un film o un montaggio: Vortice trova i tagli, prende il primo fotogramma di ogni shot e lo anima
+        con Wan 2.2 Image→Video. Poi rimonta tutto a 24 fps con la tua colonna sonora e le didascalie.</p>
+    </div>
+    <div class="regia-bar">
+      <label class="field"><span>Film sorgente (.mp4)</span><input type="file" id="rgVideo" accept="video/mp4,video/quicktime"></label>
+      <label class="field"><span>Sensibilità tagli <b id="rgSogliaVal">10</b></span><input type="range" id="rgSoglia" min="4" max="30" value="10"></label>
+      <label class="field"><span>Formato clip</span><select id="rgFormato"><option value="1280x544">2,35:1 · 1280×544</option><option value="1280x720">16:9 · 1280×720</option><option value="720x1280">9:16 · 720×1280</option></select></label>
+      <label class="field"><span>Stile comune (aggiunto a ogni prompt)</span><input id="rgStile" value="cinematic 35mm film, photorealistic, film grain"></label>
+      <button class="go" type="button" id="rgTrova">Trova gli shot</button>
+    </div>
+    <p class="err" id="rgErr"></p>
+    <div class="shots" id="rgShots"></div>
+    <div class="regia-bar hidden" id="rgAzioni">
+      <label class="field"><span>Passi (LoRA Lightning)</span><input type="number" id="rgPassi" value="6" min="4" max="12"></label>
+      <button class="go" type="button" id="rgGeneraTutti">Genera tutti gli shot</button>
+      <label class="field"><span>Colonna sonora (.mp3/.wav/.mp4, facoltativa)</span><input type="file" id="rgAudio" accept="audio/*,video/mp4"></label>
+      <label class="field"><span>Didascalia (testo · inizio · fine)</span><input id="rgDidascalia" placeholder="Firenze, 1975. · 9 · 13.2"></label>
+      <button class="go" type="button" id="rgMonta">Monta il film</button>
+    </div>
+    <div class="viewer hidden" id="rgFilm"></div>
+  </section>
+
   <script src="app.js"></script>
+  <script src="regia.js"></script>
 </body>
 </html>

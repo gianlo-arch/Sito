@@ -3,6 +3,7 @@ uvicorn[standard]>=0.29
 python-multipart>=0.0.9
 numpy
 pillow
+opencv-python-headless
 imageio
 imageio-ffmpeg
 # Generazione reale con Wan (servono GPU NVIDIA + CUDA)

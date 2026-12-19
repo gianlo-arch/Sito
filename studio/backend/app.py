@@ -11,12 +11,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from engine import MOCK, OUTPUT_DIR, UPLOAD_DIR, Engine, Job
-from presets import public_catalog
+from presets import MODELS, public_catalog
+from regia import Montaggio, Regia, rileva_shot
 
 app = FastAPI(title="Vortice Studio", version="1.0")
 engine = Engine()
+regia = Regia(OUTPUT_DIR)
 FRONTEND = Path(__file__).parent.parent / "frontend"
 MAX_UPLOAD = 60 * 1024 * 1024
+MAX_VIDEO = 1024 * 1024 * 1024  # film sorgente e tracce audio
 
 
 class GenerateRequest(BaseModel):
@@ -57,11 +60,12 @@ def catalog():
 @app.post("/api/upload")
 async def upload(file: UploadFile = File(...)):
     ext = Path(file.filename or "").suffix.lower()
-    if ext not in (".png", ".jpg", ".jpeg", ".webp", ".mp4"):
-        raise HTTPException(400, "Formato non supportato (immagini o video di controllo .mp4)")
+    if ext not in (".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".mp3", ".wav", ".m4a"):
+        raise HTTPException(400, "Formato non supportato (immagini, video .mp4/.mov, audio .mp3/.wav/.m4a)")
     data = await file.read()
-    if len(data) > MAX_UPLOAD:
-        raise HTTPException(413, "File troppo grande (max 60 MB)")
+    limit = MAX_UPLOAD if ext in (".png", ".jpg", ".jpeg", ".webp") else MAX_VIDEO
+    if len(data) > limit:
+        raise HTTPException(413, f"File troppo grande (max {limit // 2**20} MB)")
     name = f"{uuid.uuid4().hex[:12]}{ext}"
     (UPLOAD_DIR / name).write_bytes(data)
     return {"image": name, "url": f"/media/uploads/{name}"}
@@ -97,6 +101,94 @@ def delete(job_id: str):
     if not engine.delete(job_id):
         raise HTTPException(404, "Job non trovato")
     return {"ok": True}
+
+
+def _upload_path(name: str) -> Path:
+    if not name or Path(name).name != name or not (UPLOAD_DIR / name).is_file():
+        raise HTTPException(400, f"File caricato non trovato: {name}")
+    return UPLOAD_DIR / name
+
+
+class ShotsRequest(BaseModel):
+    video: str
+    threshold: float = Field(10.0, ge=1, le=60)
+    max_dur: float = Field(5.0, ge=1, le=7.5)
+    width: int = Field(1280, ge=256, le=1920)
+    height: int = Field(544, ge=256, le=1920)
+    erase: list[dict] = Field(default_factory=list, max_length=20)  # {"start","end","box":[x,y,w,h]}
+
+
+@app.post("/api/shots")
+def shots(req: ShotsRequest):
+    """Spezza un film in shot: per ognuno il fotogramma d'inizio da animare con Wan Image→Video."""
+    if req.width % 16 or req.height % 16:
+        raise HTTPException(400, "Larghezza e altezza devono essere multipli di 16")
+    out = rileva_shot(_upload_path(req.video), UPLOAD_DIR, req.threshold, req.max_dur, req.width, req.height, req.erase)
+    for s in out:
+        s["image_url"] = f"/media/uploads/{s['image']}"
+    return {"shots": out}
+
+
+class Segment(BaseModel):
+    job: str | None = None      # clip generata da Vortice
+    upload: str | None = None   # oppure tratto di un video caricato
+    start: float = Field(0, ge=0)
+    dur: float = Field(gt=0, le=600)
+    interp: bool | None = None  # interpola al fps finale (predefinito: sì per le clip Wan a 16 fps)
+
+
+class Caption(BaseModel):
+    text: str = Field(min_length=1, max_length=200)
+    start: float = Field(ge=0)
+    end: float = Field(gt=0)
+    x: int | str = 100
+    y: int | str = "h-120"
+    size: int = Field(44, ge=8, le=200)
+
+
+class MontageRequest(BaseModel):
+    segments: list[Segment] = Field(min_length=1, max_length=500)
+    audio: str | None = None    # upload con la colonna sonora finale (voci, musica)
+    captions: list[Caption] = Field(default_factory=list, max_length=50)
+    width: int = Field(1920, ge=256, le=3840)
+    height: int = Field(1080, ge=256, le=2160)
+    fps: int = Field(24, ge=8, le=60)
+
+
+@app.post("/api/montage")
+def montage(req: MontageRequest):
+    """Monta clip generate e tratti di video caricati in un unico film, con audio e didascalie."""
+    segs = []
+    for s in req.segments:
+        if s.job:
+            j = engine.get(s.job)
+            if not j or j.status != "done" or not j.video:
+                raise HTTPException(400, f"Clip non pronta: {s.job}")
+            src, interp = OUTPUT_DIR / j.video, MODELS[j.model]["fps"] < req.fps
+        elif s.upload:
+            src, interp = _upload_path(s.upload), False
+        else:
+            raise HTTPException(400, "Ogni segmento richiede job o upload")
+        segs.append({"video": str(src), "start": s.start, "dur": s.dur,
+                     "interp": interp if s.interp is None else s.interp})
+    audio = str(_upload_path(req.audio)) if req.audio else None
+    m = regia.monta(Montaggio(segs, req.width - req.width % 2, req.height - req.height % 2, req.fps, audio,
+                              [c.model_dump() for c in req.captions]))
+    return _montage_public(m)
+
+
+def _montage_public(m: Montaggio) -> dict:
+    d = {k: v for k, v in m.__dict__.items() if k not in ("segments", "audio", "font")}
+    d["video_url"] = f"/media/{m.video}" if m.video else None
+    return d
+
+
+@app.get("/api/montage/{mid}")
+def montage_status(mid: str):
+    m = regia.get(mid)
+    if not m:
+        raise HTTPException(404, "Montaggio non trovato")
+    return _montage_public(m)
 
 
 @app.get("/media/{path:path}")

@@ -77,3 +77,22 @@ input[type=range] { padding: 0; accent-color: var(--accent); border: 0; backgrou
 .card .del { position: absolute; top: 6px; right: 6px; background: #000a; color: var(--ink); border: 0; border-radius: 8px; width: 26px; height: 26px; cursor: pointer; opacity: 0; }
 .card:hover .del { opacity: 1; }
 .card.error .thumb { color: var(--danger); padding: 10px; text-align: center; }
+
+/* --- Regia --- */
+.regia { margin: 0 28px 40px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 900px) { .regia { margin: 0 16px 32px; } }
+.regia-head h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.regia-head h2 em { font-style: normal; font-weight: 400; color: var(--muted); }
+.regia-head p { margin: 0; color: var(--muted); font-size: .88rem; max-width: 80ch; }
+.regia-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+.regia-bar.hidden, .viewer.hidden { display: none; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.shot { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.shot img, .shot video { width: 100%; display: block; aspect-ratio: 2.35; object-fit: cover; background: #000; }
+.shot .meta { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); padding: 6px 8px 0; }
+.shot textarea { border: 0; border-radius: 0; font-size: .8rem; min-height: 64px; resize: vertical; }
+.shot .acts { display: flex; gap: 6px; padding: 6px 8px 8px; align-items: center; font-size: .75rem; color: var(--muted); }
+.shot .acts button { background: var(--line); color: var(--ink); border: 0; border-radius: 8px; padding: 5px 10px; cursor: pointer; font: inherit; }
+.shot .acts label { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+.shot .acts input { width: auto; }
+.regia .viewer video { max-height: 70vh; width: 100%; background: #000; display: block; }
