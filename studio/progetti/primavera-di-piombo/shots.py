@@ -9,12 +9,16 @@ FPS = 16          # frequenza nativa di Wan
 DURATION = 118.8
 
 STYLE = (
-    "hand-drawn 2D auteur animation, fluid sinuous ink linework with variable stroke width, "
-    "transparent watercolor glazes, soft gradients, warm amber palette with saturated reds and yellows, "
-    "soft shadows, 35mm anamorphic film grain, halation on highlights, vignette, "
-    "Italian noir pop, Florence 1975"
+    "painterly hand-painted animated feature film for adults, European auteur animation, "
+    "realistic human proportions and anatomy, mature realistic faces with natural small eyes, "
+    "fine sinuous ink contour lines with variable width over gouache and oil-paint textures, "
+    "cinematic chiaroscuro lighting, sun blades through the window with floating dust, "
+    "warm amber palette with saturated reds and yellows, 35mm anamorphic film still, film grain, "
+    "halation on highlights, vignette, 1970s Italian noir, Florence 1975"
 )
 NEGATIVE = (
+    "anime, manga, chibi, big eyes, cel shading, cartoon, comic book, caricature, exaggerated features, "
+    "big nose, thick black outlines, flat colors, children's illustration, cute, kawaii, "
     "text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, "
     "deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, "
     "modern objects, smartphone, 3d render, cgi, plastic, static image, jpeg artifacts, child drawing"

@@ -1,8 +1,8 @@
 {
  "fps": 16,
  "duration": 118.8,
- "style": "hand-drawn 2D auteur animation, fluid sinuous ink linework with variable stroke width, transparent watercolor glazes, soft gradients, warm amber palette with saturated reds and yellows, soft shadows, 35mm anamorphic film grain, halation on highlights, vignette, Italian noir pop, Florence 1975",
- "negative": "text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, modern objects, smartphone, 3d render, cgi, plastic, static image, jpeg artifacts, child drawing",
+ "style": "painterly hand-painted animated feature film for adults, European auteur animation, realistic human proportions and anatomy, mature realistic faces with natural small eyes, fine sinuous ink contour lines with variable width over gouache and oil-paint textures, cinematic chiaroscuro lighting, sun blades through the window with floating dust, warm amber palette with saturated reds and yellows, 35mm anamorphic film still, film grain, halation on highlights, vignette, 1970s Italian noir, Florence 1975",
+ "negative": "anime, manga, chibi, big eyes, cel shading, cartoon, comic book, caricature, exaggerated features, big nose, thick black outlines, flat colors, children's illustration, cute, kawaii, text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, modern objects, smartphone, 3d render, cgi, plastic, static image, jpeg artifacts, child drawing",
  "chars": {
   "zeffiro": "Zeffiro, a thin pale 30-year-old Italian man with thick black curly hair and long sideburns, powder-blue 1970s suit with wide lapels, electric-blue shirt with a huge pointed collar",
   "mercurio": "Mercurio, a 40-year-old man with slicked-back black hair and a thin moustache, gold teardrop aviator sunglasses with smoky mirrored lenses, burgundy red leather jacket, black turtleneck",

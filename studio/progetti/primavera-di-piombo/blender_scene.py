@@ -452,6 +452,7 @@ def setup_render(res, samples, gpu=False):
                     break
             except TypeError:
                 continue
+    sc.render.use_persistent_data = True
     sc.cycles.samples = samples
     sc.cycles.use_denoising = samples > 1
     sc.render.resolution_x, sc.render.resolution_y = res
@@ -519,6 +520,9 @@ def render_shots(ids, res, samples, keyframes_only=False, depth_only=False, gpu=
         frames = [f0, (f0 + f1) // 2, f1] if keyframes_only else list(range(f0, f1 + 1))
         d = os.path.join(HERE, "previs", shot["id"])
         os.makedirs(d, exist_ok=True)
+        if depth_only and len([x for x in os.listdir(d) if x.startswith("d_")]) >= len(frames):
+            print(f"[render] {shot['id']} già pronto", flush=True)
+            continue
         print(f"[render] {shot['id']} frame {f0}-{f1} ({len(frames)})", flush=True)
         depth = []
         zout = sc.node_tree.nodes["zout"]
