@@ -77,10 +77,10 @@ def main():
         png = refs_dir / f"{name}.png"
         if not png.exists():
             j = api(a.server, "/api/generate", dict(
-                prompt=f"character reference portrait of {desc}, plain warm cream background, centered, "
-                       f"facing the viewer, {SB['style']}",
-                negative=SB["negative"], model=MODEL, num_frames=1, seed=SEED, steps=steps,
-                guidance=guidance, fast=fast, aspect="9:16"))
+                prompt=f"full-body character reference photo of {desc}, standing, plain warm cream studio "
+                       f"background, centered, facing the viewer, {SB['style']}",
+                negative=SB["negative"], model="qwen-image", seed=SEED, steps=40,
+                guidance=4.0, fast=False, aspect="9:16"))
             j = wait(a.server, j["id"], f"ritratto {name}")
             urllib.request.urlretrieve(a.server + j["video_url"], png)
             print(f"\r  ritratto {name} ✓            ")

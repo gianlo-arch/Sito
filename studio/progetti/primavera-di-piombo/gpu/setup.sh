@@ -31,5 +31,9 @@ if [ ! -d /workspace/models/kijai/Lightx2v ]; then
   hf download Kijai/WanVideo_comfy --include "Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors" \
     --local-dir /workspace/models/kijai >/dev/null
 fi
+if [ ! -f /workspace/models/qwen-image/model_index.json ]; then
+  log "Qwen-Image 20B (Apache 2.0)"
+  hf download Qwen/Qwen-Image --local-dir /workspace/models/qwen-image >/dev/null
+fi
 du -sh /workspace/models/*
 log "PRONTO"

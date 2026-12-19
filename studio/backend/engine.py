@@ -117,7 +117,7 @@ class Engine:
             raise ValueError("Questo modello richiede un'immagine iniziale")
         job.fps = spec["fps"]
         job.width, job.height = resolution(job.model, job.aspect)
-        job.frames = job.num_frames or frames_for(job.seconds, job.fps)
+        job.frames = 1 if spec["mode"] == "t2i" else (job.num_frames or frames_for(job.seconds, job.fps))
         if (job.frames - 1) % 4:
             raise ValueError("num_frames deve essere 4k+1")
         job.final_prompt = build_prompt(job.prompt, job.camera, job.style)
@@ -199,6 +199,17 @@ class Engine:
         torch.cuda.empty_cache()
 
         repo = spec["repo"]
+        if spec["mode"] == "t2i":
+            from diffusers import DiffusionPipeline
+
+            pipe = DiffusionPipeline.from_pretrained(repo, torch_dtype=torch.bfloat16)
+            if os.environ.get("VORTICE_OFFLOAD") == "1":
+                pipe.enable_model_cpu_offload()
+            else:
+                pipe.to("cuda")
+            self._adapters = []
+            self._pipe, self._pipe_key = pipe, key
+            return pipe
         vae = AutoencoderKLWan.from_pretrained(repo, subfolder="vae", torch_dtype=torch.float32)
         if spec["mode"] == "vace":
             from diffusers import UniPCMultistepScheduler, WanVACEPipeline
@@ -241,12 +252,26 @@ class Engine:
         if self._adapters:
             weights = [1.0 if a == "lightx2v" else job.lora_scale for a in self._adapters]
             pipe.set_adapters(self._adapters, adapter_weights=weights)
-        if job.fast:
+        if job.fast and MODELS[job.model]["mode"] != "t2i":
             job.steps, job.guidance = min(job.steps, 8), 1.0
 
         def on_step(_pipe, step, _t, kwargs):
             job.progress = (step + 1) / job.steps
             return kwargs
+
+        if MODELS[job.model]["mode"] == "t2i":
+            img = pipe(
+                prompt=job.final_prompt,
+                negative_prompt=job.negative or DEFAULT_NEGATIVE,
+                height=job.height,
+                width=job.width,
+                num_inference_steps=job.steps,
+                true_cfg_scale=job.guidance,
+                generator=torch.Generator("cuda").manual_seed(job.seed),
+                callback_on_step_end=on_step,
+                output_type="np",
+            ).images[0]
+            return [(np.clip(img, 0, 1) * 255).astype(np.uint8)]
 
         args = dict(
             prompt=job.final_prompt,
