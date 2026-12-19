@@ -229,7 +229,13 @@ class Engine:
             pipe = WanPipeline.from_pretrained(repo, vae=vae, torch_dtype=torch.bfloat16)
 
         adapters = []
-        if job.fast:
+        if job.fast and getattr(pipe, "transformer_2", None) is not None:
+            # Wan 2.2 MoE: LoRA Lightning distinte per l'esperto ad alto e a basso rumore
+            pipe.load_lora_weights(W22_LIGHTNING_DIR, weight_name="high_noise_model.safetensors", adapter_name="lightx2v")
+            pipe.load_lora_weights(W22_LIGHTNING_DIR, weight_name="low_noise_model.safetensors",
+                                   adapter_name="lightx2v_2", load_into_transformer_2=True)
+            adapters += ["lightx2v", "lightx2v_2"]
+        elif job.fast:
             pipe.load_lora_weights(LIGHTX2V_REPO, weight_name=LIGHTX2V_FILE, adapter_name="lightx2v")
             adapters.append("lightx2v")
         if job.lora:
@@ -250,10 +256,11 @@ class Engine:
 
         pipe = self._load_pipeline(job)
         if self._adapters:
-            weights = [1.0 if a == "lightx2v" else job.lora_scale for a in self._adapters]
+            weights = [1.0 if a.startswith("lightx2v") else job.lora_scale for a in self._adapters]
             pipe.set_adapters(self._adapters, adapter_weights=weights)
         if job.fast and MODELS[job.model]["mode"] not in ("t2i", "edit"):
             job.steps, job.guidance = min(job.steps, 8), 1.0
+        two_experts = getattr(pipe, "transformer_2", None) is not None
 
         def on_step(_pipe, step, _t, kwargs):
             job.progress = (step + 1) / job.steps
@@ -292,6 +299,8 @@ class Engine:
             callback_on_step_end=on_step,
             output_type="np",
         )
+        if two_experts:
+            args["guidance_scale_2"] = job.guidance
         if job.image:
             img = Image.open(UPLOAD_DIR / job.image).convert("RGB")
             args["image"] = _fit(img, job.width, job.height)
@@ -348,6 +357,7 @@ def _fit(img: Image.Image, w: int, h: int) -> Image.Image:
 LIGHTX2V_REPO = os.environ.get("VORTICE_LIGHTX2V_REPO", "Kijai/WanVideo_comfy")
 LIGHTX2V_FILE = os.environ.get(
     "VORTICE_LIGHTX2V_FILE", "Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors")
+W22_LIGHTNING_DIR = os.environ.get("VORTICE_W22_LIGHTNING", "lightx2v/Wan2.2-Lightning/Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1")
 
 
 def _read_video(path: Path, n: int) -> list[Image.Image]:
