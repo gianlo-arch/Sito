@@ -1,0 +1,422 @@
+{
+ "segmenti": [
+  {
+   "id": "n00",
+   "start": 0.0,
+   "dur": 3.417,
+   "frames": 57,
+   "orig": false,
+   "src": 1.5,
+   "prompt": "extreme close-up macro of the needle dropping on a spinning red vinyl record inside a vintage jukebox, the camera slowly orbits around the turntable, warm neon reflections. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n01",
+   "start": 3.417,
+   "dur": 4.208,
+   "frames": 69,
+   "orig": true,
+   "src": "orig",
+   "prompt": null
+  },
+  {
+   "id": "n02",
+   "start": 7.625,
+   "dur": 4.245,
+   "frames": 69,
+   "orig": false,
+   "src": 103.0,
+   "prompt": "slow crane shot rising up over the Lungarno at sunset, the red convertible parked by the lamp post, Ponte Vecchio and the Florence skyline glowing in the haze, rose petals drifting in the air. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n03",
+   "start": 11.87,
+   "dur": 4.9,
+   "frames": 81,
+   "orig": false,
+   "src": 12.5,
+   "prompt": "slow lateral tracking shot gliding along the window of a sunlit 1970s Florentine bar, past the glowing jukebox, toward two men talking at a small table, golden dust in the light beams. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n04",
+   "start": 16.77,
+   "dur": 4.24,
+   "frames": 69,
+   "orig": false,
+   "src": 18.0,
+   "prompt": "the camera slowly orbits around a curly-haired man in a light blue suit with a wide collar sitting by the window blinds, he talks with a sly grin and gestures with his hand. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n05",
+   "start": 21.01,
+   "dur": 3.16,
+   "frames": 53,
+   "orig": false,
+   "src": 20.8,
+   "prompt": "slow push-in on a man with a moustache, aviator sunglasses and a red leather jacket, deadpan, he says one word and slightly tilts his head, smoke drifting across the frame. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n06",
+   "start": 24.17,
+   "dur": 3.83,
+   "frames": 65,
+   "orig": false,
+   "src": 23.0,
+   "prompt": "low angle close-up, the curly-haired man in a light blue suit laughs and talks animatedly, he leans back in the golden backlight, the camera tilts down slowly. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n07",
+   "start": 28.0,
+   "dur": 3.95,
+   "frames": 65,
+   "orig": false,
+   "src": 29.5,
+   "prompt": "low angle shot, an old moustached barman with glasses lifts a wine glass to the light and inspects it, then polishes it with a white towel, the camera slowly cranes up, bottles glowing behind him. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n08",
+   "start": 31.95,
+   "dur": 4.65,
+   "frames": 77,
+   "orig": false,
+   "src": 33.5,
+   "prompt": "a red-haired woman in a long flowing floral dress walks in through the bar door, the camera dollies backward in front of her, slow motion, strong golden backlight, rose petals swirling around her. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n09",
+   "start": 36.6,
+   "dur": 3.76,
+   "frames": 65,
+   "orig": false,
+   "src": "img/59.png",
+   "prompt": "fashion portrait of a red-haired woman with flowers in her hair, a soft wind blows her long hair, pink rose petals fly past the camera, she lifts her chin and gives a confident half smile, slow push-in. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n10",
+   "start": 40.36,
+   "dur": 3.53,
+   "frames": 61,
+   "orig": false,
+   "src": 37.0,
+   "prompt": "extreme close-up, a man slowly lowers his aviator sunglasses with one finger and stares, the camera pushes in on his eyes. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n11",
+   "start": 43.89,
+   "dur": 1.51,
+   "frames": 33,
+   "orig": false,
+   "src": 38.8,
+   "prompt": "extreme close-up of a curly-haired man staring wide-eyed, his jaw drops and the cigarette falls from his lips in slow motion. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n12",
+   "start": 45.4,
+   "dur": 2.94,
+   "frames": 49,
+   "orig": false,
+   "src": 42.0,
+   "prompt": "the red-haired woman in a floral dress reaches the bar counter and talks softly, the camera arcs slowly around her, the old barman watches from behind the counter. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n13",
+   "start": 48.34,
+   "dur": 3.28,
+   "frames": 57,
+   "orig": false,
+   "src": 44.5,
+   "prompt": "close-up of the red-haired woman opening a seashell powder compact and speaking softly, slow rack focus from her hands to her face, golden window light. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n14",
+   "start": 51.62,
+   "dur": 3.09,
+   "frames": 53,
+   "orig": false,
+   "src": "img/55.png",
+   "prompt": "slow dolly-in across the sunlit bar: the woman powders her cheek at the counter while the two men at the table by the jukebox stare at her, the barman watches. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n15",
+   "start": 54.71,
+   "dur": 2.76,
+   "frames": 49,
+   "orig": false,
+   "src": 54.0,
+   "prompt": "close-up of the old barman with glasses, he slowly reaches under the counter and lifts a double-barrel shotgun into frame, the camera tilts up with it. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n16",
+   "start": 57.47,
+   "dur": 3.88,
+   "frames": 65,
+   "orig": false,
+   "src": 57.0,
+   "prompt": "two men across a small table point revolvers at each other, the curly-haired man talks with a crooked smile, slow low-angle orbit around the table, light beams through the blinds. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n17",
+   "start": 61.35,
+   "dur": 1.69,
+   "frames": 33,
+   "orig": false,
+   "src": "img/58.png",
+   "prompt": "fast push-in on a frozen Mexican standoff in the sunlit bar: the barman aims a shotgun, the two men aim revolvers, the woman sits calmly at the counter. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n18",
+   "start": 63.04,
+   "dur": 1.63,
+   "frames": 33,
+   "orig": false,
+   "src": "img/54.png",
+   "prompt": "top-down overhead shot slowly rotating above the standoff in the bar, stripes of sunlight on the floor, nobody moves. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n19",
+   "start": 64.67,
+   "dur": 2.83,
+   "frames": 49,
+   "orig": false,
+   "src": 66.5,
+   "prompt": "close-up of the red-haired woman holding a seashell compact, she counts softly, a revolver pointed in the blurred background, slow push-in. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n20",
+   "start": 67.5,
+   "dur": 0.79,
+   "frames": 33,
+   "orig": false,
+   "src": 62.8,
+   "prompt": "extreme close-up of a man's eyes, a drop of sweat runs down his forehead. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n21",
+   "start": 68.29,
+   "dur": 0.7,
+   "frames": 33,
+   "orig": false,
+   "src": 64.0,
+   "prompt": "extreme close-up of aviator sunglasses reflecting the bar, the camera creeps closer. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n22",
+   "start": 68.99,
+   "dur": 2.53,
+   "frames": 45,
+   "orig": false,
+   "src": 70.5,
+   "prompt": "close-up of the red-haired woman with a seashell compact, she says one word, a revolver pointed in the blurred background, the camera slowly circles. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n23",
+   "start": 71.52,
+   "dur": 0.76,
+   "frames": 33,
+   "orig": false,
+   "src": 71.3,
+   "prompt": "extreme close-up of a finger slowly squeezing the trigger of a revolver. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n24",
+   "start": 72.28,
+   "dur": 1.81,
+   "frames": 33,
+   "orig": false,
+   "src": 73.0,
+   "prompt": "macro shot, a single drop falls in slow motion onto red rose petals on the marble floor and splashes, shallow depth of field. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n25",
+   "start": 74.09,
+   "dur": 1.68,
+   "frames": 33,
+   "orig": false,
+   "src": 74.8,
+   "prompt": "close-up of the red-haired woman with flowers in her hair, she smiles and says one word, golden light. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n26",
+   "start": 75.77,
+   "dur": 4.73,
+   "frames": 77,
+   "orig": false,
+   "src": 76.0,
+   "prompt": "slow motion bullet-time: the camera orbits half way around the bar as the barman and the two men fire their guns and instead of bullets huge clouds of pink rose petals burst out and fill the air, the woman sits calmly at the counter. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n27",
+   "start": 80.5,
+   "dur": 3.72,
+   "frames": 61,
+   "orig": false,
+   "src": 81.0,
+   "prompt": "the two stunned men at the table holding revolvers, pink rose petals raining down on them and stuck in their hair, the camera cranes slowly up and back, slow motion. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n28",
+   "start": 84.22,
+   "dur": 1.03,
+   "frames": 33,
+   "orig": false,
+   "src": 84.0,
+   "prompt": "close-up of the red-haired woman looking down at her compact and smiling serenely as rose petals float around her. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n29",
+   "start": 85.25,
+   "dur": 0.417,
+   "frames": 33,
+   "orig": true,
+   "src": "orig",
+   "prompt": null
+  },
+  {
+   "id": "n30",
+   "start": 85.667,
+   "dur": 3.843,
+   "frames": 65,
+   "orig": false,
+   "src": 87.5,
+   "prompt": "macro close-up on the bar counter, the barman's hand opens and drops brass bullets one by one into an empty shot glass, they bounce and clink, slow motion, slow dolly across. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n31",
+   "start": 89.51,
+   "dur": 4.93,
+   "frames": 81,
+   "orig": false,
+   "src": "img/56.png",
+   "prompt": "the cheerful old barman ties his apron and talks kindly to the red-haired woman leaning on the counter, she smiles, rose petals drifting, slow arc around them. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n32",
+   "start": 94.44,
+   "dur": 4.73,
+   "frames": 77,
+   "orig": false,
+   "src": 95.0,
+   "prompt": "from behind two seated men covered in rose petals, the red-haired woman in a floral dress walks out through the bright open door into the golden sunlight and disappears, slow push-in between the men. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n33",
+   "start": 99.17,
+   "dur": 4.0,
+   "frames": 65,
+   "orig": false,
+   "src": 100.0,
+   "prompt": "tracking shot moving alongside a red 1960s convertible on the Lungarno at sunset, rose petals blowing in the wind, Ponte Vecchio in the background. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n34",
+   "start": 103.17,
+   "dur": 3.2,
+   "frames": 53,
+   "orig": false,
+   "src": "img/57.png",
+   "prompt": "slow dolly-in on two deflated men sitting side by side at a small table, covered in rose petals, the curly-haired man mutters a word, golden light. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n35",
+   "start": 106.37,
+   "dur": 2.97,
+   "frames": 49,
+   "orig": false,
+   "src": 108.0,
+   "prompt": "wide shot of the bar, the man in the red leather jacket and aviators answers with one word and both men lift their espresso cups, the camera slowly pulls back. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n36",
+   "start": 109.34,
+   "dur": 4.28,
+   "frames": 73,
+   "orig": false,
+   "src": 111.0,
+   "prompt": "close-up of the red-haired woman driving a convertible, wind blowing her long hair, she slides on big 1970s tinted sunglasses and smiles, the camera tracks with the car. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n37",
+   "start": 113.62,
+   "dur": 4.63,
+   "frames": 77,
+   "orig": false,
+   "src": 100.0,
+   "prompt": "the red convertible drives away along the Lungarno into the sunset, the camera cranes up high, rose petals swirling, Ponte Vecchio glowing. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic, consistent faces"
+  },
+  {
+   "id": "n38",
+   "start": 118.25,
+   "dur": 0.583,
+   "frames": 33,
+   "orig": true,
+   "src": "orig",
+   "prompt": null
+  }
+ ],
+ "cartelli": [
+  {
+   "text": "Firenze, 1975.",
+   "start": 8.2,
+   "end": 11.6,
+   "x": 108,
+   "y": 688,
+   "size": 44,
+   "font": "SpecialElite",
+   "shadow": true
+  },
+  {
+   "text": "ZEFFIRO",
+   "start": 17.3,
+   "end": 20.6,
+   "x": 110,
+   "y": 620,
+   "size": 120,
+   "font": "Anton",
+   "color": "0xF5C518",
+   "shadow": true
+  },
+  {
+   "text": "MERCURIO",
+   "start": 21.3,
+   "end": 23.9,
+   "x": 110,
+   "y": 620,
+   "size": 120,
+   "font": "Anton",
+   "color": "0xF5C518",
+   "shadow": true
+  },
+  {
+   "text": "SANDRO",
+   "start": 28.4,
+   "end": 31.6,
+   "x": "w-text_w-110",
+   "y": 620,
+   "size": 120,
+   "font": "Anton",
+   "color": "0xF5C518",
+   "shadow": true
+  },
+  {
+   "text": "FLORA",
+   "start": 37.0,
+   "end": 40.1,
+   "x": "w-text_w-110",
+   "y": 620,
+   "size": 140,
+   "font": "Anton",
+   "color": "0xF5C518",
+   "shadow": true
+  },
+  {
+   "text": "FINE",
+   "start": 114.9,
+   "end": 118.25,
+   "x": "(w-text_w)/2",
+   "y": "(h-text_h)/2",
+   "size": 180,
+   "font": "Anton",
+   "color": "0xF5C518",
+   "shadow": true
+  }
+ ]
+}

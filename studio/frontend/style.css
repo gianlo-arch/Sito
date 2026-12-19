@@ -96,3 +96,4 @@ input[type=range] { padding: 0; accent-color: var(--accent); border: 0; backgrou
 .shot .acts label { display: flex; gap: 4px; align-items: center; margin-left: auto; }
 .shot .acts input { width: auto; }
 .regia .viewer video { max-height: 70vh; width: 100%; background: #000; display: block; }
+.rg-tempo{margin:.2rem 0 .6rem;font-size:.85rem;opacity:.75;min-height:1em}

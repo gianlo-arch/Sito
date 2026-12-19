@@ -90,16 +90,48 @@ setInterval(async () => {
   if (changed) rgRender();
 }, 3000);
 
+async function rgAudio() {
+  const a = R("#rgAudio").files[0];
+  if (!a) return rg.video;
+  if (rg.audioFile !== a) { rg.audioFile = a; rg.audio = await rgUpload(a); }
+  return rg.audio;
+}
+
+// taglia a ritmo: ogni confine tra shot va sul battito o sull'attacco più vicino della musica
+R("#rgRitmo").addEventListener("click", async () => {
+  rgErr("");
+  if (!rg.shots.length) return rgErr("Prima trova gli shot.");
+  try {
+    let t = 0;
+    const cuts = rg.shots.slice(0, -1).map((s) => (t += s.dur));
+    const b = await api("/api/beats", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ audio: await rgAudio(), cuts, tolerance: 0.4 }),
+    });
+    const fine = rg.shots.reduce((a, s) => a + s.dur, 0);
+    const conf = [0, ...b.cuts, fine];
+    rg.shots.forEach((s, i) => { s.dur = Math.max(0.3, +(conf[i + 1] - conf[i]).toFixed(3)); });
+    R("#rgTempo").textContent = `♩ ${b.tempo} BPM · ${b.onsets.length} attacchi · tagli agganciati`;
+    rgRender();
+  } catch (e) { rgErr(e.message); }
+});
+
 R("#rgMonta").addEventListener("click", async () => {
   rgErr("");
   const segments = rg.shots.map((s) =>
     s.use && s.video_url ? { job: s.job, dur: s.dur } : { upload: rg.video, start: s.start, dur: s.dur });
+  // più didascalie separate da ";" — testo · inizio · fine [· font · colore]
   const captions = [];
-  const d = R("#rgDidascalia").value.split("·").map((x) => x.trim());
-  if (d[0] && d.length === 3) captions.push({ text: d[0], start: +d[1], end: +d[2] });
+  for (const riga of R("#rgDidascalia").value.split(";")) {
+    const d = riga.split("·").map((x) => x.trim());
+    if (!d[0] || d.length < 3) continue;
+    const c = { text: d[0], start: +d[1], end: +d[2], shadow: true };
+    if (d[3]) { c.font = d[3]; c.size = 96; c.x = "(w-text_w)/2"; c.y = "h*0.70"; }
+    if (d[4]) c.color = d[4];
+    captions.push(c);
+  }
   try {
-    const a = R("#rgAudio").files[0];
-    const audio = a ? await rgUpload(a) : rg.video;
+    const audio = await rgAudio();
     let m = await api("/api/montage", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ segments, audio, captions, width: 1920, height: Math.round(1920 * rg.size[1] / rg.size[0] / 2) * 2 }),

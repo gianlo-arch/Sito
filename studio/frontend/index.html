@@ -100,7 +100,8 @@
       <label class="field"><span>Passi (LoRA Lightning)</span><input type="number" id="rgPassi" value="6" min="4" max="12"></label>
       <button class="go" type="button" id="rgGeneraTutti">Genera tutti gli shot</button>
       <label class="field"><span>Colonna sonora (.mp3/.wav/.mp4, facoltativa)</span><input type="file" id="rgAudio" accept="audio/*,video/mp4"></label>
-      <label class="field"><span>Didascalia (testo · inizio · fine)</span><input id="rgDidascalia" placeholder="Firenze, 1975. · 9 · 13.2"></label>
+      <button class="go" type="button" id="rgRitmo">Taglia a ritmo della musica</button><p class="rg-tempo" id="rgTempo"></p>
+      <label class="field"><span>Didascalie e cartelli (testo · inizio · fine [· font · colore], separati da ;)</span><input id="rgDidascalia" placeholder="Firenze, 1975. · 9 · 13.2 ; ZEFFIRO · 17 · 20 · Anton · 0xF5C518"></label>
       <button class="go" type="button" id="rgMonta">Monta il film</button>
     </div>
     <div class="viewer hidden" id="rgFilm"></div>

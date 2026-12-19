@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from engine import MOCK, OUTPUT_DIR, UPLOAD_DIR, Engine, Job
 from presets import MODELS, public_catalog
-from regia import Montaggio, Regia, rileva_shot
+from regia import FONT_DIR, Montaggio, Regia, aggancia, battute, rileva_shot
 
 app = FastAPI(title="Vortice Studio", version="1.0")
 engine = Engine()
@@ -129,12 +129,33 @@ def shots(req: ShotsRequest):
     return {"shots": out}
 
 
+class BeatsRequest(BaseModel):
+    audio: str                       # upload con la colonna sonora
+    cuts: list[float] = Field(default_factory=list, max_length=500)  # tagli da agganciare al ritmo
+    tolerance: float = Field(0.35, ge=0, le=2)
+
+
+@app.post("/api/beats")
+def beats(req: BeatsRequest):
+    """Tempo, battiti e attacchi forti della musica; i tagli proposti agganciati al ritmo."""
+    b = battute(_upload_path(req.audio))
+    if req.cuts:
+        b["cuts"] = aggancia(req.cuts, sorted(set(b["onsets"]) | set(b["beats"])), req.tolerance)
+    return b
+
+
+@app.get("/api/fonts")
+def fonts():
+    return {"fonts": sorted(f.stem.split("-")[0] for f in FONT_DIR.glob("*.ttf"))}
+
+
 class Segment(BaseModel):
     job: str | None = None      # clip generata da Vortice
     upload: str | None = None   # oppure tratto di un video caricato
     start: float = Field(0, ge=0)
     dur: float = Field(gt=0, le=600)
     interp: bool | None = None  # interpola al fps finale (predefinito: sì per le clip Wan a 16 fps)
+    speed: float = Field(1.0, ge=0.25, le=4)  # < 1 = ralenti
 
 
 class Caption(BaseModel):
@@ -144,6 +165,9 @@ class Caption(BaseModel):
     x: int | str = 100
     y: int | str = "h-120"
     size: int = Field(44, ge=8, le=200)
+    font: str | None = Field(None, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")  # font di backend/fonts
+    color: str | None = Field(None, max_length=20, pattern=r"^(0x[0-9A-Fa-f]{6,8}|[a-z]+)$")
+    shadow: bool = False
 
 
 class MontageRequest(BaseModel):
@@ -170,7 +194,7 @@ def montage(req: MontageRequest):
         else:
             raise HTTPException(400, "Ogni segmento richiede job o upload")
         segs.append({"video": str(src), "start": s.start, "dur": s.dur,
-                     "interp": interp if s.interp is None else s.interp})
+                     "interp": interp if s.interp is None else s.interp, "speed": s.speed})
     audio = str(_upload_path(req.audio)) if req.audio else None
     m = regia.monta(Montaggio(segs, req.width - req.width % 2, req.height - req.height % 2, req.fps, audio,
                               [c.model_dump() for c in req.captions]))

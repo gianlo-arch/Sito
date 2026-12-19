@@ -16,17 +16,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rivisto"); ap.add_argument("audio"); ap.add_argument("uscita")
     ap.add_argument("--server", default="http://localhost:7860")
+    ap.add_argument("--piano", default="piano.json")
     a = ap.parse_args()
+    piano = json.loads((HERE / a.piano).read_text())
+    seg = piano["segmenti"] if isinstance(piano, dict) else piano
+    cartelli = piano.get("cartelli") if isinstance(piano, dict) else None
     riv, aud = upload(a.server, a.rivisto), upload(a.server, a.audio)
     segs = []
-    for s in json.loads((HERE / "piano.json").read_text()):
+    for s in seg:
         if s["orig"]:
             segs.append(dict(upload=riv, start=s["start"], dur=s["dur"]))
         else:
             segs.append(dict(upload=upload(a.server, HERE / "clips" / f"{s['id']}.mp4"), dur=s["dur"], interp=True))
     m = api(a.server, "/api/montage", dict(
         segments=segs, audio=aud, width=1920, height=822, fps=24,
-        captions=[dict(text="Firenze, 1975.", start=9.0, end=13.2, x=108, y=688, size=44)]))
+        captions=cartelli or [dict(text="Firenze, 1975.", start=9.0, end=13.2, x=108, y=688, size=44)]))
     while m["status"] in ("queued", "running"):
         print(f"\r  montaggio {m['progress'] * 100:5.1f}%", end="", flush=True)
         time.sleep(3)
