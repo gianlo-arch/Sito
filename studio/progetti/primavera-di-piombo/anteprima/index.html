@@ -18,6 +18,7 @@ h1{font:400 clamp(40px,8vw,84px)/1.05 Anton,Impact,sans-serif;color:var(--sun);m
 main{max-width:1240px;margin:0 auto;padding:16px}
 .screen{background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #2a2118,0 30px 80px #000c}
 video{display:block;width:100%;height:auto;background:#000}
+video::cue{font-family:"Special Elite",monospace;background:#000a;color:#fff4d6}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin:28px 0 40px}
 .info h2{font:400 20px/1.2 Anton,Impact,sans-serif;color:var(--sun);margin:0 0 6px;letter-spacing:.02em}
 .info p{margin:0;color:var(--ink);font-style:italic}
@@ -33,7 +34,9 @@ footer{border-top:1px solid #2a2118;padding:16px;text-align:center;color:var(--d
 </header>
 <main>
   <div class="screen">
-    <video src="primavera_di_piombo.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video>
+    <video src="primavera_di_piombo.mp4" poster="poster.jpg" controls playsinline preload="metadata">
+      <track kind="subtitles" src="sottotitoli.vtt" srclang="it" label="Italiano" default>
+    </video>
   </div>
   <section class="info">
     <div>
@@ -42,14 +45,14 @@ footer{border-top:1px solid #2a2118;padding:16px;text-align:center;color:var(--d
     </div>
     <div>
       <h2>Personaggi</h2>
-      <p class="cast"><span><b>Zeffiro</b> il chiacchierone</span><span><b>Mercurio</b> l'uomo con gli occhiali</span><span><b>Sandro</b> il barista</span><span><b>Flora</b></span></p>
+      <p class="cast"><span><b>Zeffiro</b> il chiacchierone</span><span><b>Mercurio</b> l'uomo con gli occhiali</span><span><b>Sandro</b> il barista</span><span><b>Flora</b> la donna con le perle</span></p>
     </div>
     <div>
       <h2>Come è fatto</h2>
-      <p>Scena e inquadrature costruite in Blender per la continuità; immagini generate con Vortice Studio (Wan 2.1 VACE 14B guidato dalla profondità, ritratti con Qwen-Image), tutti modelli open source. Musica e montaggio originali.</p>
+      <p>Il montaggio rivisto su Higgsfield, ora con le voci: quindici battute in italiano messe al loro tempo, con la musica che si abbassa sotto i dialoghi. Zeffiro parla con la sua voce originale; Mercurio, Flora e Sandro hanno ciascuno una voce propria. Sottotitoli attivabili dal lettore.</p>
     </div>
   </section>
 </main>
-<footer>Un corto realizzato con Vortice Studio</footer>
+<footer>Primavera di piombo · versione con dialoghi</footer>
 </body>
 </html>
