@@ -70,13 +70,17 @@ def fake_clip(shot, n):
        "-frames:v", n, "-c:v", "libx264", "-pix_fmt", "yuv420p", out)
 
 
+INTERP = "blend"
+
+
 def seg_from_clip(src, offset, dur, out, freeze_last=0.0):
     """Clip Wan → 30 fps interpolati, ritaglio 2,35:1, 1920×818."""
     clip_d = probe_dur(src)
     use = dur - freeze_last
     stretch = max(1.0, use / max(0.1, clip_d - offset))     # se la clip è corta la rallenta un poco
     vf = (f"trim=start={offset:.3f},setpts=(PTS-STARTPTS)*{stretch:.4f},"
-          f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
+          + (f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1," if INTERP == "mci"
+             else f"framerate=fps={FPS}:interp_start=0:interp_end=255:scene=100,") +
           f"crop=iw:iw/2.35,scale={W}:{IH}:flags=lanczos,setsar=1")
     if freeze_last:
         vf += f",tpad=stop_mode=clone:stop_duration={freeze_last + 0.2:.3f}"
@@ -131,7 +135,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Battuta,Playfair Display,52,&H00F2F2F0,&H000000FF,&H00101010,&H64000000,0,1,0,0,100,100,0.5,0,1,1.6,1.2,2,120,120,62,1
+Style: Battuta,Playfair Display,60,&H00F2F2F0,&H000000FF,&H00101010,&H64000000,0,1,0,0,100,100,0.5,0,1,1.6,1.2,2,120,120,62,1
 Style: Chi,Playfair Display,30,&H0000C8FF,&H000000FF,&H00101010,&H64000000,0,1,0,0,100,100,3,0,1,1,1,2,120,120,124,1
 Style: Macchina,Special Elite,58,&H00E6F0F5,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,2,0,1,1.4,1.5,1,140,120,{H - IH + (H - IH) // 2 + 40},1
 
@@ -141,7 +145,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = []
     for t0, t1, who, text in SB["lines"]:
         ev.append(f"Dialogue: 0,{ass_time(t0)},{ass_time(t1)},Battuta,,0,0,0,,{{\\fad(120,160)}}{text}")
-        ev.append(f"Dialogue: 0,{ass_time(t0)},{ass_time(t1)},Chi,,0,0,0,,{{\\fad(120,160)}}{who}")
     cap = "Firenze, 1975."
     t = 7.4
     for i in range(1, len(cap) + 1):
@@ -156,11 +159,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--finto", action="store_true")
     ap.add_argument("--web", action="store_true")
+    ap.add_argument("--riusa", action="store_true", help="riusa i segmenti già montati, rifà solo look/sottotitoli/audio")
+    ap.add_argument("--interp", choices=["blend", "mci"], default="blend",
+                    help="16→30 fps: blend (veloce) o mci (interpolazione di movimento, molto più lenta)")
     a = ap.parse_args()
+    global INTERP
+    INTERP = a.interp
     fnt = fonts()
-    shutil.rmtree(WORK, ignore_errors=True)
-    WORK.mkdir()
+    if not (a.riusa and (WORK / "grezzo.mp4").exists()):
+        shutil.rmtree(WORK, ignore_errors=True)
+        WORK.mkdir()
+        build_segments(a, fnt)
+    finish(a)
 
+
+def build_segments(a, fnt):
     segs = []
     for k, s in enumerate(SB["shots"]):
         dur = round(s["t1"] - s["t0"], 3)
@@ -191,16 +204,20 @@ def main():
     lst.write_text("".join(f"file '{p.name}'\n" for p in segs))
     ff("-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", WORK / "grezzo.mp4")
 
+
+def finish(a):
+
     subtitles(WORK / "sottotitoli.ass")
     audio = HERE / "audio.wav"
     if not audio.exists():
         sh("python3", HERE / "colonna_sonora.py", "--out", audio)
     look = (
-        # tremolio del quadro (±2 px), flicker di esposizione, halation sulle luci, grana 35 mm, vignettatura
+        # tremolio del quadro (±2 px), flicker di esposizione, halation sulle luci (in RGB),
+        # grana 35 mm solo sulla luminanza, vignettatura
         f"crop={W - 8}:{IH - 6}:4+2*sin(n*1.7):3+1.5*sin(n*2.3),scale={W}:{IH},"
-        "eq=brightness='0.012*sin(n*0.9)+0.008*sin(n*2.7)':eval=frame,"
+        "eq=brightness='0.012*sin(n*0.9)+0.008*sin(n*2.7)':eval=frame,format=gbrp,"
         "split[a][b];[b]curves=all='0/0 0.72/0 1/1',gblur=sigma=22[h];[a][h]blend=all_mode=screen:all_opacity=0.35,"
-        "noise=alls=9:allf=t+u,vignette=angle=PI/4.6,"
+        "format=yuv420p,noise=c0s=10:c0f=t+u,vignette=angle=PI/4.6,"
         f"pad={W}:{H}:0:{(H - IH) // 2}:black,"
         f"subtitles={WORK / 'sottotitoli.ass'}:fontsdir={FONTS}"
     )
@@ -212,7 +229,7 @@ def main():
     if a.web:
         web = HERE / "primavera_di_piombo_web.mp4"
         ff("-i", final, "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", web)
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-t", "118.8", "-movflags", "+faststart", web)
         print(f"{web}: {probe_dur(web):.3f} s, {web.stat().st_size / 1e6:.1f} MB")
 
 
