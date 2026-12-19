@@ -7,7 +7,7 @@ CTRL=$(python3 -c "import json;print(' '.join(s['id'] for s in json.load(open('s
 NOCTRL=$(python3 -c "import json;print(','.join(s['id'] for s in json.load(open('shots.json'))['shots'] if s['kind']=='gen' and not s['control']))")
 G=("" "" ""); i=0
 for s in $CTRL; do G[$((i%3))]="${G[$((i%3))]},$s"; i=$((i+1)); done
-for k in 0 1 2; do
+[ -z "$NO_BLENDER" ] && for k in 0 1 2; do
   nohup /workspace/bvenv/bin/python blender_scene.py --depth-only --samples 1 --res 640x360 --gpu --shots "${G[$k]#,}" > $L/blender$k.log 2>&1 &
 done
 python3 -u produci.py --solo "$NOCTRL"

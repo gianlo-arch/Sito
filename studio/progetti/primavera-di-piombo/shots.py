@@ -9,19 +9,18 @@ FPS = 16          # frequenza nativa di Wan
 DURATION = 118.8
 
 STYLE = (
-    "painterly hand-painted animated feature film for adults, European auteur animation, "
-    "realistic human proportions and anatomy, mature realistic faces with natural small eyes, "
-    "fine sinuous ink contour lines with variable width over gouache and oil-paint textures, "
-    "cinematic chiaroscuro lighting, sun blades through the window with floating dust, "
-    "warm amber palette with saturated reds and yellows, 35mm anamorphic film still, film grain, "
-    "halation on highlights, vignette, 1970s Italian noir, Florence 1975"
+    "live-action cinematic film still, photorealistic, shot on 35mm anamorphic Kodak film, "
+    "real actors, natural skin texture, 1970s Italian crime film, Spaghetti-western framing, "
+    "dramatic chiaroscuro, sun blades through the window with floating dust, shallow depth of field, "
+    "warm amber color grade with saturated reds and yellows, film grain, halation on highlights, "
+    "anamorphic lens flare, vignette, Florence 1975"
 )
 NEGATIVE = (
-    "anime, manga, chibi, big eyes, cel shading, cartoon, comic book, caricature, exaggerated features, "
-    "big nose, thick black outlines, flat colors, children's illustration, cute, kawaii, "
+    "anime, manga, cartoon, animation, illustration, drawing, painting, comic book, caricature, cel shading, "
+    "3d render, cgi, video game, plastic skin, doll, wax figure, oversaturated, "
     "text, subtitles, letters, captions, watermark, logo, signature, blurry, low quality, "
     "deformed face, asymmetric eyes, extra fingers, bad hands, fused fingers, extra limbs, "
-    "modern objects, smartphone, 3d render, cgi, plastic, static image, jpeg artifacts, child drawing"
+    "modern objects, smartphone, static image, jpeg artifacts"
 )
 
 CHAR = {
