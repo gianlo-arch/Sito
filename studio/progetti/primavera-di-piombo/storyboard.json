@@ -1,0 +1,61 @@
+{
+  "titolo": "Primavera di piombo",
+  "logline": "Milano, aprile 1977. Elena, studentessa e fotografa, attraversa una città sospesa tra cortei, paura e desiderio di normalità, e deve scegliere se consegnare un rullino che potrebbe cambiare tutto.",
+  "modello": "wan2.1-t2v-1.3b",
+  "formato": "16:9",
+  "stile_globale": "1977 Milan, Italian political drama film, shot on 16mm Kodak film, visible grain, muted desaturated colors, overcast spring light, period-accurate cars and clothing",
+  "personaggio": "Elena, a 22-year-old Italian woman with short dark curly hair, beige trench coat, brown corduroy trousers, a vintage 35mm camera around her neck",
+  "negativo": "modern cars, smartphones, modern buildings, bright saturated colors, text, watermark, blurry, deformed hands, extra fingers, low quality",
+  "scene": [
+    {
+      "n": 1, "titolo": "Alba sulla città",
+      "prompt": "Wide establishing shot of Milan rooftops at dawn in spring, grey sky, chimneys and TV antennas, pigeons taking flight, a church bell tower in the distance",
+      "camera": "crane_down", "stile": "none", "secondi": 5
+    },
+    {
+      "n": 2, "titolo": "La camera oscura",
+      "prompt": "{personaggio} in a tiny darkroom lit by red safelight, gently rocking a developing tray, a black and white photograph slowly appearing, her face tense and focused",
+      "camera": "dolly_in", "stile": "none", "secondi": 5
+    },
+    {
+      "n": 3, "titolo": "Il tram",
+      "prompt": "{personaggio} sitting by the window of an old orange Milan tram, rain streaks on the glass, she holds a small film canister tightly in her fist, city passing by outside",
+      "camera": "tracking", "stile": "none", "secondi": 5
+    },
+    {
+      "n": 4, "titolo": "Il corteo",
+      "prompt": "A large crowd of students marching down a wide city street holding handmade banners without readable text, raised fists, smoke from flares drifting, {personaggio} photographing from the sidewalk",
+      "camera": "handheld", "stile": "documentary", "secondi": 5
+    },
+    {
+      "n": 5, "titolo": "Le sirene",
+      "prompt": "Blue police lights flashing against wet cobblestones, people running and scattering in a narrow street, a dropped newspaper blowing in the wind",
+      "camera": "low_angle", "stile": "none", "secondi": 4
+    },
+    {
+      "n": 6, "titolo": "Il portone",
+      "prompt": "{personaggio} hiding in a dim courtyard doorway of an old apartment building, breathing hard, pressing her back against the wall, shadows of running people passing outside",
+      "camera": "static", "stile": "noir", "secondi": 5
+    },
+    {
+      "n": 7, "titolo": "La tipografia",
+      "prompt": "An underground printing shop with a clattering offset printing press, stacks of paper, a bald older man in an ink-stained apron looking at {personaggio} with suspicion under a hanging bulb",
+      "camera": "orbit", "stile": "none", "secondi": 5
+    },
+    {
+      "n": 8, "titolo": "La scelta",
+      "prompt": "Extreme close-up of {personaggio}'s hand hovering over a film canister on a wooden table, then slowly pulling it back, dust floating in a beam of light",
+      "camera": "dolly_in", "stile": "none", "secondi": 4
+    },
+    {
+      "n": 9, "titolo": "Il parco",
+      "prompt": "{personaggio} walking alone through a park with cherry trees in full bloom, pink petals falling slowly, children playing in the background, the first sun breaking through clouds",
+      "camera": "tracking", "stile": "golden_hour", "secondi": 5
+    },
+    {
+      "n": 10, "titolo": "Il rullino nel Naviglio",
+      "prompt": "{personaggio} standing on a stone bridge over a Milan canal at sunset, she opens her hand and lets a film canister fall into the water, ripples spreading, she looks up at the sky",
+      "camera": "crane_up", "stile": "golden_hour", "secondi": 6
+    }
+  ]
+}
