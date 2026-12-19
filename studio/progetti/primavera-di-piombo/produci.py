@@ -97,13 +97,14 @@ def main():
             continue
         n = max(17, round((shot["t1"] - shot["t0"]) * SB["fps"]) + 1)
         n = min(81, ((n - 1 + 3) // 4) * 4 + 1)
-        req = dict(prompt=f"{shot['prompt']}, {SB['style']}", negative=SB["negative"], model=MODEL,
+        where = ", seated inside the café" if shot.get("cscale", 0.85) < 0.85 and shot["id"] != "s45" else ""
+        req = dict(prompt=f"{shot['prompt']}{where}, {SB['style']}", negative=SB["negative"], model=MODEL,
                    num_frames=n, seed=SEED + int(''.join(c for c in shot["id"] if c.isdigit()) or 0),
                    steps=steps, guidance=guidance, fast=fast, aspect="16:9",
                    refs=[ref_ids[r] for r in shot["refs"]][:4])
         if shot["control"]:
             req["control"] = upload(a.server, control_video(shot["id"]))
-            req["conditioning_scale"] = 0.85
+            req["conditioning_scale"] = shot.get("cscale", 0.85)
         t = time.time()
         j = api(a.server, "/api/generate", req)
         j = wait(a.server, j["id"], shot["id"])

@@ -68,9 +68,9 @@ SH = (-4.6, 1.0, 1.66)    # testa di Sandro (dietro il bancone)
 FH = (-3.4, 2.5, 1.50)    # testa di Flora sull'ultimo sgabello
 TABLE = (3.2, 0.5, 0.76)
 
-def S(id, t0, t1, desc, prompt, refs=(), cam=None, control=True, kind="gen", src=None):
+def S(id, t0, t1, desc, prompt, refs=(), cam=None, control=True, kind="gen", src=None, cscale=0.85):
     return dict(id=id, t0=t0, t1=t1, desc=desc, prompt=prompt, refs=list(refs), cam=cam,
-                control=control, kind=kind, src=src)
+                control=control, kind=kind, src=src, cscale=cscale)
 
 def C(loc0, target0, lens, loc1=None, target1=None, roll0=0.0, roll1=0.0, lens1=None):
     return dict(loc0=loc0, loc1=loc1 or loc0, target0=target0, target1=target1 or target0,
@@ -91,23 +91,23 @@ SHOTS = [
     S("s04", 10.0, 12.0, "PP Zeffiro che fuma, juke-box sfocato (bokeh)",
       f"close-up of {CHAR['zeffiro']} smoking, exhaling smoke, sitting at a café table, background out of focus "
       "with pulsing warm bokeh lights of a jukebox", refs=("zeffiro",),
-      cam=C((3.45, 0.75, 1.24), ZH, 85), control=False),
+      cam=C((3.45, 0.75, 1.24), ZH, 85), control=True, cscale=0.5),
     S("s05", 12.0, 14.0, "Controcampo Mercurio impassibile",
       f"close-up of {CHAR['mercurio']}, impassive, motionless, the café reflected in his mirrored lenses",
-      refs=("mercurio",), cam=C((2.95, 0.25, 1.24), MH, 85), control=False),
+      refs=("mercurio",), cam=C((2.95, 0.25, 1.24), MH, 85), control=True, cscale=0.5),
     S("s06", 14.0, 17.3, "Campo medio con Sandro che asciuga un bicchiere sullo sfondo",
       f"medium shot {SET}; the two men at the table in the foreground, in the background behind the counter "
       f"{CHAR['sandro']} slowly drying a glass with a cloth", refs=("zeffiro", "mercurio", "sandro"),
       cam=C((4.6, -1.6, 1.4), (-1.0, 1.4, 1.2), 32)),
     S("s07", 17.3, 20.8, "MPP Zeffiro che parla, fumo",
       f"medium close-up of {CHAR['zeffiro']} talking animatedly with a cigarette between his fingers, smoke",
-      refs=("zeffiro",), cam=C((3.5, 0.8, 1.28), ZH, 65), control=False),
+      refs=("zeffiro",), cam=C((3.5, 0.8, 1.28), ZH, 65), control=True, cscale=0.5),
     S("s08", 20.8, 21.7, "PP Mercurio, riflesso sulle lenti: «Sentiamo.»",
       f"close-up of {CHAR['mercurio']} saying one word, the room reflected in his mirrored lenses",
-      refs=("mercurio",), cam=C((2.9, 0.2, 1.24), MH, 100), control=False),
+      refs=("mercurio",), cam=C((2.9, 0.2, 1.24), MH, 100), control=True, cscale=0.5),
     S("s09", 21.7, 24.4, "Zeffiro sorride, «Il Cavaliere Solitario…», fumo",
       f"close-up of {CHAR['zeffiro']} grinning with self-satisfaction, smoke rising from his cigarette",
-      refs=("zeffiro",), cam=C((2.9, 0.8, 1.22), ZH, 75), control=False),
+      refs=("zeffiro",), cam=C((2.9, 0.8, 1.22), ZH, 75), control=True, cscale=0.5),
     S("s10", 24.4, 27.5, "Quinta di spalle su Zeffiro, Mercurio ascolta, Sandro sullo sfondo",
       f"over-the-shoulder shot from behind {CHAR['zeffiro']}, facing {CHAR['mercurio']} who listens at the table, "
       f"far in the background behind the counter {CHAR['sandro']}; {SET}", refs=("zeffiro", "mercurio", "sandro"),
@@ -115,20 +115,20 @@ SHOTS = [
     S("s11", 27.5, 31.0, "MPP Sandro che asciuga un bicchiere: il compare. Push-in lento.",
       f"medium close-up of {CHAR['sandro']} behind the bar counter drying a glass with a white cloth, "
       "unnoticed, mirrors and bottles behind him, slow push-in", refs=("sandro",),
-      cam=C((-2.6, 1.0, 1.6), SH, 60, loc1=(-3.0, 1.0, 1.62)), control=False),
+      cam=C((-2.6, 1.0, 1.6), SH, 60, loc1=(-3.0, 1.0, 1.62)), control=True, cscale=0.5),
     S("s12", 31.0, 32.5, "PP Zeffiro che sorride con la sigaretta",
       f"close-up of {CHAR['zeffiro']} smiling with a cigarette in his lips", refs=("zeffiro",),
-      cam=C((3.5, 0.75, 1.24), ZH, 85), control=False),
+      cam=C((3.5, 0.75, 1.24), ZH, 85), control=True, cscale=0.5),
     S("s13", 32.5, 36.0, "Il vetro della porta si infrange, Flora sulla soglia in controluce",
       f"the glass entrance door of the café shatters inward in slow motion, {CHAR['flora']} stands in the doorway "
       "backlit by the sun, dress and hair blown by the wind, sun flare, papers and rose petals flying, dolly-in",
       refs=("flora",), cam=C((1.2, 0.5, 1.4), (1.5, -3.5, 1.5), 35, loc1=(1.35, -0.6, 1.45))),
     S("s14", 36.0, 37.5, "PPP Mercurio si abbassa gli occhiali con un dito",
       f"extreme close-up of {CHAR['mercurio']} lowering his sunglasses with one finger, eyes revealed",
-      refs=("mercurio",), cam=C((3.05, 0.2, 1.22), MH, 135), control=False),
+      refs=("mercurio",), cam=C((3.05, 0.2, 1.22), MH, 135), control=True, cscale=0.5),
     S("s15", 37.5, 38.8, "PPP Zeffiro occhi sgranati, la sigaretta scivola dalle labbra",
       f"extreme close-up of {CHAR['zeffiro']} eyes wide open in shock, the cigarette slipping from his lips",
-      refs=("zeffiro",), cam=C((3.35, 0.8, 1.22), ZH, 135), control=False),
+      refs=("zeffiro",), cam=C((3.35, 0.8, 1.22), ZH, 135), control=True, cscale=0.5),
     S("s16", 38.8, 41.0, "Ralenti: la sigaretta cade tra le schegge di vetro, scintille",
       "slow motion macro shot of a lit cigarette falling onto a tiled floor among shards of broken glass, "
       "bouncing and rolling, tiny sparks", cam=C((3.0, -0.6, 0.25), (3.1, -0.4, 0.0), 50), control=False),
@@ -165,16 +165,16 @@ SHOTS = [
       "on the floor, very slow rotation", cam=C((3.2, 0.5, 3.0), (3.2, 0.5, 0.0), 35, roll0=0, roll1=3)),
     S("s25", 65.0, 66.5, "PPP Zeffiro: sudore, battito di ciglia",
       f"extreme close-up of {CHAR['zeffiro']}, a drop of sweat on his forehead, he blinks, tense",
-      refs=("zeffiro",), cam=C((3.3, 0.85, 1.22), ZH, 135), control=False),
+      refs=("zeffiro",), cam=C((3.3, 0.85, 1.22), ZH, 135), control=True, cscale=0.5),
     S("s26", 66.5, 68.0, "PPP Mercurio: nelle lenti si riflette la sala, luce rossa",
       f"extreme close-up of {CHAR['mercurio']}, the room and a red light reflected in his mirrored lenses",
-      refs=("mercurio",), cam=C((3.1, 0.15, 1.22), MH, 135), control=False),
+      refs=("mercurio",), cam=C((3.1, 0.15, 1.22), MH, 135), control=True, cscale=0.5),
     S("s27", 68.0, 69.2, "PPP Sandro che prende la mira, baffi",
       f"extreme close-up of {CHAR['sandro']} aiming down a shotgun, one eye squinting, big moustache",
       refs=("sandro",), cam=C((-3.6, 0.7, 1.65), SH, 100), control=False),
     S("s28", 69.2, 70.0, "Flora soffia sulla conchiglia",
       f"close-up of {CHAR['flora']} gently blowing over an open mother-of-pearl seashell, calm smile",
-      refs=("flora",), cam=C((-2.55, 2.3, 1.52), FH, 85), control=False),
+      refs=("flora",), cam=C((-2.55, 2.3, 1.52), FH, 85), control=True, cscale=0.5),
     S("r25", 70.0, 70.6, "Terzo giro: Zeffiro", "", kind="reuse", src=("s25", 0.6)),
     S("r26", 70.6, 71.2, "Terzo giro: Mercurio", "", kind="reuse", src=("s26", 0.6)),
     S("r27", 71.2, 71.8, "Terzo giro: Sandro", "", kind="reuse", src=("s27", 0.4)),
@@ -190,7 +190,7 @@ SHOTS = [
       "splashes", cam=C((0.0, 0.0, 0.15), (0.3, 0.3, 0.0), 50), control=False),
     S("s34", 74.8, 77.0, "PP Flora con la conchiglia: «Tre.»",
       f"close-up of {CHAR['flora']} holding an open seashell full of pearls, she says one word with a sly smile",
-      refs=("flora",), cam=C((-2.5, 2.2, 1.52), FH, 85), control=False),
+      refs=("flora",), cam=C((-2.5, 2.2, 1.52), FH, 85), control=True, cscale=0.5),
     S("s35", 77.0, 80.0, "Tutte le armi sparano: esplode una nuvola di petali di rosa al ralenti",
       f"wide shot {SET}: all the guns fire at once but shoot clouds of red rose petals instead of bullets, a "
       "huge explosion of rose petals in slow motion, muzzle flashes, smoke from the barrels, camera shake",
@@ -202,7 +202,7 @@ SHOTS = [
       cam=C((4.4, 0.5, 1.4), (3.1, 0.5, 1.0), 35)),
     S("s37", 81.8, 83.0, "PP Flora sorride fra i petali in caduta",
       f"close-up of {CHAR['flora']} smiling as red rose petals fall slowly around her", refs=("flora",),
-      cam=C((-2.55, 2.75, 1.52), FH, 75), control=False),
+      cam=C((-2.55, 2.75, 1.52), FH, 75), control=True, cscale=0.5),
     S("black1", 83.0, 86.0, "Stacco a nero nel silenzio", "", kind="black"),
     S("s39", 86.0, 91.0, "Dettaglio: la mano di Sandro lascia cadere le perle in un bicchiere, accanto la doppietta",
       "close-up on a bar counter: an old man's hand lets shining pearls fall one by one into an empty glass, "
@@ -214,7 +214,7 @@ SHOTS = [
       cam=C((-2.2, 1.3, 1.55), (-4.0, 1.9, 1.45), 32)),
     S("s40b", 95.0, 98.5, "Flora intasca le perle",
       f"close shot of {CHAR['flora']} slipping the pearls into her dress pocket and closing the seashell",
-      refs=("flora",), cam=C((-2.6, 2.9, 1.3), (-3.15, 2.5, 1.05), 50), control=False),
+      refs=("flora",), cam=C((-2.6, 2.9, 1.3), (-3.15, 2.5, 1.05), 50), control=True, cscale=0.5),
     S("s41", 98.5, 104.0, "Flora esce dalla porta rotta in controluce nel tramonto; i due di spalle al tavolo",
       f"wide shot {SET}: {CHAR['flora']} walks out through the broken glass door into the sunset light, rose "
       "petals floating in the air, two men seen from behind remain seated at the table",
@@ -234,7 +234,7 @@ SHOTS = [
     S("s45", 115.0, 118.2, "PP Flora in decappottabile: occhialoni, capelli al vento, ride. Fermo immagine.",
       f"close-up of {CHAR['flora']} driving a red convertible, huge 1970s sunglasses, hair blowing in the wind, "
       "sunset light, she smiles then bursts out laughing", refs=("flora",),
-      cam=C((0, 0, 0), (0, 0, 0), 50), control=False),
+      cam=C((0, 0, 0), (0, 0, 0), 50), control=True, cscale=0.5),
     S("black2", 118.2, 118.8, "Nero. Fine.", "", kind="black"),
 ]
 

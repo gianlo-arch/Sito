@@ -143,7 +143,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "title",
@@ -155,7 +156,8 @@
    "cam": null,
    "control": true,
    "kind": "title",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s03",
@@ -195,7 +197,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s04",
@@ -232,9 +235,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s05",
@@ -271,9 +275,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s06",
@@ -314,7 +319,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s07",
@@ -351,9 +357,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s08",
@@ -390,9 +397,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s09",
@@ -429,9 +437,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s10",
@@ -472,7 +481,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s11",
@@ -509,9 +519,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s12",
@@ -548,9 +559,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s13",
@@ -589,7 +601,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s14",
@@ -626,9 +639,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s15",
@@ -665,9 +679,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s16",
@@ -704,7 +719,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s17",
@@ -744,7 +760,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s18",
@@ -783,7 +800,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s19",
@@ -825,7 +843,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s20",
@@ -865,7 +884,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s21",
@@ -904,7 +924,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s22",
@@ -944,7 +965,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s23",
@@ -986,7 +1008,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s24",
@@ -1023,7 +1046,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s25",
@@ -1060,9 +1084,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s26",
@@ -1099,9 +1124,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s27",
@@ -1140,7 +1166,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s28",
@@ -1177,9 +1204,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "r25",
@@ -1194,7 +1222,8 @@
    "src": [
     "s25",
     0.6
-   ]
+   ],
+   "cscale": 0.85
   },
   {
    "id": "r26",
@@ -1209,7 +1238,8 @@
    "src": [
     "s26",
     0.6
-   ]
+   ],
+   "cscale": 0.85
   },
   {
    "id": "r27",
@@ -1224,7 +1254,8 @@
    "src": [
     "s27",
     0.4
-   ]
+   ],
+   "cscale": 0.85
   },
   {
    "id": "s30",
@@ -1261,7 +1292,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "flash",
@@ -1273,7 +1305,8 @@
    "cam": null,
    "control": true,
    "kind": "flash",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s32",
@@ -1310,7 +1343,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s33",
@@ -1347,7 +1381,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s34",
@@ -1384,9 +1419,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s35",
@@ -1428,7 +1464,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s36",
@@ -1468,7 +1505,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s37",
@@ -1505,9 +1543,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "black1",
@@ -1519,7 +1558,8 @@
    "cam": null,
    "control": true,
    "kind": "black",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s39",
@@ -1558,7 +1598,8 @@
    },
    "control": false,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s40",
@@ -1598,7 +1639,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s40b",
@@ -1635,9 +1677,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "s41",
@@ -1676,7 +1719,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s42",
@@ -1715,7 +1759,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s43",
@@ -1755,7 +1800,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s44",
@@ -1792,7 +1838,8 @@
    },
    "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   },
   {
    "id": "s45",
@@ -1829,9 +1876,10 @@
     "roll0": 0.0,
     "roll1": 0.0
    },
-   "control": false,
+   "control": true,
    "kind": "gen",
-   "src": null
+   "src": null,
+   "cscale": 0.5
   },
   {
    "id": "black2",
@@ -1843,7 +1891,8 @@
    "cam": null,
    "control": true,
    "kind": "black",
-   "src": null
+   "src": null,
+   "cscale": 0.85
   }
  ]
 }
