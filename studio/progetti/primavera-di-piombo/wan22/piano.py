@@ -52,6 +52,15 @@ SHOTS = [
     (118.25, 118.833, "orig"),
 ]
 
+# fotogramma di partenza diverso dall'inizio del segmento (lo zoom dal jukebox inventava personaggi)
+FRAME_AT = {"w02a": 9.03}
+PROMPT = {
+    "w02a": "slow gentle dolly-in on a sunlit 1970s Florentine bar: a curly-haired man in a light blue suit gestures with a cigarette while talking to a man in a red leather jacket and aviator sunglasses at a small table by the window, glowing jukebox behind them, the same two men throughout",
+    "w32a": "close-up of the red-haired woman with flowers in her hair, she lowers the seashell compact, looks up and smiles serenely while pink rose petals float slowly around her in the golden light",
+    "w36b": "from behind two seated men covered in rose petals, the red-haired woman in a long floral dress walks out through the open bar door into the bright golden sunlight and disappears, the men do not move, static camera",
+}
+
+
 def segmenti(maxd=5.0):
     out = []
     for n, (a, b, p) in enumerate(SHOTS):
@@ -62,6 +71,11 @@ def segmenti(maxd=5.0):
             fr = max(33, min(81, 4 * math.ceil((e - s) * 16 / 4) + 1))
             out.append(dict(id=f"w{n:02d}{'abc'[j]}", start=round(s, 3), dur=round(e - s, 3), frames=fr,
                             orig=p == "orig", prompt=None if p == "orig" else f"{p}. {S}"))
+            sid = out[-1]["id"]
+            if sid in PROMPT:
+                out[-1]["prompt"] = f"{PROMPT[sid]}. {S}"
+            if sid in FRAME_AT:
+                out[-1]["frame_at"] = FRAME_AT[sid]
     return out
 
 if __name__ == "__main__":

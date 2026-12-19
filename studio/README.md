@@ -14,6 +14,10 @@ nessun servizio esterno: gira sulla tua GPU.
 - 6 modelli Wan selezionabili (da 1.3B per GPU consumer a 2.2 A14B MoE)
 - **LoRA effetti**: carica qualsiasi LoRA Wan da Hugging Face o da disco
 - Coda dei job con avanzamento in tempo reale, libreria, download, riuso dei parametri, seed
+- **Regia**: carica un film o un montaggio, Vortice trova i tagli e prende il fotogramma d'inizio di ogni shot (cancellando le didascalie); ogni shot si rigira con Wan 2.2 A14B Image→Video e il film si rimonta a 24 fps (interpolazione di movimento) con colonna sonora e didascalie, senza deriva audio
+- **Wan 2.2 Lightning**: LoRA a 4–8 passi sui due esperti del modello MoE, circa 1 minuto a clip 1280×544 su H200
+- **Qwen-Image / Qwen-Image-Edit** per fotogrammi chiave e ritratti di riferimento
+- Formato cinema 2,35:1 (1280×544)
 - **Modalità demo** senza GPU (clip segnaposto) per provare l'interfaccia
 
 ## Avvio rapido
@@ -53,6 +57,8 @@ I pesi vengono scaricati da Hugging Face al primo uso di ciascun modello.
 | `VORTICE_MOCK` | auto | `1` = modalità demo |
 | `VORTICE_OFFLOAD` | `0` | `1` = CPU offload del modello |
 | `VORTICE_OUTPUTS` | `studio/outputs` | cartella video e upload |
+| `VORTICE_WAN22_I2V_PATH` | Hugging Face | Wan 2.2 I2V A14B (Diffusers) |
+| `VORTICE_W22_LIGHTNING` | — | cartella della LoRA Wan2.2-Lightning I2V (`high_noise_model` / `low_noise_model`) |
 | `PORT` / `HOST` | `7860` / `0.0.0.0` | indirizzo del server |
 
 ## API
@@ -61,6 +67,8 @@ I pesi vengono scaricati da Hugging Face al primo uso di ciascun modello.
 - `POST /api/upload` — carica immagine (multipart `file`)
 - `POST /api/generate` — `{prompt, model, camera, style, aspect, seconds, steps, guidance, seed, negative, image, lora, lora_scale}`
 - `GET /api/jobs`, `GET /api/jobs/{id}`, `DELETE /api/jobs/{id}`
+- `POST /api/shots` — `{video, threshold, max_dur, width, height, erase:[{start,end,box:[x,y,w,h]}]}` → shot con fotogramma d'inizio
+- `POST /api/montage` — `{segments:[{job|upload, start, dur, interp}], audio, captions:[{text,start,end,x,y,size}], width, height, fps}` · `GET /api/montage/{id}`
 
 ## Struttura
 

@@ -21,7 +21,8 @@
   "dur": 4.584,
   "frames": 77,
   "orig": false,
-  "prompt": "the camera slowly pulls back from the glowing jukebox revealing a sunlit 1970s Florentine bar with green tiles and floral wallpaper; two men sit at a small table by the window: a curly-haired man in a light blue suit gesturing with a cigarette while talking, and a man in a red leather jacket and aviator sunglasses listening; a moustached barman dries a glass behind the counter. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic"
+  "prompt": "slow gentle dolly-in on a sunlit 1970s Florentine bar: a curly-haired man in a light blue suit gestures with a cigarette while talking to a man in a red leather jacket and aviator sunglasses at a small table by the window, glowing jukebox behind them, the same two men throughout. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic",
+  "frame_at": 9.03
  },
  {
   "id": "w02b",
@@ -277,7 +278,7 @@
   "dur": 1.458,
   "frames": 33,
   "orig": false,
-  "prompt": "close-up of the red-haired woman smiling serenely as rose petals float around her. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic"
+  "prompt": "close-up of the red-haired woman with flowers in her hair, she lowers the seashell compact, looks up and smiles serenely while pink rose petals float slowly around her in the golden light. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic"
  },
  {
   "id": "w33a",
@@ -317,7 +318,7 @@
   "dur": 2.562,
   "frames": 45,
   "orig": false,
-  "prompt": "from behind, the two men sit at the table covered in rose petals, while the red-haired woman walks out of the bar door into the bright golden sunlight. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic"
+  "prompt": "from behind two seated men covered in rose petals, the red-haired woman in a long floral dress walks out through the open bar door into the bright golden sunlight and disappears, the men do not move, static camera. 1970s Italian crime film, Florence 1975, shot on 35mm anamorphic film, warm golden backlight, film grain, cinematic, photorealistic"
  },
  {
   "id": "w37a",

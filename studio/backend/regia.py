@@ -51,9 +51,11 @@ def _cancella(img_path: Path, boxes: list[list[int]]):
     m = np.zeros(im.shape[:2], np.uint8)
     for x, y, w, h in boxes:
         m[y:y + h, x:x + w] = 255
-    txt = ((cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) > 150) & (m > 0)).astype(np.uint8) * 255
+    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+    # testo = più chiaro dello sfondo locale (funziona anche con didascalie non bianche)
+    txt = (((g.astype(int) - cv2.medianBlur(g, 31).astype(int)) > 25) & (m > 0)).astype(np.uint8) * 255
     if txt.any():
-        im = cv2.inpaint(im, cv2.dilate(txt, np.ones((9, 9), np.uint8)), 7, cv2.INPAINT_TELEA)
+        im = cv2.inpaint(im, cv2.dilate(txt, np.ones((7, 7), np.uint8)), 9, cv2.INPAINT_TELEA)
         cv2.imwrite(str(img_path), im)
 
 
@@ -112,14 +114,17 @@ def esegui_montaggio(m: Montaggio, out_dir: Path):
     try:
         m.status = "running"
         scale = f"scale={m.width}:{m.height}:flags=lanczos,setsar=1,format=yuv420p"
-        parts = []
+        parts, t_fine = [], 0.0
         for i, s in enumerate(m.segments):
+            # arrotondamento cumulativo: nessuna deriva tra immagine e audio lungo il film
+            n_frames = round((t_fine + s["dur"]) * m.fps) - round(t_fine * m.fps)
+            t_fine += s["dur"]
             o = tmp / f"{i:03d}.mp4"
             vf = (f"minterpolate=fps={m.fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1" if s.get("interp")
                   else f"fps={m.fps}")
             _ff("-ss", str(s.get("start", 0)), "-i", s["video"], "-vf",
-                f"{vf},{scale},tpad=stop_mode=clone:stop_duration=1", "-t", str(s["dur"]), "-an",
-                "-frames:v", str(round(s["dur"] * m.fps)), "-c:v", "libx264", "-crf", "15", "-preset", "medium", str(o))
+                f"{vf},{scale},tpad=stop_mode=clone:stop_duration=1", "-an",
+                "-frames:v", str(n_frames), "-c:v", "libx264", "-crf", "15", "-preset", "medium", str(o))
             parts.append(o)
             m.progress = 0.9 * (i + 1) / len(m.segments)
         (tmp / "lista.txt").write_text("".join(f"file '{p}'\n" for p in parts))
