@@ -1,0 +1,15 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy
+pillow
+imageio
+imageio-ffmpeg
+# Generazione reale con Wan (servono GPU NVIDIA + CUDA)
+torch>=2.4
+diffusers>=0.35
+transformers>=4.45
+accelerate
+peft
+ftfy
+sentencepiece

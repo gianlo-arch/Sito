@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vortice Studio — video AI con Wan open source</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark">◐</span> Vortice <em>studio</em></div>
+    <span id="badge" class="badge"></span>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="panel" autocomplete="off">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-mode="t2v">Testo → Video</button>
+        <button type="button" class="tab" data-mode="i2v">Immagine → Video</button>
+      </div>
+
+      <label class="drop hidden" id="drop">
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <img id="preview" alt="" hidden>
+        <span id="dropText">Trascina un'immagine o clicca per caricarla</span>
+      </label>
+
+      <label class="field">
+        <span>Prompt</span>
+        <textarea id="prompt" rows="4" placeholder="Una volpe rossa che corre nella neve all'alba, fiocchi che volano…" required></textarea>
+      </label>
+
+      <div class="field">
+        <span>Movimento di camera</span>
+        <div id="cameras" class="chips"></div>
+      </div>
+
+      <div class="field">
+        <span>Stile</span>
+        <div id="styles" class="chips"></div>
+      </div>
+
+      <div class="row">
+        <label class="field"><span>Formato</span><select id="aspect"></select></label>
+        <label class="field"><span>Durata <b id="secVal">5s</b></span>
+          <input type="range" id="seconds" min="1" max="7.5" step="0.5" value="5"></label>
+      </div>
+
+      <label class="field"><span>Modello Wan</span><select id="model"></select></label>
+
+      <details class="adv">
+        <summary>Avanzate</summary>
+        <div class="row">
+          <label class="field"><span>Step <b id="stepVal">30</b></span><input type="range" id="steps" min="4" max="60" value="30"></label>
+          <label class="field"><span>Guidance <b id="cfgVal">5</b></span><input type="range" id="guidance" min="1" max="12" step="0.5" value="5"></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Seed</span><input type="number" id="seed" placeholder="casuale" min="0"></label>
+          <label class="field"><span>Peso LoRA</span><input type="number" id="loraScale" value="1" step="0.1" min="0" max="2"></label>
+        </div>
+        <label class="field"><span>LoRA effetto (repo Hugging Face o percorso)</span><input id="lora" placeholder="es. utente/wan-lora-effetto"></label>
+        <label class="field"><span>Prompt negativo</span><textarea id="negative" rows="2" placeholder="predefinito: blurry, low quality, watermark…"></textarea></label>
+      </details>
+
+      <button class="go" type="submit" id="go">Genera video</button>
+      <p class="err" id="err"></p>
+    </form>
+
+    <section class="stage">
+      <div class="viewer" id="viewer">
+        <div class="empty">
+          <div class="orb"></div>
+          <p>I tuoi video appariranno qui.</p>
+        </div>
+      </div>
+      <div class="gallery-head">
+        <h2>Libreria</h2>
+        <span id="count"></span>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
