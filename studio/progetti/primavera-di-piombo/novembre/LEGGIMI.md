@@ -21,4 +21,5 @@ Nella cartella di lavoro servono `up/` (86457dbf, 911a7d98, a3820e81 e i rulli A
     monta_audio.py CARTELLA     # voci, musica ed effetti -> mix.wav
 
 `pulisci_lenti.py` toglie il marchio e le righe rosse dalle lenti di Mercurio (fotogrammi estratti in `lens/`).
+`instagram.py CARTELLA` prepara il Reel verticale con sottotitoli incisi e la copertina; `instagram.txt` è la didascalia.
 `prompt.json` contiene le istruzioni usate per immagini, riprese e voci; `sottotitoli.vtt` i sottotitoli con i tempi nuovi.
