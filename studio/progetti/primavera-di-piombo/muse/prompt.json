@@ -1,0 +1,574 @@
+[
+ {
+  "model": "muse_image_2_0",
+  "use_case": "characters",
+  "resolution": "2k",
+  "aspect_ratio": "16:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "be9240a3-fcd1-4335-855d-f2853f30def1"
+   }
+  ],
+  "prompt": "Casting reference sheet of the exact same man as in the reference photo (same face, same bone structure), photographed on 35mm film in 1975, plain warm grey studio wall. Two views side by side: left, head-and-shoulders close-up facing camera; right, full body standing three-quarter. ZEFFIRO, 30, thin, pale, thick black curls, long sideburns. Powder-blue 1970s suit with huge lapels, ELECTRIC BLUE shirt with an enormous pointed collar open at the neck (the shirt is saturated cobalt blue, not white or cream), cigarette between his fingers. Restless amused eyes. Photorealistic, natural skin texture, no text, no labels."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "characters",
+  "resolution": "2k",
+  "aspect_ratio": "16:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "6a30e93a-1765-4c27-ab37-459fea6fbfb9"
+   }
+  ],
+  "prompt": "Casting reference sheet of the exact same man as in the reference photo (same face), photographed on 35mm film in 1975, plain warm grey studio wall. Two views side by side: left, head-and-shoulders close-up facing camera; right, full body standing three-quarter. MERCURIO, 40, slicked-back black hair, thin moustache, gold aviator sunglasses with mirrored smoke lenses, burgundy red leather jacket, black turtleneck, black trousers. Stone-faced. Photorealistic, natural skin texture, no text, no labels."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "characters",
+  "resolution": "2k",
+  "aspect_ratio": "16:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "2d48da31-0eaf-42db-96d4-8d24b8dbc0e0"
+   }
+  ],
+  "prompt": "Casting reference sheet of the exact same man as in the reference photo (same face), photographed on 35mm film in 1975, plain warm grey studio wall. Two views side by side: left, head-and-shoulders close-up facing camera; right, full body standing three-quarter. SANDRO the barman, 60, big grey walrus moustache, round tortoiseshell glasses, white shirt with rolled-up sleeves, black waistcoat, long white apron. Mild, forgettable, with secretly sharp eyes. Photorealistic, natural skin texture, no text, no labels."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "characters",
+  "resolution": "2k",
+  "aspect_ratio": "16:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "d3b5e8f8-670a-4f9a-9118-21529097899c"
+   }
+  ],
+  "prompt": "Casting reference sheet of the exact same woman as in the reference photo (same face), photographed on 35mm film in 1975, plain warm grey studio wall. Two views side by side: left, head-and-shoulders close-up facing camera; right, full body standing three-quarter. FLORA, 28, long wavy copper-red hair with small pink flowers in it, fair freckled skin, red lipstick, cream 1970s maxi dress with floral print, holding an open mother-of-pearl scallop shell case full of white pearls with a small mirror inside its lid. No sunglasses. Photorealistic, natural skin texture, no text, no labels."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "places",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "6a9b1637-8145-4db3-9510-3d88ac5d01b0"
+   }
+  ],
+  "prompt": "The same bar as in the reference image, now completely EMPTY of people and pristine. Anamorphic wide shot, 1975 Florence bar. Left: zinc counter with a row of RED leather stools, mirrors and bottles behind. Back wall: large dark-and-gold painted mural of an orange grove. Seafoam-green tiles. A glowing jukebox near the back. Right of centre by the window: one small round table with exactly two chairs facing each other, one on its left side and one on its right side. Far right: the glass entrance door, INTACT and closed, unbroken glass, no debris. Clean floor, no petals. Blades of warm amber light through blinds, floating dust. 35mm film grain, photorealistic, no people, no text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "e1f85430-46a0-42ee-b96d-a4e49414dd9b"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   }
+  ],
+  "prompt": "Film still, anamorphic 35mm, 1975. Image 1 is the bar set, keep it identical. At the round table near the window: on the LEFT chair sits MERCURIO (image 2, burgundy leather jacket, aviators), motionless; on the RIGHT chair sits ZEFFIRO (image 3, powder-blue suit, electric blue shirt), leaning in, talking, cigarette smoking in his hand. Two espresso cups and two revolvers lie on the table. Behind the counter on the far left stands SANDRO (image 4), drying a glass, half in shadow, unnoticed. The stools are empty. The glass door on the right is intact. Smoke and dust in blades of amber light. Exactly three people. No petals. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "e1f85430-46a0-42ee-b96d-a4e49414dd9b"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Film still, anamorphic 35mm, 1975, four-way Mexican standoff. Image 1 is the bar set, keep it identical except the glass entrance door on the right is now SHATTERED, jagged glass in the frame and shards on the floor. At the round table: on the LEFT chair, seated, MERCURIO (image 2) aims his revolver left at the barman; on the RIGHT chair, seated, ZEFFIRO (image 3) aims his revolver left at the woman. Behind the counter on the far left SANDRO (image 4) aims a double-barrel shotgun right, at Zeffiro. Between them, on the last red stool at the end of the counter, sits FLORA (image 5), perfectly calm, legs crossed, holding her open shell of pearls. Exactly four people, everyone seated except Sandro. A few pink petals on the floor. Extreme tension, long shadows, blades of amber light. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "e1f85430-46a0-42ee-b96d-a4e49414dd9b"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   }
+  ],
+  "prompt": "Film still, anamorphic 35mm, 1975, deadpan symmetrical wide shot. Image 1 is the bar set, same mural, green tiles and jukebox. The whole room is buried knee-deep in pink rose petals. At the round table facing camera sit two dumbfounded men completely covered in rose petals, petals in their hair and on their shoulders: MERCURIO (image 2) on the LEFT, ZEFFIRO (image 3) on the RIGHT, limp revolvers in their hands, staring into space. Empty counter and red stools on the left. Glass door on the right shattered. Sunset light. Exactly two people. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Film still, anamorphic 35mm, Florence 1975, sunset. A red 1960s Italian open roadster drives along the Lungarno beside the river Arno, Ponte Vecchio behind. Alone at the wheel is FLORA (reference image: copper-red hair with pink flowers, cream floral dress), now wearing enormous 1970s tinted sunglasses, hair flying in the wind, a string of rose petals streaming out behind the car. Shot from a very low angle just above the cobblestones, wide lens, lens flare. One car, one person. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 15,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "90ec0512-4c1c-4625-891a-2f4250ba1588"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "audio_references",
+    "value": "222823b9-e4ea-4f49-ac5a-750cb10fe2e5"
+   },
+   {
+    "role": "audio_references",
+    "value": "4f048e39-cae4-4f77-97ed-89fa3551f5dd"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, Sergio Leone extreme close-ups with bold, impossible camera placements. Location and blocking exactly as in image 1. ZEFFIRO is image 2 (voice: audio 1). MERCURIO is image 3 (voice: audio 2). SANDRO the barman is image 4 and never speaks. Dialogue in Italian, precise lip sync. No music, only voices and room sound. No subtitles, no text.\n\nShot 1 (0-4s): camera lies INSIDE an espresso cup looking straight up through the black rim; Zeffiro leans over it like a giant, curls backlit, smoke curling, and says with a sly grin: \"Sai come lo chiamano il Guglielmo Tell, in America?\"\nShot 2 (4-5.5s): extreme close-up of Mercurio's mirrored aviators, a tiny warped Zeffiro reflected in both lenses; without moving he says: \"Sentiamo.\"\nShot 3 (5.5-8s): fast snap-zoom to an extreme close-up of Zeffiro's mouth and cigarette ember, he says, delighted: \"Il Cavaliere Solitario.\"\nShot 4 (8-11s): camera glides in one half-circle around the table at tabletop height, past the revolvers in huge foreground, onto Zeffiro who says: \"Solitario un corno... c'aveva sempre il compare.\"\nShot 5 (11-15s): split-focus shot: Zeffiro's cigarette huge in the right foreground, out of focus, while the camera slowly pushes past it to Sandro alone behind the counter drying a glass, ignored by everyone; Zeffiro's voice off screen: \"E il compare non lo guarda mai nessuno.\" Sandro lifts his eyes straight into the lens for an instant."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 14,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "90ec0512-4c1c-4625-891a-2f4250ba1588"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, Sergio Leone tension, bold impossible camera placements. Bar and blocking exactly as in image 1. ZEFFIRO is image 2, MERCURIO is image 3, SANDRO the barman is image 4. Nobody speaks. No music, only room sound: vinyl crackle, cup clink, cloth on glass. No text.\n\nShot 1 (0-4s): macro from the surface of a spinning RED vinyl record inside a jukebox, the camera rides on the record as it turns, the giant needle descends from above like a spaceship and lands in the groove in a puff of golden dust.\nShot 2 (4-9s): one continuous flying take: the camera bursts backward out through the curved glass of the glowing jukebox, skims backward low across the bar floor between the legs of the two seated men, then rises up to reveal the wide bar as in image 1: Mercurio on the left chair, Zeffiro on the right chair, revolvers beside the coffee cups, Sandro behind the counter.\nShot 3 (9-11.5s): extreme macro of Zeffiro's cigarette tip flaring red like a lava planet as he inhales, his eye out of focus behind.\nShot 4 (11.5-14s): view THROUGH the bottom of the drinking glass Sandro is drying: the two men at the table appear tiny and upside down, refracted; the towel wipes across the lens."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 14,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "90ec0512-4c1c-4625-891a-2f4250ba1588"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, bold impossible camera placements, slow motion. Bar set as in image 1. FLORA is image 2, MERCURIO is image 3, ZEFFIRO is image 4, SANDRO the barman is image 5. The two men stay seated. Nobody speaks. No music, only sound effects. No text.\n\nShot 1 (0-4s): from inside the bar facing the glass entrance door: the glass explodes inward in extreme slow motion, shards fly toward and past the lens, each shard reflecting sunset; through the falling glass Flora stands on the threshold, backlit by a huge sun, hair and dress blowing in the wind, pink petals and paper sheets flying in with her. Camera pushes in through the shards.\nShot 2 (4-6s): extreme close-up: Mercurio lowers his aviators with one finger, revealing his eyes.\nShot 3 (6-8s): extreme close-up: Zeffiro, eyes wide, the cigarette slides off his lower lip.\nShot 4 (8-10s): the camera falls attached to the cigarette, spinning with it, the room tumbling behind it, until it hits the floor among glass shards in a burst of sparks.\nShot 5 (10-14s): floor-level shot, lens on the tiles among the shards: Flora's sandals and the hem of her dress walk past huge in the foreground along the row of red stools to the last stool, where she sits down; Sandro watches from behind the counter; the shattered door behind as in image 6."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 17,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "audio_references",
+    "value": "82e60584-77a7-45a0-954c-ced2f18f1baa"
+   },
+   {
+    "role": "audio_references",
+    "value": "222823b9-e4ea-4f49-ac5a-750cb10fe2e5"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, Sergio Leone tension, bold impossible camera placements. Bar set and seating exactly as in image 1 (door shattered). FLORA is image 2 (voice: audio 1), seated on the last red stool the whole time. ZEFFIRO is image 3 (voice: audio 2), seated on the right chair. MERCURIO is image 4, seated on the left chair, silent. SANDRO the barman is image 5, silent, behind the counter. Dialogue in Italian, precise lip sync. No music. No subtitles, no text.\n\nShot 1 (0-4s): camera is INSIDE the mother-of-pearl shell: the lid opens like a curtain, huge glowing pearls fill the foreground, Flora's face looks down into it and she says softly: \"Le perle ci sono tutte...\"\nShot 2 (4-7.5s): close-up of the little round mirror inside the shell lid: Flora tilts it and in the reflection we see the two men frozen at their table; her voice, icy and sweet: \"...ma uno di voi ha cantato.\"\nShot 3 (7.5-10s): the two men slowly turn their heads toward each other, whip pan from one face to the other and back.\nShot 4 (10-12.5s): camera under the counter looking up: Sandro's hands slide a double-barrel shotgun out of the dark, the two barrels pass right over the lens.\nShot 5 (12.5-14s): both seated men draw revolvers from the table in one sharp move.\nShot 6 (14-17s): point of view from inside Zeffiro's gun barrel, a dark metal ring framing his face behind the revolver; he shrugs and says: \"Io canto solo sotto la doccia.\""
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 18,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "audio_references",
+    "value": "82e60584-77a7-45a0-954c-ced2f18f1baa"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, Sergio Leone Mexican standoff with accelerating editing, bold impossible camera placements. Blocking exactly as in image 1: Sandro behind the counter aims the shotgun at Zeffiro, Zeffiro seated right aims at Flora, Mercurio seated left aims at Sandro, Flora calm on the last red stool. FLORA is image 2 (voice: audio 1), ZEFFIRO image 3, MERCURIO image 4, SANDRO image 5. Only Flora speaks, in Italian. No shots are fired. No music, only breathing, a ticking clock, heartbeat. No text.\n\nShot 1 (0-4s): perfect overhead zenith shot from the ceiling, the four people and their weapons form a geometric triangle with Flora in it, the camera slowly rotates like a clock hand.\nShot 2 (4-6s): extreme close-up of Zeffiro's eyes, a bead of sweat rolls down and in the drop the room is reflected upside down; Flora off screen: \"Uno...\"\nShot 3 (6-7.5s): extreme close-up of Mercurio's mirrored aviators, the whole standoff reflected in the lenses.\nShot 4 (7.5-9s): extreme close-up of Sandro's eye, glasses and grey moustache above the two huge black shotgun barrels.\nShot 5 (9-11.5s): the camera glides fast along the length of a revolver barrel from the muzzle to the thumb cocking the hammer; Flora off screen: \"Due.\"\nShot 6 (11.5-13s): three very fast cuts: a finger on a trigger, a sweating brow, a hammer rising.\nShot 7 (13-15.5s): extreme slow motion macro: a drop of sweat falls and splashes on a red rose petal on the floor.\nShot 8 (15.5-18s): extreme close-up of Flora's red lips and freckles, a slow smile, she whispers: \"Tre.\""
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 10,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "ad7ee998-8877-43a5-862f-89d9a6344f5d"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, extreme slow motion, bold impossible camera. Comic, bloodless: the guns shoot rose petals, nobody is hurt. Nobody speaks. No music. No text.\n\nShot 1 (0-1.5s): looking straight into the muzzle of a revolver: instead of a bullet a jet of pink rose petals blasts out into the lens.\nShot 2 (1.5-5.5s): blocking as in image 1; time almost stops; the camera flies in a sweeping arc through the middle of the room while the shotgun and the two revolvers spray enormous clouds of pink rose petals that collide in mid-air above Flora, who sits calmly on her stool.\nShot 3 (5.5-8s): frontal deadpan shot of Mercurio (image 5) on the left and Zeffiro (image 4) on the right, seated, completely covered in petals, frozen, thin smoke from their revolvers; one petal slowly lands on Zeffiro's nose.\nShot 4 (8-10s): close-up of Flora (image 3) smiling under the falling petals, eyes to camera."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 17,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "ad7ee998-8877-43a5-862f-89d9a6344f5d"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "audio_references",
+    "value": "fed7f23a-2787-4cd2-a73c-021657847a6b"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, sunset amber light, heavy grain, quiet complicity, bold impossible camera placements. Bar full of rose petals as in image 1. SANDRO the barman is image 2 (voice: audio 1), FLORA is image 3. The two men at the table are image 4 and image 5. Dialogue in Italian, precise lip sync. No music, only delicate sounds. No text.\n\nShot 1 (0-5s): camera at the BOTTOM of an empty drinking glass looking up: Sandro's hand opens above and white pearls fall one by one toward the lens, bouncing and ringing on the glass, his moustached face smiling far above.\nShot 2 (5-9s): Sandro behind the counter and Flora on her red stool, close together like old accomplices; he folds a white cloth and says warmly: \"Il caffe lo offre la casa.\"\nShot 3 (9-11.5s): close-up: Flora pours the pearls from the glass into her mother-of-pearl shell and snaps it shut, with a wink at Sandro.\nShot 4 (11.5-17s): the camera is on the floor behind the two seated men seen from behind, covered in petals (red leather jacket on the left, powder-blue suit on the right); between their shoulders Flora walks away through the shattered door into an enormous setting sun, silhouette, dress blowing, petals swirling around her."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 9,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "ad7ee998-8877-43a5-862f-89d9a6344f5d"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "audio_references",
+    "value": "222823b9-e4ea-4f49-ac5a-750cb10fe2e5"
+   },
+   {
+    "role": "audio_references",
+    "value": "4f048e39-cae4-4f77-97ed-89fa3551f5dd"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, sunset light, heavy grain, deadpan humour. One single continuous take, set and composition exactly as in image 1: MERCURIO (image 2, voice: audio 2) on the left, ZEFFIRO (image 3, voice: audio 1) on the right, both seated, covered in rose petals, dumbfounded. The camera begins very wide, slightly tilted, and pushes in extremely slowly, straightening its tilt as they understand. Silence. At 3 seconds Zeffiro, staring into space, says in a low stunned voice: \"Il compare.\" Long pause. At 6 seconds Mercurio, without turning his head, answers: \"Il compare.\" A petal falls off his moustache. Dialogue in Italian, precise lip sync. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 12,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "2c121cb0-b3ad-4ad6-a7df-68aba0a0b289"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy finale, 35mm anamorphic film, blazing sunset, lens flares, heavy grain, exhilarating impossible camera. One red Italian open roadster as in image 1, FLORA (image 2) alone at the wheel wearing enormous tinted sunglasses. She never speaks. No music, only roaring engine and wind. No text.\n\nShot 1 (0-3s): camera bolted beside the spinning front wheel a few centimetres above the cobblestones of the Lungarno, petals whipping past, Ponte Vecchio and the glittering Arno behind.\nShot 2 (3-7s): one continuous drone-like move: the camera launches from the wheel up over the bonnet, over Flora's flying red hair and high into the sky, revealing the car speeding along the river toward Ponte Vecchio and all of Florence at sunset, leaving a long trail of pink petals.\nShot 3 (7-12s): frontal close-up of Flora driving, hair whipping in the wind, city reflected in her huge sunglasses; she smiles, then throws her head back and bursts out laughing."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 9,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "ad7ee998-8877-43a5-862f-89d9a6344f5d"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "audio_references",
+    "value": "222823b9-e4ea-4f49-ac5a-750cb10fe2e5"
+   }
+  ],
+  "prompt": "1975 Italian comedy, 35mm anamorphic film, sunset light, film grain, deadpan humour. One continuous take, set and composition as in image 1: MERCURIO (image 2) sits on the left, ZEFFIRO (image 3, voice: audio 1) sits on the right, both covered in pink rose petals, dumbfounded. The camera starts wide and pushes in very slowly toward the two faces. Silence. At 3 seconds Zeffiro, staring into space, says quietly in Italian: \"Il compare.\" Long pause. At 6 seconds Mercurio, in a deeper dry voice, without turning his head, answers: \"Il compare.\" Petals keep falling. No music. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "db49cac6-9043-4562-b63e-107d4091965c"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Film still, 35mm, 1975. Perfect 90-degree overhead zenith shot looking straight down from the ceiling, like image 1. A long zinc bar counter runs vertically on the left. Left of the counter (behind it) SANDRO (image 4) aims a long double-barrel shotgun to the right, across the room. On a round RED stool at the right side of the counter FLORA (image 5) sits upright, seen from above: red hair, floral dress, open pearl shell on her lap. On the right a round table with coffee cups: the man in the burgundy leather jacket (image 2) sits on its left chair, his arm extended aiming a revolver LEFT at the barman; the man in the powder-blue suit (image 3) sits on its right chair, his arm extended aiming a revolver LEFT at the woman. Four people, no one else, everyone at least two metres apart. Shards of glass and a few petals on the terrazzo floor, long blades of sunlight and shadow from blinds. Clean geometric composition, correct anatomy. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "ad7ee998-8877-43a5-862f-89d9a6344f5d"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Film still, anamorphic 35mm, 1975, intimate two-shot across the bar counter of the bar in image 1. SANDRO (image 2) stands BEHIND the zinc counter, bottles and mirror behind him; the counter top is clearly between them. On the customer side FLORA (image 3) sits on a red stool, elbow on the counter, facing him. They lean toward each other like old accomplices. On the counter: a drinking glass full of white pearls, a folded white cloth under his hands, a double-barrel shotgun lying flat, rose petals everywhere. Sunset amber light, shallow depth of field. Exactly two people. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "edit",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "cb610a00-5a97-46df-9492-f0e6a6426067"
+   }
+  ],
+  "prompt": "Edit this overhead film still. Keep the bar, floor, light, barman, woman, framing and style identical. Swap the two men at the table: the man in the burgundy leather jacket, black slicked hair and aviators now sits on the UPPER chair, his arm extended aiming his revolver left toward the barman; the curly-haired man in the powder-blue suit and electric blue shirt now sits on the LOWER chair, his arm extended aiming his revolver left straight at the red-haired woman. The barman's shotgun is now angled diagonally down-right, pointing at the curly-haired man in blue on the lower chair. Exactly four people."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 5,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, bold camera. Bar, seating and final aim directions exactly as in image 1. One continuous shot, very low camera behind the edge of the round table, revolvers and coffee cups huge in the foreground: the two men, MERCURIO (image 2) on the left chair and ZEFFIRO (image 3) on the right chair, seated and still for one second, then both snatch the revolvers off the table at the same instant and swing them to the LEFT of the frame, away from each other, toward the bar counter. A coffee cup spins and spills in slow motion. The camera whips left following the barrels and lands on the barman aiming his double-barrel shotgun back at them, and on the red-haired woman sitting calmly on the last red stool with her shell. Nobody stands up. The two men never aim at each other. Nobody speaks. No shots fired. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 7,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "7d017b6b-32bf-43ef-b1a5-c1ed97390696"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "audio_references",
+    "value": "fed7f23a-2787-4cd2-a73c-021657847a6b"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, sunset amber light, heavy grain, quiet complicity. Set and composition exactly as in image 1: SANDRO (image 2, voice: audio 1) stays BEHIND the zinc counter, FLORA (image 3) on her stool on the other side; the counter is always between them. One continuous take: the camera glides very low along the counter top through the rose petals, past the barrels of the shotgun and past the glass full of glowing pearls, and rises to the two of them. He folds the white cloth, slides the glass of pearls toward her, and at 3.5 seconds says warmly in Italian, with precise lip sync: \"Il caffè lo offre la casa.\" She smiles without speaking. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 5,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "bb514cf0-e928-4448-a259-f3e737f9301a"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain, Mexican standoff. Exactly the composition of image 1: perfect overhead zenith shot looking straight down from the ceiling, same four people, same positions, same aim directions. Everyone holds perfectly still, only breathing, hands trembling slightly, coffee steam and dust drifting in the blades of light. The camera slowly rotates clockwise like the hand of a clock and descends a little toward the centre. One continuous shot, nobody changes place, nobody lowers the weapons, no shots fired, nobody speaks. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 4,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   }
+  ],
+  "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain. The bar of image 2. One continuous shot, extreme low angle from under the zinc counter looking up: the barman SANDRO (image 1), behind his counter with the bottle shelves behind him, pulls an old side-by-side shotgun from under the counter and in one swift move brings it to his shoulder, the muzzle ending huge and close to the lens, slightly to the right. The shotgun has exactly TWO barrels, side by side horizontally, two round holes only, a classic hunting double-barrel. His face with grey moustache and round tortoiseshell glasses is calm above it. Only Sandro in frame. No shots fired, nobody speaks. No music. No text."
+ }
+]

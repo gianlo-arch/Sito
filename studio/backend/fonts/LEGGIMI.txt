@@ -1,2 +1,3 @@
 Special Elite — Astigmatic (AOETI), licenza Apache 2.0 (Google Fonts).
 Anton — Vernon Adams, licenza SIL Open Font License 1.1 (Google Fonts).
+Playfair Display Italic — Claus Eggers Sørensen, licenza SIL Open Font License 1.1 (Google Fonts).
