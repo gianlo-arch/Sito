@@ -2,7 +2,8 @@
 """Primavera di piombo per Instagram: Reel verticale 1080x1920 con sottotitoli incisi, e copertina.
 
 Il film resta intero, senza tagli; titolo e sottotitoli stanno fuori dalle zone coperte dai pulsanti di Instagram.
-Uso: instagram.py CARTELLA
+La copertina apre il video per mezzo secondo: Instagram prende il primo fotogramma e non serve impostarla a mano.
+Uso: instagram.py CARTELLA [--unisci, per rifare solo l'inizio e l'unione]
 """
 import re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -61,8 +62,13 @@ def parte(k):
     out = OUT / f"p{k}.mp4"
     subprocess.run(cmd + ["-filter_complex", fc + f"[x{n}]format=yuv420p[out]", "-map", "[out]", "-frames:v", str(f1 - f0), "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
         "-maxrate", "12M", "-bufsize", "24M", "-g", "48", "-profile:v", "high", "-r", "24", "-threads", "1", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", str(out)], check=True)
-with ThreadPoolExecutor(4) as ex: list(ex.map(parte, range(4)))
-(OUT / "l.txt").write_text("".join(f"file 'p{k}.mp4'\n" for k in range(4)))
+if "--unisci" not in sys.argv:
+    with ThreadPoolExecutor(4) as ex: list(ex.map(parte, range(4)))
+# mezzo secondo di copertina in testa, con gli stessi parametri delle altre parti
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "24", "-i", str(OUT / "copertina.jpg"), "-vf",
+    "scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setsar=1", "-frames:v", "12", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+    "-maxrate", "12M", "-bufsize", "24M", "-g", "48", "-profile:v", "high", "-r", "24", "-threads", "1", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", str(OUT / "inizio.mp4")], check=True)
+(OUT / "l.txt").write_text("".join(f"file '{n}.mp4'\n" for n in ["inizio", "p0", "p1", "p2", "p3"]))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(OUT / "l.txt"), "-i", str(R / "finale.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-    "-af", "volume=1.5dB,alimiter=limit=0.70:level=false:attack=3:release=60,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart",
-    "-metadata", "title=Primavera di piombo", str(OUT / "primavera_di_piombo_reel.mp4")], check=True)
+    "-af", "adelay=500:all=1,volume=1.5dB,alimiter=limit=0.70:level=false:attack=3:release=60,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart",
+    "-metadata", "title=Primavera di piombo", str(OUT / "primavera_di_piombo_reel_con_copertina.mp4")], check=True)
