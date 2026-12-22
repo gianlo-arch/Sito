@@ -570,5 +570,535 @@
    }
   ],
   "prompt": "1975 Italian crime comedy, 35mm anamorphic film, amber light, heavy grain. The bar of image 2. One continuous shot, extreme low angle from under the zinc counter looking up: the barman SANDRO (image 1), behind his counter with the bottle shelves behind him, pulls an old side-by-side shotgun from under the counter and in one swift move brings it to his shoulder, the muzzle ending huge and close to the lens, slightly to the right. The shotgun has exactly TWO barrels, side by side horizontally, two round holes only, a classic hunting double-barrel. His face with grey moustache and round tortoiseshell glasses is calm above it. Only Sandro in frame. No shots fired, nobody speaks. No music. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, Sergio Leone extreme close-up: ONLY the eyes of the man in image 1 (dark curly hair falling on the forehead, thick eyebrows, sideburns at the edges). The frame is cropped from mid-forehead to the bridge of the nose, the two eyes fill the whole widescreen width. He looks straight just past the lens, eyelids slightly narrowed. Real unretouched skin: pores, fine wrinkles, tiny broken capillaries in the whites of the eyes, a thin film of sweat, stray brows. 100mm macro lens, razor-thin focus on the irises, hard late-afternoon side light from a window with one soft shadow line. Natural muted colour, Kodak 5247 stock, fine grain. No gun, no hands, no smile, no text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, Sergio Leone extreme close-up: ONLY the eyes of the man in image 1 (black slicked-back hair, thin face, about forty). His gold aviator sunglasses have slid down to the lower edge of the frame, so his bare dark eyes look over the top of the gold rim. The frame is cropped from mid-forehead to the bridge of the nose, the two eyes fill the whole widescreen width. Cold steady stare just past the lens. Real unretouched skin: pores, crow's feet, a small scar in one eyebrow, a bead of sweat at the temple. 100mm macro lens, razor-thin focus on the irises, hard late-afternoon side light from a window. Natural muted colour, Kodak 5247 stock, fine grain. No gun, no hands, no smile, no text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, Sergio Leone extreme close-up: ONLY the eyes of the sixty-year-old man in image 1 behind his round tortoiseshell glasses. The frame is cropped from the wrinkled forehead to the bridge of the nose, the two round lenses fill the whole widescreen width, bushy grey eyebrows above. One eye is half closed as if taking aim, the other open and very calm. Slight reflection of a window on one lens, small dust and fingerprints on the glass. Real unretouched aged skin: deep wrinkles, pores, age spots, sweat on the forehead. 100mm macro lens, razor-thin focus on the irises, hard late-afternoon side light. Natural muted colour, Kodak 5247 stock, fine grain. No gun, no hands, no text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, Sergio Leone extreme close-up: ONLY the green eyes of the red-haired woman in image 1. The frame is cropped from mid-forehead to the bridge of the nose, the two eyes fill the whole widescreen width, a few loose copper hairs crossing the forehead. She is perfectly calm and a little amused, looking straight into the lens. Real unretouched skin: freckles, pores, faint lines under the eyes, light mascara. 100mm macro lens, razor-thin focus on the irises, warm late-afternoon side light from a window. Natural muted colour, Kodak 5247 stock, fine grain. No mouth, no hands, no text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "2c121cb0-b3ad-4ad6-a7df-68aba0a0b289"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975. The red-haired woman of image 2, same cream floral dress and small flowers in her hair, drives the open red 1960s Alfa Romeo spider of image 1 along the Arno river in Florence at golden hour. Medium close-up from the bonnet through the open air above the windscreen frame: one hand on the thin wooden steering wheel, the other hand lifting a pair of very large round 1970s sunglasses toward her face, not on yet, her green eyes visible, lips closed. Hair moving in the wind. Real unretouched skin with freckles, natural muted colour, Kodak 5247 stock, fine grain, real location photography, slight lens softness at the edges. Correct hands with five fingers. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "e1f85430-46a0-42ee-b96d-a4e49414dd9b"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, Florence. Inside the bar of image 1, seen from low near the floor looking at the entrance: the wooden glass door has just been thrown wide open and its single pane has burst; hundreds of small irregular sharp transparent glass splinters spray toward us at knee height, sparkling, all small and jagged, none square, none like paper. In the doorway stands the red-haired woman of image 2 in her cream floral dress, one arm still pushing the door, backlit by low sun. Outside: a narrow Florentine street with ochre plaster walls, green shutters and stone cornices, no dome, no square. Natural available light, natural muted colour, dust in the air, Kodak 5247 stock, fine grain, documentary realism. Only one person. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975. The bar counter of the bar in image 1, natural late-afternoon window light, medium two-shot from the customer side. SANDRO (image 2) stands BEHIND the zinc counter, the shelves of bottles behind him; FLORA (image 3) sits on a red stool on the near side, elbow on the counter; the counter is between them. On the counter an ordinary drinking glass half full of matte white pearls that do NOT glow, a small white espresso cup steaming on its saucer in front of her, a closed old double-barrel shotgun lying flat, a thin scattering of pale pink rose petals. He is pushing the coffee cup toward her with two fingers. Real unretouched skin, natural muted colour, neutral white shirt, Kodak 5247 stock, fine grain, documentary realism. Exactly two people. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975. The bar of image 1. Macro close-up in profile of a man's right hand holding a black steel 1970s revolver, pointing to the left edge of the frame, cuff of a powder-blue jacket at the right. The index finger is held STRAIGHT along the frame of the gun, outside the trigger guard, not touching the trigger; the trigger guard is empty and clearly visible in the centre of the picture. Correct hand anatomy, five fingers, real skin with pores, veins and small scars, dirty nail edge. Realistic mechanically correct double-action revolver, worn bluing. 100mm macro, razor-thin focus on the empty trigger, blurred dark green tiled wall behind. Natural muted colour, side window light, Kodak 5247 stock, fine grain. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "493d5f3f-bb2a-4ffd-a4dd-ca068c1d047e"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975. The bar of image 1, high wide angle from the corner above the jukebox looking down the room. The instant after the shots: from the two revolvers and the shotgun come thick soft bursts of pale pink rose petals and thin grey smoke, no fire, no flash. On the right at the small round table MERCURIO (image 2, burgundy leather jacket, aviators) sits on one side and ZEFFIRO (image 3, powder-blue suit) sits on the other side, a full metre apart, so that no gun is near anyone's head: Mercurio aims at the barman, Zeffiro aims at the woman. On the left SANDRO (image 4) behind the zinc counter with the shotgun. In the centre FLORA (image 5) sits on the last red stool, eyes closed, face lifted, petals raining on her. Broken glass door on the right. Exactly four people, correct anatomy. Natural window light, natural muted colour, real petals of different sizes, Kodak 5247 stock, fine grain, documentary realism. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 5,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "4edff8df-4638-4e44-8d18-8726f53d25d4"
+   }
+  ],
+  "prompt": "Exactly the framing of image 1, real 35mm film, locked-off 100mm macro shot: only the man's two eyes across the whole widescreen frame, from forehead to bridge of the nose, for the entire shot. He holds the stare; at 1.5 seconds the irises flick quickly to his left, hold, then flick back to centre; one lower eyelid twitches; at 4 seconds he narrows his eyes. One small realistic bead of sweat slides slowly at the temple. Extremely slow push-in. Natural micro-movements, real skin, no morphing. The mouth never enters the frame. No hands, no gun, nobody speaks. Sound: only faint room tone. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 5,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "02c1b13e-9c75-47e9-a0f3-723b20308e6a"
+   }
+  ],
+  "prompt": "Exactly the framing of image 1, real 35mm film, locked-off 100mm macro shot: only the man's two eyes above the gold rim of his lowered sunglasses across the whole widescreen frame, from forehead to bridge of the nose, for the entire shot. He is ice cold and does not blink; at 2 seconds the irises slide slowly to his right, hold, then return to centre at 3.5 seconds; the brow tightens slightly. Extremely slow push-in. Natural micro-movements, real skin, no morphing, the glasses stay still at the bottom edge. The mouth never enters the frame. No hands, no gun, nobody speaks. Sound: only faint room tone. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 5,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "459514d8-8d8c-42e1-b09a-6e254b1b1bf7"
+   }
+  ],
+  "prompt": "Exactly the framing of image 1, real 35mm film, locked-off 100mm macro shot: only the old man's two eyes behind his round tortoiseshell glasses across the whole widescreen frame, for the entire shot. Calm and steady; at 1.5 seconds the eye on the left of the frame slowly closes as if taking aim while the other stays wide open and fixed; a grey eyebrow rises a few millimetres. Extremely slow push-in, the window reflection slides slightly on the lens. Natural micro-movements, real aged skin, no morphing, glasses keep their shape. The mouth never enters the frame. No hands, no gun, nobody speaks. Sound: only faint room tone. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 6,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "f68bbb92-8626-413c-a277-4e7066404192"
+   }
+  ],
+  "prompt": "Exactly the framing of image 1, real 35mm film, locked-off 100mm macro shot: only the red-haired woman's two green eyes across the whole widescreen frame, from forehead to bridge of the nose, for the entire shot. Completely at ease: at 1 second the irises move slowly to the left, at 2.5 seconds slowly to the right, at 4 seconds they come back straight into the lens and stay; then the lower eyelids lift a little, smiling only with the eyes. One slow natural blink at 3.2 seconds. A few loose hairs stir. Extremely slow push-in. Natural micro-movements, real freckled skin, no morphing. The mouth never enters the frame. No hands, nobody speaks. Sound: only faint room tone. No music. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "edit",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "5f176854-1931-4347-be05-3311458f7be7"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "90ec0512-4c1c-4625-891a-2f4250ba1588"
+   }
+  ],
+  "prompt": "Edit image 1. Keep the woman, the bursting door, the glass splinters, the street, the floor, the light and the camera angle identical. Add the two men sitting at the small round table in front of the jukebox: on the left chair the man of image 2 (burgundy leather jacket, black turtleneck, aviators), on the right chair the man of image 3 (powder-blue suit, electric blue shirt, black curls), both turning their heads in surprise toward the woman at the door, coffee cups on the table. On the wall above the green tiles behind them the old faded fresco with orange trees and flowers seen in image 4. Slightly less orange, natural muted colour. Exactly three people. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "edit",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "07165623-aa45-4ab0-8dca-2a3b3b697d31"
+   }
+  ],
+  "prompt": "Edit this film frame. Keep the bar, the barman, the red-haired woman, the man in the burgundy jacket, the door, the light and the camera identical. Move the man in the powder-blue suit and his chair to the NEAR side of the round table, closer to the camera and lower in the frame, seated, his outstretched arm and revolver pointing left toward the woman, passing well in front of and below the other man, with clear empty space between his gun and the other man's body. No petals on his face. From the three muzzles burst much bigger soft clouds of pale pink rose petals and thin grey smoke, petals raining over the whole room. No fire, no flash. Exactly four people."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "8f03dc23-8085-4ca3-9958-62e61883813d"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, same macro lens, same light and same kind of black steel revolver pointing to the left edge as in image 1, but tighter: the trigger guard fills the centre of the widescreen frame, cylinder at the left, grip at the right. The hand belongs to the man of image 2: thinner fingers, a plain gold ring, the cuff of a worn burgundy leather jacket at the right edge. The index finger is held STRAIGHT along the frame above the trigger guard, not touching the trigger; the curved trigger is free and clearly visible. Correct anatomy, real skin pores and fine hairs, mechanically correct gun. Blurred dark background. Natural muted colour, fine grain. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "8f03dc23-8085-4ca3-9958-62e61883813d"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, same macro lens and film look as image 1. Macro close-up in profile of the receiver of an old side-by-side double-barrel hunting shotgun pointing to the RIGHT edge of the frame, engraved worn steel, walnut stock at the left, two curved triggers inside one trigger guard in the centre of the frame. The thick hand of the sixty-year-old barman of image 2 (rolled white shirt cuff, age spots, grey hairs) holds the stock wrist; his index finger is held STRAIGHT along the steel above the guard, not touching the triggers. Correct anatomy, mechanically correct shotgun. Blurred bottles behind. Natural muted colour, side window light, fine grain. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "90ec0512-4c1c-4625-891a-2f4250ba1588"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, the bar of image 1. Close-up of the man of image 2 (black slicked-back hair, thin moustache, burgundy leather jacket, black turtleneck) sitting, looking off to the right of the frame toward the door; with thumb and forefinger he has pulled his gold aviator sunglasses halfway down his nose and stares over them, stunned. The glasses are whole and correct. Real unretouched skin with pores, natural muted colour, warm low sun from the right, tiny glass splinters on his shoulder. 85mm lens, shallow focus, blurred green tiles behind. Kodak 5247 stock, fine grain. Only one person. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "c61a7404-4023-41c8-befa-6d7eee6860a9"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, same macro lens, light and film look as image 1. Macro close-up in profile: an old side-by-side hunting shotgun, barrels going out of the frame on the RIGHT, walnut stock going out of the frame on the LEFT. The RIGHT hand of a heavy sixty-year-old man grips the narrow wrist of the stock from behind; the hand, wrist and rolled-up white shirt sleeve all come from the LOWER LEFT of the frame, the forearm runs along under the stock. Thumb over the top of the wrist, three fingers closed underneath, index finger stretched STRAIGHT forward to the right along the engraved steel plate, above the trigger guard and not touching anything. Inside the oval trigger guard exactly TWO thin curved triggers, one behind the other, free. Only one hand in the picture. Correct anatomy, age spots, grey hairs, real pores. Blurred dark bottles behind. Natural muted colour, fine grain. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "2c121cb0-b3ad-4ad6-a7df-68aba0a0b289"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, natural muted colour. The red-haired woman of image 2 (cream floral dress, small flowers in her hair, freckles) sits at the wheel of the open red 1960s Alfa Romeo spider of image 1 on the Lungarno in Florence, late golden light, the car driving slowly. Close-up from the passenger seat, three-quarter view of her face and shoulders, her green eyes bare and clearly visible looking at the road, lips closed and relaxed. Her right hand has just picked up a pair of very large round 1970s sunglasses with thin gold frame and holds them open at chin height, away from her eyes; the left hand on the thin wooden wheel. Hair moving in the wind, the Arno and old ochre houses softly blurred behind. Real unretouched skin, correct hands with five fingers, fine grain, 85mm lens. Only one person. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 6,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "4ac9be10-733c-48b3-867e-7dc41820f014"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film, 1975, documentary realism, real physics. Set, camera position, people and light exactly as in image 1. One continuous shot, camera almost on the floor. 0-0.7 s: the wooden glass door is still closed and whole, a woman's silhouette behind the glass in the sun, the two men sit talking at the table on the left. At 0.7 s the door is flung open hard and its glass bursts: hundreds of small irregular transparent splinters fly low toward the lens, bounce and skid across the terrazzo floor and stop. Glass falls fast with real weight. The red-haired woman (image 2) steps in through the doorway and stops, calm, hand on the door, dress swaying, while the two men turn their heads toward her, still seated. The camera drifts slowly forward across the splinters. The glass pieces are small and jagged, never square, never like paper. No petals. Nobody speaks. Sound: door slam, glass burst, splinters tinkling to silence. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 4,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "88f107bc-e55c-4870-8ab2-c21e09793e8d"
+   }
+  ],
+  "prompt": "Real 35mm film, 1975, realistic acting. Framing, man, clothes and light exactly as in image 1. One continuous close-up: the man with aviator sunglasses on his eyes looks off to the right; he slowly lifts one hand, takes the gold rim between thumb and forefinger and pulls the glasses halfway down his nose, uncovering his eyes, and stays there staring, stunned, without blinking. The glasses remain one solid correct object, always resting on his nose and held by his fingers. Very slow push-in. Real skin, subtle breathing. Nobody speaks. Sound: faint room tone, one splinter of glass falling. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 4,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "8f03dc23-8085-4ca3-9958-62e61883813d"
+   }
+  ],
+  "prompt": "Real 35mm film, locked-off 100mm macro. Framing, revolver, hand, blue cuff and light exactly as in image 1. One continuous shot. 0-1 s: the hand is steady, the index finger lies straight along the frame outside the trigger guard, the trigger is free. At 1 s the index finger bends, slides down inside the trigger guard and lays its fingertip on the curved trigger; the knuckle whitens and it squeezes slowly, the trigger moves back a few millimetres, the cylinder turns a little and the hammer rises. It ends there, before the shot. Correct anatomy: one index finger only, the other three fingers and the thumb never move. The gun keeps its exact shape. No shot, no smoke, no flash. Sound: one dry metallic click. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 4,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "c61a7404-4023-41c8-befa-6d7eee6860a9"
+   }
+  ],
+  "prompt": "Real 35mm film, locked-off 100mm macro. Framing, revolver, hand, gold ring, burgundy leather cuff and light exactly as in image 1. One continuous shot. 0-1 s: the hand is steady, the index finger lies straight along the frame outside the trigger guard, the trigger is free. At 1 s the index finger bends, slides down inside the trigger guard and lays its fingertip on the curved trigger; the knuckle whitens and it squeezes slowly, the trigger moves back a few millimetres, the cylinder turns a little and the hammer rises. It ends there, before the shot. Correct anatomy: one index finger only, the other three fingers and the thumb never move. The gun keeps its exact shape. No shot, no smoke, no flash. Sound: one dry metallic click. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 8,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "495341ce-d508-406b-91a2-d68995e2c8a5"
+   }
+  ],
+  "prompt": "Real 35mm film shot at high speed, 1975, documentary realism, real physics, dreamlike slow motion. Room, high corner camera, four people and seats exactly as in image 1: the barman behind the counter with the shotgun, the red-haired woman on the red stool, the man in the burgundy jacket at the far side of the table, the man in the powder-blue suit at the near side. 0-0.4 s: everybody still, the air empty. At 0.4 s the three guns kick together and out of each MUZZLE, only from the muzzles, bursts a big soft cloud of pale pink rose petals with thin grey smoke, travelling left from the two revolvers and right from the shotgun; the clouds meet in the middle of the room above the woman and open into a slow rain of hundreds of petals of different sizes, tumbling and drifting down on everybody, on the counter and on the floor. The woman keeps still, eyes closed, face lifted. The men stay seated and slowly lower their guns, bewildered. The camera descends slowly toward the woman. No fire, no muzzle flash, nobody is hurt. Nobody speaks. Sound: three muffled thumps, then only the hush of falling petals. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 7,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "ebd231a7-4c09-4f38-9ea4-58eddd1aec4a"
+   },
+   {
+    "role": "image_references",
+    "value": "80407904-2b4f-4021-a231-38f39e09788e"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   },
+   {
+    "role": "audio_references",
+    "value": "fed7f23a-2787-4cd2-a73c-021657847a6b"
+   }
+  ],
+  "prompt": "Real 35mm film, 1975, natural late-afternoon window light, realistic restrained acting. Set, framing, people and objects exactly as in image 1: SANDRO (image 2, voice: audio 1) BEHIND the zinc counter, FLORA (image 3) on her stool on the other side. The glass of matte white pearls does not glow. One continuous shot, the camera glides very slowly from left to right along the counter. 0-2 s: with two fingers he slides the steaming espresso cup on its saucer across the zinc until it stops in front of her. He looks up over his round glasses and at 2.6 seconds says quietly and warmly in Italian, with precise lip sync: \"Il caffè lo offre la casa.\" She listens with her cheek on her hand and then smiles slightly with closed lips, silent. Only Sandro speaks. Sound: saucer sliding on zinc, his voice, quiet room. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 4,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "81455ea7-29e8-4bf6-9323-a091ee5a1d1b"
+   }
+  ],
+  "prompt": "Real 35mm film, locked-off 100mm macro. Framing, shotgun, hand, white sleeve and light exactly as in image 1. One continuous shot. 0-1 s: the hand is steady, the index finger lies straight along the engraved steel above the trigger guard, both triggers are free. At 1 s the index finger bends, slides down inside the trigger guard and lays its fingertip on the front trigger; the knuckle whitens and it squeezes slowly, the trigger moves back a few millimetres. It ends there, before the shot. Correct anatomy: one index finger only, the other fingers and the thumb never move. The shotgun keeps its exact shape. No shot, no smoke, no flash. Sound: one dry metallic click. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 7,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "988810ca-1814-4212-8b35-dc9fd7b4c55d"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film, 1975, natural late light, realistic restrained acting. Framing, woman, car and place exactly as in image 1. One continuous close-up from the passenger seat of the moving open car. 0-1.5 s: her green eyes are bare, she looks at the road, hair in the wind, lips closed. 1.5-3 s: with her right hand she lifts the very large round sunglasses with thin gold frame, slides the straight temples over her ears and settles them on her nose; the glasses are one solid correct object with two normal straight temples. 3-4 s: the hand goes down to the wheel. 4-7 s: she turns her face slightly toward the lens and a slow, sly smile grows with her lips CLOSED, then she holds that smile, still. She never opens her mouth, never laughs, never speaks. Sound: only wind and the car engine; no voice, no laugh, no breath. No music. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "4ac9be10-733c-48b3-867e-7dc41820f014"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "02105c24-3cc2-4383-bd64-eae961fe0351"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, the same bar, same door and same narrow Florentine street as in image 1, reverse composition: camera at table height right behind two seated men seen from BEHIND, out of focus and dark at the two sides of the frame: on the left the burgundy leather shoulder and slicked black hair of the man of image 2, on the right the powder-blue shoulder and black curls of the man of image 3, a few pale pink petals on their shoulders. Between them, in focus, the open wooden door with its broken empty glass and, beyond it, the woman of image 4 seen from behind, cream floral dress and long copper hair, walking away into the narrow street of ochre houses with green shutters, low golden sun at the end of the street. Pale rose petals and glass splinters on the terrazzo floor. Exactly three people. Natural muted colour, real light, Kodak 5247 stock, fine grain, documentary realism. No text."
+ },
+ {
+  "model": "muse_image_2_0",
+  "use_case": "film_story",
+  "resolution": "2k",
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "4ac9be10-733c-48b3-867e-7dc41820f014"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   }
+  ],
+  "prompt": "Real 35mm film frame, 1975, frontal medium-wide shot, perfectly symmetrical, in the same bar as image 1: green tiles and the old faded fresco with orange trees behind, the glowing jukebox at the right. The two men sit side by side behind the small round table facing the camera, motionless and dumbfounded, staring into space: on the LEFT the man of image 2 (burgundy leather jacket, black turtleneck, aviators, moustache), on the RIGHT the man of image 3 (powder-blue suit, electric blue shirt, black curls, sideburns). Pale pink real rose petals, a natural believable amount, lie on their hair, shoulders, laps, on the table, in the coffee cups and scattered on the floor; one petal is stuck on the left lens of the aviators. Two revolvers lie on the table. Exactly two people. Real unretouched skin, natural muted colour, soft late window light from the right, Kodak 5247 stock, fine grain, documentary realism, deadpan comedy. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 5,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "8a2a2ec9-25a0-4929-9408-d0a7c3027bc5"
+   }
+  ],
+  "prompt": "Real 35mm film, 1975, documentary realism. Framing, people, door, street and light exactly as in image 1. One continuous shot from behind the two seated men, who stay perfectly still, dark and out of focus at the sides: between them the red-haired woman in the floral dress walks away from us with an unhurried natural step along the narrow street toward the low sun, dress and hair swaying, getting smaller; she never turns around. A light breeze moves a few pale petals on the floor; the broken door swings a little and creaks. Very slow push-in between the two men. Natural human walk with correct legs and feet. Nobody speaks. Sound: her heels on stone going away, door creak, distant swifts. No music. No text."
+ },
+ {
+  "model": "muse_video_2_0",
+  "duration": 8,
+  "aspect_ratio": "21:9",
+  "medias": [
+   {
+    "role": "image_references",
+    "value": "c91818b4-a80c-4c00-974c-cd5463997780"
+   },
+   {
+    "role": "image_references",
+    "value": "179eb4c0-e567-4fa4-b09c-e8a40e9db367"
+   },
+   {
+    "role": "image_references",
+    "value": "7e3b926e-2156-4c74-ada6-266b8b2fd088"
+   },
+   {
+    "role": "audio_references",
+    "value": "222823b9-e4ea-4f49-ac5a-750cb10fe2e5"
+   },
+   {
+    "role": "audio_references",
+    "value": "4f048e39-cae4-4f77-97ed-89fa3551f5dd"
+   }
+  ],
+  "prompt": "Real 35mm film, 1975, deadpan comedy, realistic restrained acting. Set, framing, two men, petals and light exactly as in image 1. One continuous shot, very slow straight push-in toward the two men. They sit motionless, staring into space, stunned; a few pale petals still float down. At 2.0 seconds the man on the RIGHT in the powder-blue suit (image 2, voice: audio 1) says flatly in Italian, without moving his head: \"Il compare.\" Long silence. At 4.8 seconds the man on the LEFT with the aviators (image 3, voice: audio 2) says even more flatly in Italian: \"Il compare.\" Then both stay still; the petal slides off the lens of the aviators. Precise lip sync; each man speaks only once and only his own line. Sound: quiet room and the two voices only. No music. No text."
  }
 ]
