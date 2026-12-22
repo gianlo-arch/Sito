@@ -1,0 +1,484 @@
+{
+ "nota": "Generazioni fatte per correggere la versione di novembre. Tutto il resto del film e' il girato originale, solo ripulito e portato a 1080p.",
+ "immagini": [
+  {
+   "numero": 1,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "3696622f-aed0-4b92-843e-0a81f2b23a0c"
+    }
+   ],
+   "prompt": "Edit image 1 and keep the same framing, light, terrazzo floor, petals, colours and film look: a true vertical overhead shot, camera looking straight down from the ceiling. Fix only the anatomy and perspective of the two men, who now look as if they were lying on the floor. They must be STANDING, seen exactly from above: for each man only the top of the head, both shoulders and one arm stretched horizontally holding a revolver toward the woman, with the shoes just visible under the body, correctly foreshortened, and a long soft shadow on the floor. Left man: black curly hair, powder-blue suit. Right man: slicked black hair, burgundy leather jacket. The red-haired woman stays seated in the centre at the small table, calm, holding a mirror shell. Behind the bar counter on the far left edge a grey-haired barman in a black waistcoat and white shirt, also seen from above, aims a shotgun toward the two men. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 2,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "f3ae7619-ec28-477b-8eda-d0477385a82b"
+    },
+    {
+     "role": "image_references",
+     "value": "c6ada515-af9f-4a8a-af6c-d1039c5d9f31"
+    }
+   ],
+   "prompt": "Edit image 1 and keep exactly the same framing, bar, fresco, jukebox, door, light, colours and film look. Remove the chair that is upside down on the front table. Seat the red-haired woman of image 2 (flower crown, amber sunglasses pushed up on her head, cream floral dress) on a chair in the centre of the room at the small table, facing camera, calm, holding a pearl-white scallop shell compact. The two men stand on either side of her, a step behind: on her left the man with black curls in the powder-blue suit, on her right the man with aviator sunglasses, moustache, burgundy leather jacket and black turtleneck; each stretches one arm and points his revolver at her head from the side. Behind the bar counter on the left, the grey-haired barman with round glasses, black waistcoat, white shirt and white apron aims a double-barrelled shotgun at the two men. Everybody frozen, a second before the shots. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 3,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "fc5ed31e-3c9e-433e-96f7-b1c86945980f"
+    },
+    {
+     "role": "image_references",
+     "value": "c6ada515-af9f-4a8a-af6c-d1039c5d9f31"
+    }
+   ],
+   "prompt": "Edit image 1 and keep the same face, pose, hair, light, colours and film look. Change only two things: the round compact in her hands becomes the same pearl-white scallop shell compact with a small gold clasp of image 2, and the framed picture on the green wall is removed, leaving the plain green wall with out-of-focus chair legs upside down on a table as in image 2. The amber sunglasses stay pushed up on her head above the flower crown. Her lips are closed, eyes on the shell. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 4,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "a2246805-44f4-400a-90be-0451ff144985"
+    },
+    {
+     "role": "image_references",
+     "value": "98c16e1b-c39d-4194-8105-85e0387ea471"
+    }
+   ],
+   "prompt": "Edit image 1 and keep exactly the same framing, people, faces, poses, light, colours and film look. Add only the pink rose petals of image 2, because the petals have just been shot all over the bar: many pink petals on the shoulders and in the hair of the two men seen from behind, pink petals scattered on the counter around the glass, the shotgun and the ashtray, a few petals on the barman's shoulders. Nothing else changes. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 5,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "afc6cc8e-a305-4a94-81bd-73de0d200426"
+    }
+   ],
+   "prompt": "Edit image 1 and keep exactly the same framing, the red-haired woman, the grey-haired barman, the counter, bottles, light, colours and film look. Remove completely the man with sunglasses and burgundy jacket who appears in the middle among the shelves: in his place only the shelves with bottles and glasses. Add some pink rose petals scattered on the counter and in the woman's hair. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 6,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "337f66d3-6f44-4308-89fe-8b41d6812dbc"
+    }
+   ],
+   "prompt": "Edit image 1: same man, same round tortoiseshell glasses, same grey hair, same warm side light and film look, but an extreme close-up of ONLY his eyes, Sergio Leone style: the frame goes from the eyebrows to the middle of the nose, the two eyes behind the glasses fill the whole width. No hand, no gun, no moustache, no jacket visible. He stares straight ahead, narrowed eyes, drops of sweat, sharp skin pores. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 7,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "90540d0b-8294-4d1f-a72b-6fea1ff3fda1"
+    }
+   ],
+   "prompt": "Edit image 1 and keep exactly the same street, river, Ponte Vecchio, sunset, red convertible, petals, framing, colours and film look. Fix only the people in the car: at the wheel, clearly visible through the windscreen, a grey-haired man of sixty with grey moustache, round glasses, white shirt and black waistcoat; next to him a woman with long copper-red hair, flower crown and floral dress, her hair blowing softly backwards. No flames, no orange smoke, no glow behind the car: just real hair in the wind. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 1,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "0a831aeb-5cff-44f9-ad2c-0694b8aa8ad7"
+    },
+    {
+     "role": "image_references",
+     "value": "1daa493c-41fd-4a4a-a030-0d85ce125bb3"
+    }
+   ],
+   "prompt": "Edit image 1 and keep everything identical: framing, bar, fresco, all the people, poses, guns, light, colours and film look. Change only the face of the man in the powder-blue suit: it must be the man of image 2, thirty years old, unruly black curls, long dark sideburns, clean upper lip with NO moustache, light stubble, thin lips, worried eyes. Photorealistic 35mm film frame, 1975."
+  },
+  {
+   "numero": 2,
+   "model": "muse_image_2_0",
+   "use_case": "edit",
+   "aspect_ratio": "21:9",
+   "resolution": "2k",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "912d6b3e-2081-44ec-a50b-9ac30d940e81"
+    },
+    {
+     "role": "image_references",
+     "value": "971d5236-310f-4966-98c8-211ca1e5a51c"
+    }
+   ],
+   "prompt": "Edit image 1 and keep exactly the same framing, people, faces, light, colours and film look. The barman still wears his white apron and has both hands on its strings at the waist, about to untie it. Add only the pink rose petals exactly as in image 2: on the shoulders and in the hair of the two men seen from behind, scattered on the counter around the glass, the shotgun and the ashtray, a few on the barman's shoulders. Nothing else changes. Photorealistic 35mm film frame, 1975."
+  }
+ ],
+ "video": [
+  {
+   "numero": 1,
+   "model": "muse_video_2_0",
+   "duration": 4,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "2b84f015-4b8c-4977-b5ff-98be25a0a95a"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, Italian western tension, documentary realism. Framing, people, positions, petals and light exactly as in image 1: vertical overhead shot, camera looking straight down. One continuous shot, the camera slowly descends straight down a little while rotating a few degrees clockwise. Everybody stays standing or seated exactly where they are, frozen in the standoff: only tiny breathing movements of shoulders and arms, the revolvers tremble slightly, the woman's hair moves a little. Nobody shoots, nobody walks, nobody speaks. Sound: silent room, a clock ticking. No music. No text."
+  },
+  {
+   "numero": 2,
+   "model": "muse_video_2_0",
+   "duration": 5,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "851c512a-1e28-414b-8acd-039d72126845"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, documentary realism, physical practical effect. Framing, bar, people, faces, clothes and light exactly as in image 1. One continuous shot, locked-off camera, slight slow motion. At the very first instant the two men pull their triggers and the barman fires his shotgun: out of the three gun barrels burst no fire and no bullets but thick clouds of hundreds of soft pink rose petals, which fill the whole room, swirl through the sunbeams and then rain down slowly on everybody, on the counter, the table and the floor. The two men flinch and stare at their guns in disbelief; the woman stays seated in the centre, perfectly calm, unhurt, holding the shell. Nobody is hurt, nobody falls, no blood, no smoke, no flash. Real petals with weight. Nobody speaks. Sound: three dull puffs of air, then soft rustle of petals. No music. No text."
+  },
+  {
+   "numero": 3,
+   "model": "muse_video_2_0",
+   "duration": 6,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "cf7176e7-9fcc-44ac-9117-ff91631f20dc"
+    },
+    {
+     "role": "audio_references",
+     "value": "35adf5c9-8028-4d43-b394-26d909c7cf93"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, restrained realistic acting. Framing, woman, face, flower crown, sunglasses pushed up on her head, scallop shell and light exactly as in image 1. One continuous close-up, almost locked-off camera. At 0.5 seconds, eyes on the mirror shell, she says calmly only one word in Italian, voice of audio 1: \"Tre.\" She says nothing else. At 1.8 seconds pink rose petals start floating down slowly around her, some land in her hair. At 2.5 seconds she snaps the scallop shell shut and lowers it out of frame. Then she slowly lifts her eyes to the camera and gives a small closed-mouth smile, silent, without laughing, and holds it while petals keep falling. Precise lip sync. Natural skin. Sound: the word, the click of the shell, rustle of petals. No laugh. No music. No text."
+  },
+  {
+   "numero": 4,
+   "model": "muse_video_2_0",
+   "duration": 6,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "26ee6e95-acc8-49fa-ac1c-638603f92b97"
+    },
+    {
+     "role": "audio_references",
+     "value": "ec765bd4-e86c-4411-a3d0-c74f97f4df2f"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, deadpan comedy, realistic restrained acting. Framing, set, three men, petals, shotgun, glass, ashtray and light exactly as in image 1. One continuous shot, locked-off camera. The barman unties the strings of his white apron, pulls it over his head and at 2.3 seconds drops it crumpled on the counter among the petals: now he wears only the white shirt and the black waistcoat. Then he rests both hands on the counter, looks at the man on the right and at 3.0 seconds says calmly in Italian, voice of audio 1, only once: \"Il caffè lo offre la casa.\" The two men seen from behind stay still, petals on their shoulders. Natural hands with five fingers. Precise lip sync. Sound: cloth, the voice. No music. No text."
+  },
+  {
+   "numero": 5,
+   "model": "muse_video_2_0",
+   "duration": 4,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "f344ebd3-be2d-465c-817f-54055af52737"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, documentary realism, complicit tenderness. Framing, bar, bottles, the two people and light exactly as in image 1. One continuous shot, locked-off camera. The red-haired woman in the floral dress and the grey-haired barman in the black waistcoat look at each other across the corner of the counter like old accomplices; with a calm gesture she slides the closed pearl shell along the counter toward him, he puts his hand on it and nods with a tiny smile under the moustache. There are only these two people in the whole frame, nobody else among the shelves. Natural hands with five fingers. Nobody speaks. Sound: the shell sliding on metal. No music. No text."
+  },
+  {
+   "numero": 6,
+   "model": "muse_video_2_0",
+   "duration": 4,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "74726a72-2336-41da-9e74-837feab5efba"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, Sergio Leone extreme close-up. Framing, eyes, glasses, skin and light exactly as in image 1. One continuous locked-off macro shot of the eyes only: they move from left to right and back, narrow slowly, one single blink, a drop of sweat runs slowly between the eyebrows. Nothing else moves, nothing else enters the frame. Sound: silence, a clock ticking. No music. No text."
+  },
+  {
+   "numero": 7,
+   "model": "muse_video_2_0",
+   "duration": 6,
+   "aspect_ratio": "21:9",
+   "medias": [
+    {
+     "role": "image_references",
+     "value": "05ece3ee-d12d-491d-b283-6d4912bedc03"
+    }
+   ],
+   "prompt": "Real 35mm film, 1975, documentary realism. Framing, street along the river, Ponte Vecchio, sunset, red convertible and the two people exactly as in image 1. One continuous shot, camera on the roadside, slowly tracking backwards. The red convertible drives calmly toward us on the cobblestones and passes out of frame on the left side in the last second; the grey-haired man with moustache and round glasses holds the steering wheel with both hands and always stays in the driver's seat; the red-haired woman with flower crown sits beside him, her real hair blowing backwards in the wind; pink petals fly off the bonnet and float in the air. No flames, no smoke, no glow around the hair. Nobody speaks. Sound: old Italian engine, wheels on cobblestones, swifts. No music. No text."
+  }
+ ],
+ "voci": [
+  {
+   "numero": 1,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy: dry, amused, conversational, close microphone, native Italian with a light Florentine flavour. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Sai come lo chiamano, il Guglielmo Tell, in America?"
+  },
+  {
+   "numero": 2,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy: dry, amused, conversational, close microphone, native Italian with a light Florentine flavour. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Il Cavaliere Solitario. Solitario un corno: c'aveva sempre il compare. E il compare, non lo guarda mai nessuno."
+  },
+  {
+   "numero": 3,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, deadpan under threat, low voice, close microphone, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Io canto solo sotto la doccia."
+  },
+  {
+   "numero": 4,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, slow stunned realisation, quiet, close microphone, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Il compare."
+  },
+  {
+   "numero": 5,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "06d97d7a-18d1-417e-a298-25ac276feb87"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same male speaker and same timbre as @Audio 1, native Italian, deep, laconic, deadpan, close microphone, completely dry studio recording, no music, no background noise. He says only: «Sentiamo.»"
+  },
+  {
+   "numero": 6,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "06d97d7a-18d1-417e-a298-25ac276feb87"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same male speaker and same timbre as @Audio 1, native Italian, deep, laconic, resigned, close microphone, completely dry studio recording, no music, no background noise. He says only: «Il compare.»"
+  },
+  {
+   "numero": 7,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "79f3ccc2-6aa6-41c6-98fb-571ff5b7f614"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same female speaker and same timbre as @Audio 1, native Italian, warm, slow, ironic, dangerous and sweet, close microphone, completely dry studio recording, no music, no background noise. She says only: «Buongiorno, ragazzi.» Pause. «Le perle ci sono tutte... ma uno di voi ha cantato.»"
+  },
+  {
+   "numero": 8,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "79f3ccc2-6aa6-41c6-98fb-571ff5b7f614"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same female speaker and same timbre as @Audio 1, native Italian, almost whispering, calm, playful menace, close microphone, completely dry studio recording, no music, no background noise. She counts slowly with a full second of silence between each number: «Uno.» ... «Due.» ... «Tre.»"
+  },
+  {
+   "numero": 9,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "79fed116-7270-4550-8dcc-7741f5818d3b"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same older male speaker and same timbre as @Audio 1, native Italian barista, gravelly, kind, tired, final, close microphone, completely dry studio recording, no music, no background noise. He says only: «Il caffè lo offre la casa.»"
+  },
+  {
+   "numero": 3,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, deadpan under threat, low voice, close microphone, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Io canto solo sotto la doccia."
+  },
+  {
+   "numero": 21,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, low conspiratorial voice, close microphone, perfect standard Italian diction, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Il Cavaliere Solitario."
+  },
+  {
+   "numero": 22,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, scornful, low voice, close microphone, perfect standard Italian diction, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Solitario un corno. C'aveva sempre il compare."
+  },
+  {
+   "numero": 23,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, low conspiratorial voice, close microphone, perfect standard Italian diction, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "E il compare non lo guarda mai nessuno."
+  },
+  {
+   "numero": 24,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, curious, low voice, close microphone, perfect standard Italian diction, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Sai come lo chiamano il Guglielmo Tell, in America?"
+  },
+  {
+   "numero": 31,
+   "model": "seed_audio_1_5",
+   "voice_type": "element",
+   "voice_id": "66e9fa43-ac21-4430-ab88-8e7d895bba5c",
+   "voice_style": "Actor in a 1970s Italian noir comedy, snapping back very fast and dry in one breath, no pauses, quick rhythm, low voice, close microphone, native Italian. No music, no background noise.",
+   "sample_rate": 48000,
+   "prompt": "Io canto solo sotto la doccia!"
+  },
+  {
+   "numero": 32,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "79f3ccc2-6aa6-41c6-98fb-571ff5b7f614"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same female speaker and same timbre as @Audio 1, native Italian, light, bright, ironic, brisk conversational pace without pauses, close microphone, completely dry studio recording, no music, no background noise. She says only: «Buongiorno ragazzi.»"
+  },
+  {
+   "numero": 33,
+   "model": "seed_audio_1_5",
+   "medias": [
+    {
+     "role": "audio_references",
+     "value": "79f3ccc2-6aa6-41c6-98fb-571ff5b7f614"
+    }
+   ],
+   "sample_rate": 48000,
+   "prompt": "Same female speaker and same timbre as @Audio 1, native Italian, ironic, dangerous and sweet, brisk conversational pace, short pause at the comma only, close microphone, completely dry studio recording, no music, no background noise. She says only: «Le perle ci sono tutte, ma uno di voi ha cantato.»"
+  }
+ ],
+ "ingrandimenti": [
+  {
+   "provider": "bytedance",
+   "video_id": "a3820e81-04cf-4c69-b9dc-871362510dcd",
+   "width": 1470,
+   "height": 630,
+   "resolution": "1080p",
+   "preset": "aigc",
+   "fps": 24
+  },
+  {
+   "provider": "bytedance",
+   "video_id": "237d7584-62ad-47be-9d5e-59e640d9c5a4",
+   "width": 1470,
+   "height": 630,
+   "resolution": "1080p",
+   "preset": "aigc",
+   "fps": 24
+  },
+  {
+   "provider": "bytedance",
+   "video_id": "a863923b-ab25-4743-8691-c758b12328ae",
+   "width": 1470,
+   "height": 630,
+   "resolution": "1080p",
+   "preset": "aigc",
+   "fps": 24
+  },
+  {
+   "provider": "bytedance",
+   "video_id": "86457dbf-5ba4-4d93-ba3a-443000d26c11",
+   "width": 1470,
+   "height": 630,
+   "resolution": "1080p",
+   "preset": "aigc",
+   "fps": 24
+  },
+  {
+   "provider": "bytedance",
+   "video_id": "911a7d98-56db-4fc2-a001-6b3ff1511129",
+   "width": 1470,
+   "height": 630,
+   "resolution": "1080p",
+   "preset": "aigc",
+   "fps": 24
+  },
+  {
+   "provider": "bytedance",
+   "video_id": "67fbbb97-c0d3-47b1-8712-493bfb2e3bde",
+   "width": 1680,
+   "height": 720,
+   "resolution": "1080p",
+   "preset": "aigc",
+   "fps": 24
+  }
+ ]
+}
