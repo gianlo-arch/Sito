@@ -12,3 +12,5 @@ project/*.blend1
 # the ProRes master is larger than GitHub accepts
 final/*.mov
 audio/_*
+# written next to the exposures on every render
+scenes/*.json
