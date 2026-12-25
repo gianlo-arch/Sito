@@ -20,7 +20,7 @@ def dialogue_stem():
         if sp in ("car", "wall", "ground"): x = x + .16 * filt(x, "band", [110, 240], 1)                                   # proximity of a 1974 post-synch booth
         if sp == "far": x = filt(x, "high", 170)
         x = eq(x, sp); p = (WALL if sp == "wall" else PAN).get(l["who"], 0.) * (.4 if sp in ("car_far", "bag") else 1.); a = (p + 1) * np.pi / 4; y = np.stack([x * np.cos(a), x * np.sin(a)], 1) * 1.414
-        y = room(y, {"car": "car", "bag": "car", "car_far": "square", "far": "square", "wall": "wall", "ground": "ground"}[sp], wet); i = int(l["t"] * SR); n = min(len(y), len(o) - i); o[i:i + n] += y[:n]; env[i:i + len(x)] = 1.9 if sp == "car_far" else 1.                 # the cicadas step back when the car speaks across the square
+        y = room(y, {"car": "car", "bag": "car", "car_far": "square", "far": "square", "wall": "wall", "ground": "ground"}[sp], wet); i = int(l["t"] * SR); n = min(len(y), len(o) - i); o[i:i + n] += y[:n]; env[i:i + len(x)] = 1.9 if sp == "car_far" else 1.8 if l["id"] == "B04" else 1.                 # the cicadas step back when the car speaks across the square
     return o[:N], uniform_filter1d(env[:N], int(.18 * SR))
 def limit(x, ceil=10 ** (-1.6 / 20)):
     """Look-ahead limiter on the 4x oversampled peak."""

@@ -9,3 +9,6 @@ textures/scan_uv.npz
 previews/_*
 audio/_qc.wav
 project/*.blend1
+# the ProRes master is larger than GitHub accepts
+final/*.mov
+audio/_*

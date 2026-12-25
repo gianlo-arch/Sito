@@ -70,7 +70,7 @@ def srt():
     for j, lang in enumerate(("it", "en")):
         o = []; n = len(LINES)
         for i, l in enumerate(LINES):
-            a = l["t"] - .04; b = max(l["t"] + d[l["id"]]["dur"] + .35, a + 1.1); b = min(b, LINES[i + 1]["t"] - .08 if i + 1 < n else 119.0); s = TEXT.get(l["id"], (l["it"], l["en"]))[j]; o.append(f"{i + 1}\n{T(a)} --> {T(b)}\n{s}\n")
+            a = l["t"] - .04; b = max(l["t"] + d[l["id"]]["dur"] + .40, a + 1.5); b = min(b, LINES[i + 1]["t"] - .08 if i + 1 < n else 119.0); s = TEXT.get(l["id"], (l["it"], l["en"]))[j]; o.append(f"{i + 1}\n{T(a)} --> {T(b)}\n{s}\n")
         (FINAL / f"LE_CONDOGLIANZE_{lang.upper()}.srt").write_text("\n".join(o), encoding="utf-8")
 def join(rolls=PRINT, mov=FINAL / "LE_CONDOGLIANZE_MASTER.mov", mp4=FINAL / "LE_CONDOGLIANZE.mp4", crf=15):
     lst = Path(rolls) / "cut.txt"; lst.write_text("".join(f"file '{(Path(rolls) / (s.id + '.mov')).resolve()}'\n" for s in SHOTS)); mix = AUDIO / "mix.wav"; run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True); srt(); tags = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
