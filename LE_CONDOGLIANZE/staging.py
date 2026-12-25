@@ -16,9 +16,10 @@ def shot(*ids):
         return f
     return deco
 
+import os; QUICK = os.environ.get("QUICK", "")                               # comma list of extras kept in blocking tests ("-" = none)
 class St:                                                             # what the renderer needs to know about a set-up
     def __init__(s, sid, only=None):
-        s.id = sid; s.sh = BY_ID[sid]; s.fr = sorted({f + d for f in only for d in (-1, 0, 1)}) if only else list(range(s.sh.start - 1, s.sh.end + 2)); s.t0, s.t1 = s.sh.start / FPS, s.sh.end / FPS; s.cam = None; s.look = {}; s.track = {}; s.plate = None; s.spp = 1.
+        s.id = sid; s.sh = BY_ID[sid]; s.fr = sorted({f + d for f in only for d in (-2, -1, 0, 1)}) if only else list(range(s.sh.start - 2 + s.sh.start % 2, s.sh.end + 2)); s.t0, s.t1 = s.sh.start / FPS, s.sh.end / FPS; s.cam = None; s.step = 2; s.look = {}; s.track = {}; s.plate = None; s.spp = 1.
 
 # --------------------------------------------------------------------- acting helpers
 def mat(R, p): M = np.eye(4); M[:3, :3] = R; M[:3, 3] = p; return M
@@ -35,13 +36,17 @@ class Gaze:
         for a, p in s.k[1:]: v = lerp(v, p, ease(t, a + lag, a + lag + d))
         return v
     def eye(s, t): return s._g(t, .075, 0.)
-    def head(s, t, d=.62): return s._g(t, d, .06)
+    def head(s, t, d=.70): return s._g(t, d, .06)
+    def turn(s, t, d=.70):
+        """0..1..0 while the head is travelling: it dips and rises again, so a look describes an arc and never a straight line."""
+        return max([0.] + [math.sin(math.pi * ease(t, a + .06, a + .06 + d)) * min(1., np.linalg.norm(p - q) / 1.5) for (a, p), (_, q) in zip(s.k[1:], s.k[:-1])])
 
 def aim(rig, P, g, t, w=.85, roll=0., micro=1., seed=1, share=.45):
     """Turn neck and head towards the gaze point, with a living residue of movement."""
     P.neck = P.head = (0, 0, 0); D, W, X, T = rig.solve(P); tg = g.head(t) if isinstance(g, Gaze) else np.asarray(g(t) if callable(g) else g, float)
     eye = X["head"] + T["head"] @ (rig.h.eyec - rig.H["head"]); v = T["spine01"].T @ (W.T @ (tg - P.pos) - eye); y = np.degrees(np.arctan2(v[0], -v[1])) * w; p = np.degrees(np.arcsin(np.clip(-v[2] / np.linalg.norm(v), -1, 1))) * w
-    y, p = np.clip(y, -78, 78) + 1.1 * micro * drift(t, seed, .30), np.clip(p, -45, 50) + .8 * micro * drift(t, seed + 7, .36); r = roll + .7 * micro * drift(t, seed + 11, .27)
+    arc = g.turn(t) if isinstance(g, Gaze) else 0.; micro = micro * .35; tilt = (3.2 if seed % 2 else -3.2)                # stillness is part of the style: a held, slightly inclined head
+    y, p = np.clip(y, -78, 78) + 1.1 * micro * drift(t, seed, .30), np.clip(p, -45, 50) + .8 * micro * drift(t, seed + 7, .36) + 5.5 * arc; r = roll + tilt + .7 * micro * drift(t, seed + 11, .27)
     P.neck = (p * share, r * .5, y * share); P.head = (p * (1 - share), r * .5, y * (1 - share)); P.gaze = g.eye(t) if isinstance(g, Gaze) else tg; return P
 
 def seat(rig, K, hip, lean=-10., yaw=0., knee=74., legs=80., spread=4., twist=0.):
@@ -56,14 +61,14 @@ class Actor:
     def __init__(s, human): s.h = human; s.rig = Rig(human); s.pose = None; s.kw = {}; s.on = {}
     def play(s, pose, **kw): s.pose = pose; s.kw = kw; return s
     def bake(s, frames):
-        s.P = [s.pose(f / FPS) for f in frames]; sol = []
+        s.P = [s.pose(beat(f) / FPS) for f in frames]; sol = []
         for f, P in zip(frames, s.P): s.rig.key(f, P)
         s.rig.bake(); fa.bake_face(s.h, s.rig, frames, **s.kw); o = [x for x in s.rig.log if x[2] > .03]
         if o: print("  reach!", s.h.name, len(o), o[0], max(x[2] for x in o))
         return s
     def hold(s, ob, frames, bone, off, upto=None):
         """Key an object rigid with a bone; off = rest-space 4x4."""
-        ph.key_object(ob, frames, lambda t, d=dict(zip(frames, s.P)): bone_mat(s.rig, d[round(t * FPS)], bone) @ off)
+        ph.key_object(ob, frames, lambda t, d=dict(zip(frames, s.P)): bone_mat(s.rig, d.get(round(t * FPS)) or s.pose(t), bone) @ off)
 def hide(h, *names):
     for n in names:
         if n in h.ob: h.ob[n].hide_render = True
@@ -84,6 +89,7 @@ def hand_frame(rig, S, along=.0, normal=.0, side=0., R=None):
     f, n = rig.fdir0[S], rig.palm0[S]; th = rig.H[f"finger2-1.{S}"] - rig.H[f"finger5-1.{S}"]; x = nz(th - f * (th @ f) - n * (th @ n)); B = np.stack([x, f, n], 1); p = rig.H[f"finger3-1.{S}"] + f * along + n * normal + x * side; return mat(B @ (R if R is not None else np.eye(3)), p)
 
 # --------------------------------------------------------------------- sets
+ONES = {"S12A": lambda t: 1, "S14": lambda t: 1 if t < 73.4 else 2}              # where the figures move on ones
 class Car:
     def __init__(s, pos=(6., -30., -.12), yaw=90., glazing=True, **k): s.pos = np.asarray(pos, float); s.yaw = yaw; s.R = rz(yaw); s.root = automobile.build(glazing=glazing, **k); s.root.location = pos; s.root.rotation_euler = (0, 0, math.radians(yaw))
     def p(s, x): return s.R @ np.asarray(x, float) + s.pos
@@ -202,14 +208,17 @@ def s08(st):
         M = pose(t); sx = -1 if side < 0 else 1; P.hand[S] = dict(p=at(M, (sx * (hx + .06), low, -.02)), f=nz(M[:3, :3] @ np.array([-sx * .80, .52, -.10])), n=nz(M[:3, :3] @ np.array([-sx * .15, .10, 1.])), pole=((-1 if S == "R" else 1) * .8, .3, -1)); P.fingers[S] = dict(c={1: (18, 14, 12), 2: (20, 26, 14), 3: (24, 30, 16), 4: (30, 36, 18), 5: (36, 40, 20)}, s={}); tipf = lambda s_: rz(P.yaw) @ (s_[2][f"finger2-3.{S}"] + s_[3][f"finger2-3.{S}"] @ (r.Tl[f"finger2-3.{S}"] - r.H[f"finger2-3.{S}"]) * .4) + P.pos; return reach(r, P, S, tipf, at(M, (sx * (hx - .020), low + .012, -.0085)), 3)
     if full:
         def bp(t): P = Pose(pos=body["pos"], yaw=body["yaw"], spine=(6, 0, 0)); P = aim(r, P, lambda t: c0, t, .7); return grip(P, "R", t, 1, -.028)
-        B.play(bp, speech=False); B.bake(st.fr); hide(B.h, "hair", "brows")
+        B.play(bp, speech=False); B.bake(st.fr)
+        for n, o in B.h.ob.items():                                          # her own eyes: only the glove belongs in the picture, the rest still throws its shadow
+            if n != "gloves": o.visible_camera = False
     else:
         def lp(t): P = seat(r, K, LSEAT, -2, twist=8); P = aim(r, P, lambda t: c0, t, .8); return grip(P, "R", t, -1 if X @ K.d((-1, 0, 0)) < 0 else 1, -.026)
         A.play(lp, speech=False); A.bake(st.fr); hide(A.h, "hair", "brows"); B = Actor(cast.bianca()); rb = B.rig; hide(B.h, "hair"); tapk = Curve((32, 0), (33.35, 0), (33.9, 1), (35.0, 1), (35.75, 0)); target = lambda t: at(pose(t), (-.004 + .006 * ease(t, 34.2, 34.9), .012 - .006 * ease(t, 34.2, 34.9), .006 + .012 * (1 - tapk(t))))
         def bp(t):
             P = seat(rb, K, BSEAT, 4, twist=-26); P.spine = (8, 4, -26); P.hand["R"] = dict(p=c0 + K.d((.16, .06, .02)), f=nz(K.d((-.86, -.36, .16))), n=nz(K.d((-.2, -.35, -1))), pole=(-.6, .7, -1)); P.fingers["R"] = dict(c={1: (28, 30, 20), 2: (8, 12, 8), 3: (62, 76, 44), 4: (70, 84, 48), 5: (74, 86, 48)}, s={}); tipf = lambda s_: rz(P.yaw) @ (s_[2]["finger2-3.R"] + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"])) + P.pos; return aim(rb, reach(rb, P, "R", tipf, lerp(target(t) + K.d((.24, .10, -.02)), target(t), tapk(t)), 3), lambda t: c0, t, .6)
         B.play(bp, speech=False); B.bake(st.fr); lighting.area("fill", K.p((-.9, .6, 1.5)), c0, .7, 4.5, (1., .93, .84))
-    d = .40; st.cam = create_anamorphic_camera("CAM", c0 + Zc * d + Y * .01, c0 + (X * .0) + Y * .002, 62, 4.5, focus=c0); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, st.t0, st.t1)))(c0 + Zc * d, c0 + Zc * (d - (.045 if full else .025))); st.spp = 1.1
+    d = .40; st.cam = create_anamorphic_camera("CAM", c0 + Zc * d + Y * .01, c0 + (X * .0) + Y * .002, 62, 4.5, focus=c0); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, st.t0, st.t1)))(c0 + Zc * d, c0 + Zc * (d - (.075 if full else .025))); st.spp = 1.1
+    if full: st.look = dict(exposure=-.62, contrast=1.34, sat=1.25)
 
 @shot("S09")
 def s09(st):
@@ -271,10 +280,12 @@ def feet(rig, P, spread=.085, yaw=7, adv=(0, 0)):
     for S, sg, a in (("L", 1, adv[0]), ("R", -1, adv[1])): P.foot[S] = dict(p=np.asarray(P.pos) + R @ np.array([sg * spread, -a, ank]), yaw=sg * yaw)
     return P
 def stand(rig, pos, yaw, t=0., seed=1, spread=.085, **k):
-    P = Pose(pos=np.array(pos, float), yaw=yaw, **{a: b for a, b in k.items() if a != "shift"}); P.shift = np.asarray(k.get("shift", (0, 0, 0)), float) + np.array([.008 * drift(t, seed + 3, .12), 0, 0]); P.breath = .5 * breath(t, .22, 1, seed); return feet(rig, P, spread)
+    P = Pose(pos=np.array(pos, float), yaw=yaw, **{a: b for a, b in k.items() if a != "shift"}); P.shift = np.asarray(k.get("shift", (0, 0, 0)), float) + np.array([.004 * drift(t, seed + 3, .12), 0, 0]); P.breath = .5 * breath(t, .22, 1, seed)
+    if "spine" not in k and "pelvis" not in k: c = 1 if seed % 2 else -1; P.pelvis = (0, 2.6 * c, 2 * c); P.spine = (1.5, -4.2 * c, -3 * c); P.shift = P.shift + np.array([.022 * c, 0, -.006])         # contrapposto
+    return feet(rig, P, spread)
 def clasp(rig, P, z=.98, y=-.21, bagged=False):
     """Hands folded in front, the default of every funeral."""
-    R = rz(P.yaw); c = np.asarray(P.pos) + R @ np.array([0, y, z * rig.H["head"][2] / 1.55]); P.hand = dict(L=dict(p=c + R @ np.array([.075, .02, .01]), f=R @ nz([-.85, -.40, -.30]), n=R @ nz([-.2, .9, -.2]), pole=(.8, .5, -1)), R=dict(p=c + R @ np.array([-.075, -.012, .018]), f=R @ nz([.85, -.40, -.30]), n=R @ nz([.2, .9, -.2]), pole=(-.8, .5, -1))); P.fingers = dict(L="relax", R="relax"); return P
+    R = rz(P.yaw); c = np.asarray(P.pos) + R @ np.array([0, y, z * rig.H["head"][2] / 1.55]); P.hand = dict(L=dict(p=c + R @ np.array([.075, .02, .01]), f=R @ nz([-.85, -.40, -.30]), n=R @ nz([-.2, .9, -.2]), pole=(.26, .62, -1)), R=dict(p=c + R @ np.array([-.075, -.012, .018]), f=R @ nz([.85, -.40, -.30]), n=R @ nz([.2, .9, -.2]), pole=(-.26, .62, -1))); P.fingers = dict(L="relax", R="relax"); P.shrug = (-4., -4.); return P
 def marcher(A, key, seed, gaze=None, hands="clasp", phase=None):
     r = A.rig; ph0 = np.random.default_rng(seed).random() if phase is None else phase; off = PLACE[key]
     def f(t):
@@ -284,10 +295,11 @@ def marcher(A, key, seed, gaze=None, hands="clasp", phase=None):
         if hands == "clasp": clasp(r, P)
         elif hands in ("L", "R"):
             sy = PY + (.31 if off[1] > 0 else -.31); P.hand[hands] = dict(p=np.array([P.pos[0] - .04, sy, 1.0]), f=nz([-.95, -.2 * np.sign(off[1]), -.1]), n=(0, 0, -1), pole=((1 if hands == "L" else -1) * .9, .5, -.6)); P.fingers[hands] = "flat"; o = "R" if hands == "L" else "L"; P.arm[o] = (80, a if o == "R" else -a, 16)
-        else: P.arm = dict(L=(80, -a, 15), R=(80, a, 15))
+        else: P.arm = dict(L=(87, -a, 14), R=(87, a, 14))
         g = gaze(t) if gaze else P.pos + np.array([-6, .3 * drift(t, seed, .1), 1.0]); return aim(r, P, lambda t: g, t, .85, seed=seed)
     return f
 def cortege(st, keys, sub=1, lod=0, dens=1., gaze=None, coffin=True):
+    if QUICK: keys = [k for k in keys if k in QUICK.split(",")]
     surfaces.LOD, gr.DENSITY = lod, dens; out = {}
     for i, k in enumerate(keys):
         A = make(k, sub); hands = {"M1": "L", "M3": "L", "M2": "R", "M4": "R", "ALBERTO": "free", "PRETE": "clasp", "M5": "free", "M6": "free"}.get(k, "clasp")
@@ -310,7 +322,7 @@ def s11(st):
 
 def lidia_at_coffin(r, t, amt=1.):
     """Thrown over the lid, arms round the wood, cheek among the flowers."""
-    sob = .5 * math.sin(t * 11.5) * (.5 + .5 * math.sin(t * 2.1)); P = Pose(pos=np.array([bx(t) + .05, PY - .56, 0.]), yaw=180.); P.shift = np.array([0, .0, -.02]); P.spine = (44 + 1.8 * sob, 3, 6); P.pelvis = (18, 0, 0); P.breath = .8 + .4 * sob; P.shrug = (5 + 2 * sob, 5 + 2 * sob); feet(r, P, .10, 6, (-.10, .12)); P.foot["L"]["pitch"] = 24; P.foot["L"]["p"] = P.foot["L"]["p"] + [0, 0, .055]; c = np.array([bx(t), PY, 0.])
+    sob = .5 * math.sin(t * 11.5) * (.5 + .5 * math.sin(t * 2.1)); P = Pose(pos=np.array([bx(t) + .05, PY - .56, 0.]), yaw=180.); P.shift = np.array([0, .0, -.02]); P.spine = (37 + 1.8 * sob, 3, 6); P.pelvis = (14, 0, 0); P.breath = .8 + .4 * sob; P.shrug = (5 + 2 * sob, 5 + 2 * sob); feet(r, P, .10, 6, (-.10, .12)); P.foot["L"]["pitch"] = 24; P.foot["L"]["p"] = P.foot["L"]["p"] + [0, 0, .055]; c = np.array([bx(t), PY, 0.])
     P.hand = dict(L=dict(p=c + [-.30, .02, 1.115], f=nz([-.55, .8, -.12]), n=nz([.1, .1, -1]), pole=(.9, .5, -.5)), R=dict(p=c + [.34, .0, 1.115], f=nz([.55, .8, -.12]), n=nz([-.1, .1, -1]), pole=(-.9, .5, -.5))); P.fingers = dict(L="splay", R="splay"); return P
 def mixP(A, B, k):
     """Blend two poses whose limbs are both driven by targets."""
@@ -345,7 +357,7 @@ def s12a(st):
 @shot("S12B")
 def s12b(st):
     """The coffin receives a performance. Bianca, behind, is already looking at somebody else."""
-    exterior(trees=environment.TREES[:1], east=False); L = make("LIDIA", sway_=True); r = L.rig; look = lambda k, t: np.array([BX, PY - .3, 1.25]) if k != "BIANCA" else lerp(np.array([BX, PY - .3, 1.25]), spot("CIGLIO") + [0, 0, 1.5], ease(t, 60.6, 61.4)); cortege(st, ["M2", "M4", "BIANCA", "OCCHIALI"], gaze=look); cp = np.array([BX - .55, PY + 1.45, 1.40])
+    exterior(trees=environment.TREES[:1], east=False); L = make("LIDIA", sway_=True); r = L.rig; look = lambda k, t: np.array([BX, PY - .3, 1.25]) if k != "BIANCA" else lerp(np.array([BX, PY - .3, 1.25]), spot("CIGLIO") + [0, 0, 1.5], ease(t, 60.6, 61.4)); cortege(st, ["M2", "M4", "BIANCA", "OCCHIALI"], gaze=look); cp = np.array([BX - .55, PY + 1.42, 1.60])
     G = Gaze((0, np.array([BX - .5, PY + .6, 1.18])), (60.3, np.array([BX - .1, PY + .9, 1.05])), (61.2, np.array([BX - .45, PY + 1.3, 1.75])), (62.5, np.array([BX + .2, PY + .8, 1.1])))
     lp = lambda t: aim(r, lidia_at_coffin(r, t), G, t, .9, roll=-12 + 3 * drift(t, 4, .6), seed=3, micro=2.2)
     L.play(lp, expr={"eyebrows-*-inner-up": 1.0, "eyebrows-*-down": .25, fa.LL: .38, "eye-*-slit": lambda t: .35 + .15 * drift(t, 8, .7), "nose-compression": .3, "mouth-depression": .25}, blink=(59.9, 60.9, 62.0), lid=.18); L.bake(st.fr); sway(L.h, .004, frames=st.fr); f = at(bone_mat(r, lp(st.fr[len(st.fr) // 2] / FPS), "head"), L.h.eyec)
@@ -373,7 +385,7 @@ def s13c(st):
     p = spot("CALZA"); A = {}
     def pose(t):
         r = A["r"]; P = Pose(pos=p.copy(), yaw=-90.); P.shift = np.array([.03, .05, -.10]); P.spine = (44, 6, -8); P.pelvis = (24, 0, 0); feet(r, P, .08, 6, (-.02, .30)); R = rz(-90); k = ease(t, 66.35, 67.35); s = .5 * (1 - math.cos(2 * math.pi * min(1, max(0, (t - 67.3) / .8)))); ankle = P.foot["R"]["p"]; knee = p + R @ np.array([-.09, -.36, .47]); leg = lerp(ankle + [0, 0, .10], knee, k * .86 + .04 * s); out = R @ nz([-.85, .35, .1]); P.foot["R"]["pitch"] = 10; P.foot["R"]["p"] = ankle + [0, 0, .02]
-        P.hand["R"] = dict(p=leg + out * .055, f=nz(np.array([0, 0, -.95]) + R @ np.array([.12, -.38, 0])), n=-out, pole=(-.7, .7, .3), grip=(.085, .005, 0)); P.hand["L"] = dict(p=p + R @ np.array([.10, -.38, .55]), f=nz(R @ np.array([-.5, -.4, -.7])), n=R @ nz([-.3, .9, -.3]), pole=(.8, .5, -.4)); P.fingers = dict(L="relax", R=blend_hand("pinch", "relax", .45)); return P
+        P.hand["R"] = dict(p=leg + out * .030, f=nz(np.array([0, 0, -.95]) + R @ np.array([.12, -.38, 0])), n=-out, pole=(-.7, .7, .3), grip=(.085, .005, 0)); P.hand["L"] = dict(p=p + R @ np.array([.10, -.38, .55]), f=nz(R @ np.array([-.5, -.4, -.7])), n=R @ nz([-.3, .9, -.3]), pole=(.8, .5, -.4)); P.fingers = dict(L="relax", R=blend_hand("pinch", "relax", .45)); return P
     make_ = make
     def mk(k, **q): a = make_(k, **q); A.setdefault("r", a.rig) if k == "CALZA" else None; return a
     globals()["make"] = mk
@@ -397,3 +409,164 @@ def s13e(st):
     class S: eye = staticmethod(scan.eye); head = staticmethod(lambda t: lerp(hold, scan.head(t), .10))
     A = {}; make_ = make
     insert(st, "BIANCA", (-.56, .34, -.01), (0, 0, -.012), 100, 3.2, bg=["ANZIANA"], look=type("G", (Gaze,), dict(eye=lambda s, t: scan.eye(t), head=lambda s, t: S.head(t)))((0, hold)), glasses=.42, expr={"eyebrows-*-down": .2}, lid=.06)
+
+# ===================================================================== the faint
+T_OFF = 72.66                                                          # the shoe leaves the foot
+LG = np.array([BX - .72, PY - 1.30, 0.])                               # where her pelvis comes to rest
+def lying(r, t, deep=1.):
+    """The perfect faint: on her back along the coffin, one arm thrown above the head, face offered to the lens."""
+    up, front = np.array([-1., 0, 0]), nz([0, -.38, .93]); left = np.cross(up, front); M = np.stack([left, -front, up], 1); W = rz(180); root = LG + [0, 0, .118]; q = lambda a, b, c: root + left * a + front * b + up * c; P = Pose(pos=LG.copy(), yaw=180.); P.pelvis = W.T @ M; P.hip = W.T @ np.array([0, 0, .118]) - r.H["root"]; P.spine = (2, 0, -3); P.breath = .55 * breath(t, .22, 1, 3)
+    P.neck = (-2, 0, -20); P.head = (4, 3, -30); L_ = r.H["root"][2] - r.H["foot.L"][2]; kf = W.T @ nz(front * .8 + np.array([0, -.6, 0]))
+    P.foot = dict(L=dict(p=q(.05, .0, -L_ * .975) * [1, 1, 0] + [0, 0, .085], R=M @ rz(14) @ rx(42), pole=kf), R=dict(p=q(-.16, .0, -L_ * .87) * [1, 1, 0] + [0, 0, .075], R=M @ rz(-24) @ rx(40), pole=kf))
+    P.hand = dict(R=dict(p=q(-.30, 0, .66) * [1, 1, 0] + [0, 0, .040], f=nz(up * .9 - left * [.5, .5, 0]), n=(0, 0, 1.), pole=W.T @ np.array([.3, -1., .1])), L=dict(p=q(-.02, .155, .20), f=nz(-left * .85 - up * .45), n=-front, pole=W.T @ nz(left + front * .3))); P.fingers = dict(R="relax", L="relax"); return P
+def swoon(r, t):
+    P = stand(r, (BX + .05, PY - .80, 0), 180., t, 4, spine=(-11, 5, 4), pelvis=(-5, 0, 0)); P.neck = (-9, 6, -4); P.head = (-13, 7, -6); P.breath = 1.; M = bone_mat(r, P, "head"); Q = M[:3, :3]
+    P.hand = dict(R=dict(p=at(M, r.h.eyec + [.035, -.075, .050]), f=nz(Q @ np.array([.96, -.10, .22])), n=nz(Q @ np.array([.05, -1., .1])), pole=(-.9, -.2, .3)), L=dict(p=np.array([BX - .30, PY - .62, 1.13]), f=nz([-.8, .4, .2]), n=nz([.1, .3, -1]), pole=(.9, .4, -.5))); P.fingers = dict(R="relax", L="relax"); return P
+def buckle(r, t):
+    P = stand(r, (BX - .20, PY - .98, 0), 180., t, 4, spine=(10, -22, 16), pelvis=(-14, -20, 18)); P.hip = P.hip + np.array([0, .02, -.44]); P.neck = (14, -10, -6); P.head = (12, -10, -8); F = swoon(r, t).foot; P.foot = {k: dict(F[k], pitch=34) for k in F}; P.foot["L"]["p"] = F["L"]["p"] + [0, 0, .06]; P.foot["R"]["p"] = F["R"]["p"] + [0, 0, .06]
+    P.hand = dict(R=dict(p=np.array([BX - .55, PY - 1.35, 1.02]), f=nz([-.7, -.5, .5]), n=nz([.2, -.6, .6]), pole=(-.9, -.2, .1)), L=dict(p=np.array([BX - .1, PY - .72, .86]), f=nz([.4, .8, .4]), n=nz([-.4, .2, -.8]), pole=(.9, .2, -.2))); P.fingers = dict(R="relax", L="relax"); return P
+def fainting(r, t):
+    k1 = ease(t, 71.05, 71.72); a = np.clip((t - 72.02) / .40, 0, 1) ** 1.7; b = np.clip((t - 72.30) / .42, 0, 1) ** 1.55
+    if t < 71.8: P = mixP(footW(r, lidia_at_coffin(r, t)), footW(r, swoon(r, t)), k1)
+    elif b <= 0: P = mixP(footW(r, swoon(r, t)), footW(r, buckle(r, t)), a)
+    else:
+        A = mixP(footW(r, swoon(r, t)), footW(r, buckle(r, t)), a); G = lying(r, t); P = mixP(A, G, b); late = np.clip((t - 72.42) / .52, 0, 1) ** 1.6
+        P.hand["R"]["p"] = lerp(A.hand["R"]["p"], G.hand["R"]["p"], late); P.hand["R"]["p"][2] += .16 * math.sin(math.pi * late); u = max(0, t - 72.72); P.hip = np.asarray(P.hip) + np.array([0, 0, .020 * math.exp(-9 * u) * abs(math.sin(16 * u))]); P.head = tuple(np.array(P.head) + [0, 0, -7 * math.exp(-5 * u) * math.cos(15 * u) * (u > 0)])
+    return P
+def loose_shoe(A, S, frames, t0, land, yaw, spin=1.4, dur=.62):
+    """The skinned shoe is replaced, in one frame, by a rigid one that keeps falling on its own."""
+    from surfaces import Surf; r = A.rig; obs = []
+    for n in ("shoe", "sole", "heel"): o = A.h.ob[n + S]; c = o.copy(); c.parent = None; [c.modifiers.remove(m) for m in list(c.modifiers) if m.type == "ARMATURE"]; bpy.context.scene.collection.objects.link(c); obs.append((o, c))
+    V = np.array([v.co[:] for v in obs[0][1].data.vertices]); ctr = (V.min(0) + V.max(0)) / 2; e = props.group("shoe.loose", [c for _, c in obs]); M0 = bone_mat(r, A.pose(t0), "foot." + S); p0 = at(M0, ctr); R0 = M0[:3, :3]; R1 = rz(yaw) @ ry(-86 if S == "R" else 86); rel = Ro.from_matrix(R0.T @ R1).as_rotvec(); hw = (V[:, 0].max() - V[:, 0].min()) / 2; p1 = np.array([*land, hw * .97])
+    def f(t):
+        u = np.clip((t - t0) / dur, 0, 1); k = 1 - (1 - u) ** 1.6; p = lerp(p0, p1, k); fall = np.clip(u / .45, 0, 1); h = p0[2] * (1 - fall ** 2) + .035 * abs(math.sin(math.pi * np.clip((u - .45) / .55, 0, 1))) * (u > .45); p[2] = max(p1[2], h) if u < 1 else p1[2]; w = u - math.sin(2 * math.pi * u) / (2 * math.pi) * .3; s_ = Ro.from_rotvec([0, 0, spin * (1 - u) ** 2 * (u > 0)]).as_matrix(); R = s_ @ R0 @ Ro.from_rotvec(rel * min(1, w * 1.25)).as_matrix(); return mat(R, p - R @ ctr)
+    ph.key_object(e, frames, f)
+    for o, c in obs: ph.show(o, frames, lambda t: t < t0); ph.show(c, frames, lambda t: t >= t0)
+    return e
+
+@shot("S14")
+def s14(st):
+    """One take, the lens near the ground. She does it beautifully. Then the shot refuses to end."""
+    exterior(trees=[] if QUICK else environment.TREES[:3], east=True); L = make("LIDIA", sway_=not QUICK); r = L.rig; look = lambda k, t: lerp(np.array([BX, PY - .5, 1.2]), LG + [-.4, 0, .15], ease(t, 72.35 + .04 * (sum(map(ord, k)) % 7), 72.95)); cortege(st, ["M1", "M2", "M3", "M4", "BIANCA", "PRETE", "ANZIANA", "CIGLIO", "ALBERTO", "F2", "RISATA"], lod=0, dens=.5, gaze=look)
+    L.play(lambda t: fainting(r, t), expr={"eye-*-closure": lambda t: ease(t, 71.55, 71.85), "eyebrows-*-inner-up": lambda t: .9 - .8 * ease(t, 72.7, 73.1), fa.O: lambda t: .10 + .16 * ease(t, 71.3, 71.7) - .16 * ease(t, 72.8, 73.4)}, blink=(), speech=False); L.bake(st.fr); QUICK or sway(L.h, .010, lambda t: (.05 * math.sin((t - 71) * 5) * (t < 72.8), 0, .05 * (72.2 < t < 72.75)), st.fr, 1.5, floor=lambda t: bone_mat(r, fainting(r, t), "head")); loose_shoe(L, "R", st.fr, T_OFF, (BX + .20, PY - 2.10), 112.)
+    st.cam = create_anamorphic_camera("CAM", np.array([BX - .35, PY - 6.9, .34]), np.array([BX - .30, PY - .9, .74]), 47, 4.0, focus=LG + [0, -.1, .3]); st.static = True; st.look = dict(exposure=-.35, contrast=1.18, sat=1.15); st.spp = .9
+
+@shot("S22")
+def s22(st):
+    """Everybody has gone. Nobody has told her."""
+    exterior(trees=environment.TREES[:5], east=True); L = make("LIDIA", sway_=True); r = L.rig; P0 = lying(r, 117.); M = bone_mat(r, P0, "head"); e = at(M, L.h.eyec); eye = at(M, L.h.ecR if hasattr(L.h, "ecR") else L.h.eR); G = Gaze((0, eye + [.2, -2., .5]), (117.62, eye + [-1.5, -1.2, .7]), (117.72, eye + [1.6, -1.4, .5]), (118.55, eye + [.25, -2., .75]))
+    def lp(t): P = lying(r, t); P.breath = .4 * breath(t, .22, 1, 3) + .3 * ease(t, 117.5, 117.8); P.gaze = G.eye(t); return P
+    L.play(lp, expr={"eye-left-closure": 1.0, "eye-right-closure": lambda t: 1 - .92 * ease(t, 117.34, 117.50), "eyebrows-right-up": lambda t: .75 * ease(t, 117.36, 117.6), "eyebrows-left-down": .15}, blink=(), lid=0.); L.bake(st.fr); sway(L.h, .001, frames=st.fr, floor=lambda t: bone_mat(r, lp(t), "head"))
+    c = e + np.array([.10, -.92, .02]); c[2] = .115; st.cam = create_anamorphic_camera("CAM", c, e + [.055, 0, .012], 70, 2.8, focus=eye); st.look = dict(exposure=-.40, contrast=1.2, sat=1.16); st.spp = 1.2
+
+# ===================================================================== SCENA IV
+def alberto_leaves(r, t, t0=76.35):
+    S0 = spot("ALBERTO")[:2]; d = AW[:2] - S0; u = max(0., t - t0); run = lambda t: (lambda u: 1.05 * (u - .4 * (1 - math.exp(-u / .4))))(max(0., t - t0)); hd = heading(d) - 360; P = Pose(); walk_pose(r, P, t, (S0, hd, run), speed=1.05 * min(1, .15 + u), phase=.1, lift=.05, sway=.8); k = ease(t, t0 - .25, t0 + .85); P.yaw = -90 + (hd + 90) * k; P.spine = (7, 0, 0); a = math.sin(t * 5.2) * min(1, u); P.arm = dict(L=(87, -11 * a, 16), R=(87, 11 * a, 16)); return feet(r, P) if u <= 0 else P
+def bianca_watch(r, t): return clasp(r, stand(r, spot("BIANCA"), -90 - 12, t, 5), z=.96)
+def s15_set(st, rack):
+    exterior(trees=environment.TREES[:2], east=True); B, A = make("BIANCA", sway_=False), make("ALBERTO"); rb, ra = B.rig, A.rig; gl = cast.black_glasses("BIANCA.gl2", .10); cast.wear_glasses(B.h, gl); e0 = spot("BIANCA") + [0, 0, 1.6]; G = Gaze((0, LG + [-.4, 0, .1]), (77.75, e0 + [-2.6, -1.1, -.25]), (78.7, e0 + [-.95, -1.05, -.02]), (80.9, e0 + [-1.6, -.7, -.10]))
+    bp = lambda t: aim(rb, bianca_watch(rb, t), G, t, .62, seed=5, micro=.45); B.play(bp, expr={"eyebrows-*-down": lambda t: .12 + .22 * ease(t, 79.2, 81.2), fa.B: lambda t: .06 + .16 * ease(t, 81.2, 82.4)}, blink=(77.2, 80.75), speech=False, lid=.10); B.bake(st.fr); A.play(lambda t: aim(ra, alberto_leaves(ra, t), lambda t: AW + [0, 1, 1.2], t, .5, seed=8), speech=False); A.bake(st.fr); surfaces.LOD, gr.DENSITY = 1, .4
+    for i, k in enumerate(("F2", "CIGLIO", "M5", "RISATA")): X = make(k); q = spot(k) + [.5, -.55 - .25 * i, 0]; X.play(lambda t, X=X, q=q, i=i: aim(X.rig, clasp(X.rig, stand(X.rig, q, -90, t, 20 + i)), lambda t: LG + [0, 0, .2], t, .8, seed=30 + i), speech=False); X.bake(st.fr)
+    surfaces.LOD, gr.DENSITY = 0, 1.; e = at(bone_mat(rb, bp(78.), "head"), B.h.eyec); st.cam = create_anamorphic_camera("CAM", e + [-1.434, -.439, .015], e + [-1.434 + 1.36, -.439 + .634, -.030], 74, 2.0, focus=e + [-.05, 0, 0]); st.look = dict(exposure=-.45, contrast=1.2, sat=1.16); st.spp = 1.
+    if rack: ah = lambda t: at(bone_mat(ra, alberto_leaves(ra, t), "spine01"), ra.H["spine01"]); animate_rack_focus(st.cam, [(80.5, e + [-.05, 0, 0]), (81.35, e + [-.05, 0, 0]), (83.1, ah(83.1)), (84.1, ah(84.1))])
+@shot("S15A")
+def s15a(st): s15_set(st, False)
+@shot("S15C")
+def s15c(st):
+    """The lens takes almost two seconds to understand what she has already understood."""
+    s15_set(st, True)
+@shot("S15B")
+def s15b(st):
+    """In somebody else's glasses, a man in tobacco brown walks out of a funeral."""
+    exterior(trees=environment.TREES[:2], east=True); O, A, B = make("OCCHIALI"), make("ALBERTO"), make("BIANCA"); ro, ra, rb = O.rig, A.rig, B.rig; Q = np.array([spot("BIANCA")[0] - .30, spot("BIANCA")[1] - 1.50, 0]); hd = heading(np.array([math.cos(math.radians(58)), math.sin(math.radians(58))])); gl = cast.black_glasses("OCC.gl", .03); cast.wear_glasses(O.h, gl); op = lambda t: aim(ro, clasp(ro, stand(ro, Q, hd, t, 5)), lambda t: Q + [2 * math.cos(math.radians(58)), 2 * math.sin(math.radians(58)), 1.45], t, .9, seed=9, micro=.3)
+    O.play(op, blink=(), speech=False); O.bake(st.fr); A.play(lambda t: aim(ra, alberto_leaves(ra, t), lambda t: AW + [0, 1, 1.2], t, .5, seed=8), speech=False); A.bake(st.fr); B.play(lambda t: bianca_watch(rb, t), speech=False); B.bake(st.fr); cast.wear_glasses(B.h, cast.black_glasses("BIANCA.gl2", .10))
+    e = at(bone_mat(ro, op(79.7), "head"), O.h.eyec); n = np.array([math.cos(math.radians(80)), math.sin(math.radians(80)), .02]); gp = e + np.array([math.cos(math.radians(58)), math.sin(math.radians(58)), 0]) * .035; side = np.array([-math.sin(math.radians(58)), math.cos(math.radians(58)), 0]); tg = gp - side * .030; st.cam = create_anamorphic_camera("CAM", tg + n * .50, tg, 135, 5.6, focus=tg - n * .02); st.look = dict(exposure=-.35, contrast=1.2, sat=1.16); st.spp = 1.4
+
+WALLP = np.array([15.42, 16.42, 0.]); PF = np.array([15.00, 15.86, 0.])                  # Alberto against the wall; where the photograph lands
+FALL = 86.95
+PHF = np.array([15.13, 16.20, 1.06])
+def photo_fall(): return ph.flutter(FALL, PHF, (PF - PHF)[:2] / (PHF[2] / .80), .5, .0, amp=.10, seed=2, flip=True, fall=.80)
+def alberto_wall(r, t):
+    """Right palm on the stone, left hand to the jacket pocket, handkerchief to the eyes; the photograph follows it out."""
+    k = ease(t, 84.0, 85.1); hd = 196.; P = stand(r, lerp(WALLP + [-.30, -.50, 0], WALLP, k), hd, t, 6, spine=(13 + 6 * ease(t, 85.0, 86.2) + 1.5 * math.sin(t * 7.5) * ease(t, 87.4, 87.9), -2, 0)); P.foot["R"]["p"] = P.foot["R"]["p"] + [0, 0, .05 * math.sin(math.pi * k)]; P.breath = .9 * breath(t, .34, 1, 2); P.shrug = (4, 5)
+    wall = np.array([WALLP[0] + .20, 16.985, 1.36]); P.hand["R"] = dict(p=lerp(np.array([15.80, 16.45, 1.02]), wall, ease(t, 84.35, 85.2)), f=nz([-.05, .30, 1.]), n=nz([0, 1., -.2]), pole=(-.75, .3, -.9)); P.fingers["R"] = blend_hand("relax", "splay", ease(t, 84.8, 85.2)); P.neck = (13, -2, 0); P.head = (17, -3, -4 * ease(t, 86, 87)); M = bone_mat(r, P, "head"); C = bone_mat(r, P, "spine04"); body = lambda x, y, z: at(C, np.array([x, y, z])); W = rz(P.yaw)
+    pocket = body(.225, -.075, 1.00); out = body(.33, -.20, 1.10); face = at(M, r.h.eyec + [.020, -.100, -.030]); side = body(.30, -.02, .94); g = Curve((84, side), (85.55, side), (86.15, pocket), (86.60, pocket), (86.95, out), (87.60, face), (89.2, face)); a, b = ease(t, 85.6, 86.1), ease(t, 86.85, 87.5)
+    f = nz(lerp(lerp(W @ np.array([0, -.1, -1.]), W @ np.array([-.10, -.30, -1.]), a), M[:3, :3] @ np.array([-.55, .05, .83]), b)); n = nz(lerp(W @ np.array([-1., 0, 0.]), M[:3, :3] @ np.array([-.15, 1., .05]), b)); P.hand["L"] = dict(p=g(t), f=f, n=n, pole=(.8, .55, -.8)); P.fingers["L"] = blend_hand("relax", "pinch", ease(t, 86.1, 86.5)); return P
+@shot("S16")
+def s16(st):
+    """A man folds, very correctly, against a wall. The wall is enormous."""
+    exterior(trees=environment.TREES[:1], east=False); A = make("ALBERTO"); r = A.rig; A.play(lambda t: alberto_wall(r, t), expr={"eye-*-closure": lambda t: .35 + .65 * ease(t, 86.9, 87.4), "eyebrows-*-inner-up": lambda t: 1. * ease(t, 85.2, 86.6), "mouth-depression": lambda t: .5 * ease(t, 86, 87.2), "mouth-compression": .3}, blink=(85.1,), speech=False); A.bake(st.fr)
+    h = props.handkerchief("fazzoletto", 3, 1.); off = hand_frame(r, "L", .055, .022, .0); A.hold(h, st.fr, "finger3-1.L", off); [ph.show(o, st.fr, lambda t: t > 86.66) for o in ([h] if not h.children_recursive else list(h.children_recursive))]
+    f = props.photo("foto", False); fl, T1 = photo_fall(); ph.key_object(f, st.fr, lambda t: fl(max(t, FALL))); [ph.show(o, st.fr, lambda t: t >= FALL) for o in ([f] if not f.children_recursive else list(f.children_recursive))]
+    st.cam = create_anamorphic_camera("CAM", np.array([11.55, 14.35, 1.36]), np.array([15.05, 16.45, 1.06]), 47, 3.2, focus=WALLP + [0, -.1, 1.4]); st.static = True; st.look = dict(exposure=-.30, contrast=1.16, sat=1.14); st.spp = .9
+
+@shot("S17")
+def s17(st):
+    """Travertine, a white rectangle, and a black glove that was not invited."""
+    exterior(trees=environment.TREES[:1], east=False); A, B = make("ALBERTO"), make("BIANCA"); r, rb = A.rig, B.rig; A.play(lambda t: alberto_wall(r, 88.9), speech=False); A.bake(st.fr); f = props.photo("foto", False); dt = 89.0 + .55 - (FALL + PHF[2] / .80); fl, T1 = photo_fall(); M1 = (lambda q: mat(rz(math.degrees(q[1][2])) @ ry(math.degrees(q[1][1])) @ rx(math.degrees(q[1][0])), q[0]))(fl(T1 + 1)); up = Curve((92.15, 0), (92.45, .10), (93.4, 1.)); cp = at(M1, (.0, .0, 0)); edge = nz((M1[:3, 0] * [1, 1, 0])); edge = edge if edge[0] < 0 else -edge; gp0 = cp + edge * (props.PHOTO_W / 2 - .014) + [0, 0, .004]
+    lift = lambda t: np.array([-.16, -.02, .44]) * up(t); hand = lambda t: gp0 + lift(t) + np.array([-.26, .02, .30]) * (1 - ease(t, 90.75, 91.75)) + np.array([0, 0, .022]) * (1 - ease(t, 91.75, 92.1))
+    def bp(t): P = stand(rb, PF + [-.44, .20, 0], 96., t, 5, spine=(50, -6, -10), pelvis=(30, 0, 0)); P.hip = P.hip + np.array([0, .16, -.62]); fl_ = nz(-edge * .86 + np.array([.0, -.12, -.52])); P.hand["R"] = dict(p=hand(t) + [-.08, 0, .10], f=fl_, n=nz([-.55, -.15, -.82]), pole=(-.6, .5, .4)); P.hand["L"] = dict(p=PF + [-.45, .45, .52], f=nz([.6, -.3, -.6]), n=nz([-.2, 0, -1]), pole=(.8, .4, -.3)); P.fingers["R"] = blend_hand("relax", "pinch", ease(t, 91.5, 92.1)); tip = lambda s_: rz(P.yaw) @ ((s_[2]["finger1-3.R"] + s_[2]["finger2-3.R"]) / 2 + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"]) * .55) + P.pos; return aim(rb, reach(rb, P, "R", tip, hand(t), 3), lambda t: cp, t, .6)
+    B.play(bp, speech=False); B.bake(st.fr); H0 = bone_mat(rb, bp(92.15), "finger2-1.R")
+    def fm(t):
+        if t < 92.15: q = fl(t - dt); return mat(rz(math.degrees(q[1][2])) @ ry(math.degrees(q[1][1])) @ rx(math.degrees(q[1][0])), q[0])
+        return bone_mat(rb, bp(t), "finger2-1.R") @ np.linalg.inv(H0) @ M1
+    ph.key_object(f, st.fr, fm); st.cam = create_anamorphic_camera("CAM", PF + [-.10, -.74, .175], PF + [.00, 0, .062], 46, 4.0, focus=cp); st.static = True; st.look = dict(exposure=-.35, contrast=1.18, sat=1.14); st.spp = 1.
+
+# ===================================================================== SCENA V
+GX = lambda t: .0
+def wall_pair(st, sway_=False):
+    exterior(trees=environment.TREES[:6] + [(10.4, -11.5, 1.05), (8.7, -13.5, .92)], east=True); architecture.box("low.wall", (1.5, -9.4, 0), (12.0, -9.0, 1.15), architecture.build.__globals__.get("LOWMAT") or mt.simple("lowwall", "a5673a", .9), .01); A, B = make("ALBERTO"), make("BIANCA"); return A, B
+def wall_light(e, key=5., both=False):
+    """The sunlit wall runs away to her left: a broad warm key from that side, the open colonnade keeps the other cheek dark."""
+    lighting.area("bounce", e + [1.50, 1.15, .62], e, .42 if not both else .8, key, (1., .90, .76)).visible_glossy = True; c = architecture.box("flag", (e[0] - (1.15 if not both else 1.0), e[1] + .35, .4), (e[0] - (1.10 if not both else .95), e[1] + 2.6, 3.2), mt.simple("flag", "050505", .9), 0); c.visible_camera = False; c.visible_glossy = False
+def parked(x=14.75, y=-34.): return Car((x, y, -.12), 90., glazing=True)
+def hide_wall():
+    for o in bpy.data.objects:
+        if o.name.startswith("alberto.wall"): o.visible_camera = o.visible_diffuse = o.visible_glossy = False                 # its light is rebuilt by wall_light
+PH0, PH1 = np.array([14.62, 16.18, 1.10]), np.array([14.98, 16.22, 1.10])
+def photo_pass(t): k = ease(t, 105.75, 106.40); return mat(rz(180 + 10 - 20 * k) @ rx(62), lerp(PH0, PH1, k) + [0, 0, .035 * math.sin(math.pi * k)])
+def b_wall(r, t, glasses=False):
+    P = stand(r, BW, 180., t, 5); clasp(r, P, z=.97); M = photo_pass(t); k = ease(t, 106.35, 106.9); h = P.hand["R"]; p = at(M, (.045, -.02, 0)); P.hand["R"] = dict(p=lerp(p + [-.03, -.085, -.02], h["p"], k), f=nz(lerp([.35, .88, .30], h["f"], k)), n=nz(lerp([.2, -.3, .93], h["n"], k)), pole=(-.8, .5, -1)); P.fingers["R"] = blend_hand("pinch", "relax", k); return P
+def a_wall(r, t):
+    P = stand(r, AW, 180., t, 7, spine=(6, 0, 0)); clasp(r, P, z=.95); k = ease(t, 105.6, 106.2); M = photo_pass(t); h = P.hand["L"]; p = at(M, (-.050, -.02, 0)); P.hand["L"] = dict(p=lerp(h["p"], p + [.03, -.085, -.02], k), f=nz(lerp(h["f"], [-.35, .88, .30], k)), n=nz(lerp(h["n"], [-.2, -.3, .93], k)), pole=(.8, .5, -1)); P.fingers["L"] = blend_hand("relax", "pinch", k); P.shrug = (2, 2); return P
+FARW = lambda x: np.array([x, 19.5, 1.52])
+@shot("S19A")
+def s19a(st):
+    """Two backs and a wall."""
+    A, B = wall_pair(st); A.play(lambda t: aim(A.rig, a_wall(A.rig, t), FARW(AW[0]) - [0, 0, .25], t, .7, seed=8), speech=True); B.play(lambda t: aim(B.rig, b_wall(B.rig, t), FARW(BW[0]), t, .8, seed=5), speech=True); A.bake(st.fr); B.bake(st.fr); cast.wear_glasses(B.h, cast.black_glasses("BIANCA.gl2", .10))
+    st.cam = create_architectural_composition("CAM", (14.93, 3.6, 1.62), 0., 47, .052, 8, 0., 12.3); st.static = True; st.look = dict(exposure=-.10); st.spp = .8
+@shot("S19B", "S21A")
+def s19b(st):
+    """The wall's point of view. Neither looks at the other; the square behind them is already empty."""
+    A, B = wall_pair(st); hide_wall(); ra, rb = A.rig, B.rig; late = st.id == "S21A"; eA, eB = AW + [0, 0, 1.62], BW + [0, 0, 1.58]
+    ga = Gaze((0, FARW(AW[0]) - [0, 0, .35]), (102.95, FARW(AW[0])), (104.7, FARW(AW[0]) - [0, 0, .7]), (112.65, eB)); gb = Gaze((0, FARW(BW[0])), (104.45, FARW(BW[0]) - [0, 0, 1.6]), (104.95, FARW(BW[0]) - [0, 0, .3]), (111.7, eA), (113.3, FARW(BW[0])), (114.3, eA)); off = ease
+    def ap(t):
+        P = a_wall(ra, t) if not late else clasp(ra, stand(ra, AW + [-.10 * ease(t, 113.9, 114.7), 0, 0], 180., t, 7, spine=(5, 0, 0)), z=.95)
+        if late: k = ease(t, 113.95, 114.65); h = P.hand["L"]; P.hand["L"] = dict(p=lerp(h["p"], BW + [.40, .20, 1.10], k), f=nz(lerp(h["f"], [-.9, .30, .05], k)), n=nz(lerp(h["n"], [0, -.15, -1.], k)), pole=(.8, .3, -1)); P.fingers["L"] = blend_hand("relax", "flat", k)
+        return aim(ra, P, ga, t, .85, seed=8)
+    def bp(t):
+        P = b_wall(rb, t) if not late else clasp(rb, stand(rb, BW, 180., t, 5), z=.97)
+        if late: k = ease(t, 113.15, 113.8); h = P.hand["R"]; P.hand["R"] = dict(p=lerp(h["p"], BW + [.13, .31, 1.08], k), f=nz(lerp(h["f"], [-.45, .88, .12], k)), n=nz(lerp(h["n"], [-.2, -.1, -1.], k)), pole=(-1., .1, -.4 - .3 * (1 - k)))
+        return aim(rb, P, gb, t, .85, seed=5, micro=.6)
+    A.play(ap, expr={"eyebrows-*-inner-up": lambda t: .55 + .25 * ease(t, 112.8, 113.4), "eye-*-slit": .18, "mouth-corner-puller": lambda t: .30 * ease(t, 114.2, 114.8)}, blink=(103.9, 105.4, 113.35)); B.play(bp, expr={"eyebrows-*-down": .10, fa.C: lambda t: .22 * ease(t, 114.3, 114.9)}, blink=(104.6, 106.1, 113.1), lid=.10); A.bake(st.fr); B.bake(st.fr)
+    if not late: cast.wear_glasses(B.h, cast.black_glasses("BIANCA.gl2", .10)); f = props.photo("foto", False); ph.key_object(f, st.fr, photo_pass)
+    st.cam = create_anamorphic_camera("CAM", np.array([14.96, 18.42, 1.49]), np.array([14.93, 15.9, 1.435]), 51, 2.8, focus=np.array([14.93, 16.0, 1.5])); wall_light(np.array([14.75, 16.0, 1.55]), 66., True); parked(); st.look = dict(exposure=-.42, contrast=1.24, sat=1.18); st.spp = 1.
+@shot("S20")
+def s20(st):
+    """For the first time, her eyes."""
+    A, B = wall_pair(st); hide_wall(); r = B.rig; G0 = glasses_rest(B.h); gl = cast.black_glasses("BIANCA.gl2", .10); off = Curve((106.95, 0), (107.35, .03), (108.75, 1.)); away = Curve((108.7, 0), (109.35, 1)); eA = AW + [0, 0, 1.62]; g = Gaze((0, FARW(BW[0]) - [0, 0, .1]), (107.25, FARW(BW[0]) - [0, 0, 2.2]), (108.95, FARW(BW[0]) + [.1, 0, .0]), (111.55, eA))
+    body = lambda t: aim(r, clasp(r, stand(r, BW, 180., t, 5), z=.97), g, t, .80, seed=5, micro=.55)
+    def Gm(t): H = bone_mat(r, body(t), "head"); q = off(t); return H @ mat(rx(-30 * q), G0 + np.array([0, -.030 * math.sin(math.pi * min(1, q * 2)) - .125 * q, -.215 * q - .10 * away(t)]))
+    def bp(t):
+        P = body(t); c = {S: dict(P.hand[S]) for S in "LR"}; k = ease(t, 106.45, 107.05); two_hands(r, P, Gm(t), dict(L=1, R=1))
+        for S in "LR": h = P.hand[S]; P.hand[S] = dict(p=lerp(c[S]["p"], h["p"], k), f=nz(lerp(c[S]["f"], h["f"], k)), n=nz(lerp(c[S]["n"], h["n"], k)), pole=h["pole"]); P.fingers[S] = blend_hand("relax", "pinch", k)
+        return P
+    ph.key_object(gl, st.fr, Gm); B.play(bp, expr={"eyebrows-*-inner-up": lambda t: .10 * ease(t, 108.6, 109.2), "eye-*-slit": lambda t: .12 + .10 * ease(t, 110.8, 111.6), fa.C: lambda t: .20 * ease(t, 111.6, 112.2)}, blink=(107.75, 108.62, 110.95), lid=.17); B.bake(st.fr); A.play(lambda t: aim(A.rig, clasp(A.rig, stand(A.rig, AW, 180., t, 7)), lambda t: FARW(AW[0]), t, .8, seed=8), speech=False); A.bake(st.fr)
+    e = at(bone_mat(r, body(109.5), "head"), B.h.eyec); st.cam = create_anamorphic_camera("CAM", e + [.16, 1.50, .02], e + [.03, 0, -.040], 88, 2.4, focus=e + [0, .03, 0]); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, 108.4, 112.3)))(e + np.array([.16, 1.50, .02]), e + np.array([.13, 1.36, .02])); wall_light(e, 80.); st.look = dict(exposure=-.62, contrast=1.24, sat=1.18); st.spp = 1.3
+@shot("S21B")
+def s21b(st):
+    """They walk off along the wall, arm in arm, and the wall is much longer than they are."""
+    exterior(trees=environment.TREES[:10], east=False); A, B = make("ALBERTO"), make("BIANCA"); run = lambda t: .74 * max(0., t - 114.2)
+    def ap(t): P = Pose(); walk_pose(A.rig, P, t, ((15.6, 16.02), -90, run), speed=.74, phase=.0, lift=.045, sway=.7); clasp(A.rig, P, z=.95); P.arm["R"] = (80, 9 * math.sin(t * 4.6), 16); P.hand["R"] = None; P.hand["L"] = dict(p=np.array([P.pos[0] - .20, 15.72, 1.10]), f=nz([-.6, -.75, 0]), n=(0, 0, -1), pole=(.6, .5, -1)); return aim(A.rig, P, lambda t: P.pos + [-5, -.6, 1.4], t, .8, seed=8)
+    def bp(t): P = Pose(); walk_pose(B.rig, P, t, ((15.62, 15.48), -90, run), speed=.74, phase=.0, lift=.045, sway=.8); clasp(B.rig, P, z=1.0); return aim(B.rig, P, lambda t: P.pos + [-5, 0, 1.5], t, .8, seed=5)
+    A.play(ap, speech=False); B.play(bp, speech=False); A.bake(st.fr); B.bake(st.fr); st.cam = create_architectural_composition("CAM", (25.6, 13.9, 1.50), -81.0, 50, .045, 7, 0., 11.); st.static = True; st.look = dict(exposure=-.25, contrast=1.16, sat=1.14); st.spp = .9

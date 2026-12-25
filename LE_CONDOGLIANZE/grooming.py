@@ -84,10 +84,10 @@ class Groom:
 # ------------------------------------------------------------------ styles
 def low_bun(g, n=11000, h0=.058, kids=5):
     """Bianca: side parting, hair drawn over the skull into a controlled low chignon."""
-    B = np.array([0, g.back - .004, g.eye[2] - .052]); part = .020; p, nr = g.roots(n, lambda p, s: s.rng.random(len(p)) < smoothstep(-.0015, .0075, hairline(p, g.eye, h0)))
-    side = np.where(p[:, 0] > part - .25 * np.maximum(0, p[:, 1] - g.C[1]), 1., -1.); ang = np.arccos(np.clip((unit(p - g.C) * unit(B - g.C)).sum(1), -1, 1)); L = .108 * ang + .016; lay = g.rng.random(len(p)); fr = smoothstep(.0, -.07, p[:, 1] - g.C[1]) * smoothstep(.03, .07, p[:, 2] - g.eye[2])
+    B = np.array([0, g.back - .004, g.eye[2] - .052]); part = .020; p, nr = g.roots(n, lambda p, s: s.rng.random(len(p)) < smoothstep(-.0004, .0014, hairline(p, g.eye, h0) + .0009 * vnoise(p, 90, 9)[:, 0]))
+    side = np.where(p[:, 0] > part - .25 * np.maximum(0, p[:, 1] - g.C[1]), 1., -1.); ang = np.arccos(np.clip((unit(p - g.C) * unit(B - g.C)).sum(1), -1, 1)); L = .108 * ang + .016; lay = g.rng.random(len(p)); fr = smoothstep(.0, -.07, p[:, 1] - g.C[1]) * smoothstep(.03, .07, p[:, 2] - g.eye[2]) * (.12 + .88 * smoothstep(.006, .030, hairline(p, g.eye, h0)))      # at the hairline everything is combed straight back
     def field(P, t, r, nn):
-        tan = lambda v: (lambda q: unit(q - nn * (q * nn).sum(1, keepdims=True)))(np.broadcast_to(v, P.shape)); f = smoothstep(.030, -.030, P[:, 1] - g.C[1])[:, None]; d = unit(tan(unit(B - P)) * (1 - f) + tan(np.array([0, 1., .12])) * f); k = fr * (1 - smoothstep(.05, .50, t)); d[:, 0] += side * .95 * k; d[:, 2] -= .18 * k * smoothstep(.02, .06, np.abs(P[:, 0])); return d + nn * .10 * (1 - t) ** 4
+        tan = lambda v: (lambda q: unit(q - nn * (q * nn).sum(1, keepdims=True)))(np.broadcast_to(v, P.shape)); f = smoothstep(.030, -.030, P[:, 1] - g.C[1])[:, None]; d = unit(tan(unit(B - P)) * (1 - f) + tan(np.array([0, 1., .12])) * f); k = fr * (1 - smoothstep(.05, .50, t)); d[:, 0] += side * .95 * k; d[:, 2] -= .08 * k * smoothstep(.02, .06, np.abs(P[:, 0])); return d + nn * .10 * (1 - t) ** 4
     H = g.grow(p, nr, L, field, lambda t, r: .0012 + (.0022 + .0065 * lay) * np.sin(np.pi * min(1., t * 1.05 + .01)) ** .6, 17, .45, hug=.8); m = H.shape[1]
     w = smoothstep(.50, 1., np.linspace(0, 1, m))[None, :, None]; H = H + (B + unit(H[:, -1:] - B) * .010 - H[:, -1:]) * w
     H = g.children(g.clump(H, 700, .35, .9), kids); H = g.frizz(H, .0011, 90)

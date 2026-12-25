@@ -1,14 +1,14 @@
 """The four principals and the mourners: reproducible character sheets as code."""
 import numpy as np
 import materials as mt, grooming as gr
-from wardrobe import Human, sunglasses, earrings, trunks, headscarf, cassock_collar, stole
+from wardrobe import chest_hair, Human, sunglasses, earrings, trunks, headscarf, cassock_collar, stole
 
 SPEC = {
  "BIANCA": dict(gender="female", age=49, weight=.36, muscle=.50, height=.60, prop=.85, detail={
     "cheek/lr-cheek-bones-incr": .75, "cheek/lr-cheek-volume-decr": .45, "cheek/lr-cheek-inner-decr": .25, "head/head-rectangular": .25, "head/head-diamond": .30,
     "chin/chin-width-decr": .15, "chin/chin-prominent-incr": .25, "nose/nose-hump-incr": .35, "nose/nose-scale-vert-incr": .25, "nose/nose-width2-decr": .45,
     "nose/nose-point-width-decr": .3, "eyes/lr-eye-eyefold-down": .25, "eyes/lr-eye-corner2-up": .20, "mouth/mouth-scale-horiz-incr": .18,
-    "mouth/mouth-upperlip-volume-decr": .25, "neck/neck-scale-horiz-decr": .25, "head/head-fat-decr": .35, "mouth/mouth-laugh-lines-in": .45, "eyebrows/eyebrows-angle-up": .35, "torso/measure-shoulder-dist-decr": .45, "arms/lr-upperarm-shoulder-muscle-decr": .5, "torso/torso-scale-horiz-decr": .15}),
+    "mouth/mouth-upperlip-volume-decr": .25, "neck/neck-scale-horiz-decr": .25, "head/head-fat-decr": .35, "mouth/mouth-laugh-lines-in": .55, "ears/lr-ear-wing-decr": .5, "ears/lr-ear-scale-decr": .35, "eyebrows/eyebrows-angle-up": .35, "torso/measure-shoulder-dist-decr": .45, "arms/lr-upperarm-shoulder-muscle-decr": .5, "torso/torso-scale-horiz-decr": .15}),
  "LIDIA": dict(gender="female", age=29, weight=.40, muscle=.48, height=.50, prop=.85, detail={
     "head/head-oval": .45, "cheek/lr-cheek-volume-incr": .18, "cheek/lr-cheek-bones-incr": .30, "eyes/lr-eye-scale-incr": .45, "eyes/lr-eye-height2-incr": .25,
     "nose/nose-point-up": .22, "nose/nose-scale-horiz-decr": .22, "nose/nose-width3-decr": .2, "mouth/mouth-lowerlip-volume-incr": .55, "mouth/mouth-upperlip-volume-incr": .50,
@@ -17,15 +17,15 @@ SPEC = {
     "head/head-rectangular": .40, "cheek/lr-cheek-bones-incr": .40, "cheek/lr-cheek-volume-decr": .30, "nose/nose-hump-incr": .45, "nose/nose-scale-vert-incr": .35,
     "nose/nose-width2-decr": .2, "eyes/lr-eye-bag-incr": .35, "eyes/lr-eye-eyefold-down": .40, "eyebrows/eyebrows-trans-down": .15, "mouth/mouth-laugh-lines-in": .5,
     "chin/chin-width-incr": .15, "ears/lr-ear-scale-incr": .25, "mouth/mouth-upperlip-height-decr": .2, "torso/measure-shoulder-dist-decr": .40, "arms/lr-upperarm-shoulder-muscle-decr": .4}),
- "VITTORIO": dict(hairline=(.053, 0.), gender="male", age=52, weight=.74, muscle=.46, height=.50, prop=.45, detail={
+ "VITTORIO": dict(hairline=(.053, 0.), gender="male", age=54, weight=.90, muscle=.46, height=.50, prop=.45, detail={
     "head/head-round": .30, "head/head-fat-incr": .35, "cheek/lr-cheek-volume-incr": .4, "nose/nose-scale-horiz-incr": .3, "nose/nose-scale-vert-incr": .2,
     "mouth/mouth-scale-horiz-incr": .3, "chin/chin-width-incr": .3, "mouth/mouth-dimples-in": .4, "neck/neck-double-incr": .35, "stomach/stomach-pregnant-incr": .15}),
 }
 SILK = lambda: mt.cloth("BIANCA.silk", "060507", "0a090c", rough=.70, sheen=.16, folds=.55, spec=.24, weave=1500)
 
 def bianca(sub=1):
-    h = Human("BIANCA", SPEC["BIANCA"]); h.body("dcb498", hands=False, scalp="1d100a", sub=sub, blush="b8685a", lips="8f3a35", lip_gloss=.42, lids="7a5a50", sss=.11)
-    h.eyes("4a3118"); h.mouth_in(); h.lashes(L=1.0); h.brows("20130c", .80, 210, 1.25)
+    h = Human("BIANCA", SPEC["BIANCA"]); h.body("dcb498", hands=False, scalp="1d100a", sub=sub, blush="b8685a", lips="8c453d", lip_gloss=.42, lids="9c7462", sss=.11)
+    h.eyes("66552f"); h.mouth_in(); h.lashes(L=1.0); h.brows("2a1a11", 1.12, 330, .95, dz=-.0016)
     h.hair(gr.low_bun, mt.hair("BIANCA.hairm", "170c07", rough=.24, grey=.03))
     h.dress(SILK(), hem=.36, neck=(.030, .0), sleeve=.99, belt=mt.cloth("BIANCA.belt", "08080a", rough=.35, sheen=.1, folds=.2))
     h.gloves(mt.leather("LC.glove", "0b0a0a", .40, 1.6, .8)); h.stockings(mt.stocking("BIANCA.stock", "17100e")); h.shoes(mt.leather("BIANCA.shoe", "0a0909", .22, coat=.6), heel=.045)
@@ -35,7 +35,7 @@ def lidia(sub=1, sway=True):
     h = Human("LIDIA", SPEC["LIDIA"]); h.body("e0ab86", sub=sub, scalp="2a140a", fore_from=.55, blush="cf6f5c", lips="b01226", lip_gloss=.24, lids="4f6a72", smudge=.55, freckle=.12, sss=.13)
     h.eyes("3a2210"); h.mouth_in(); h.lashes(L=1.35, up=120, lo=60); h.brows("3a2013", .55, 170, 1.5)
     h.hair(gr.seventies_flip, mt.hair("LIDIA.hairm", "2b130a", rough=.28), sway=sway, r0=.00011)
-    h.dress(mt.cloth("LIDIA.crepe", "100e11", "1a161b", rough=.62, sheen=.3, folds=1.1, weave=1100), hem=.545, neck=(.03, .01), vneck=.115, sleeve=.62, flare=.06)
+    h.dress(mt.cloth("LIDIA.crepe", "100e11", "1a161b", rough=.74, sheen=.25, folds=.55, weave=1100), hem=.545, neck=(.03, .01), vneck=.115, sleeve=.62, flare=.06)
     h.stockings(mt.stocking("LIDIA.stock", "2b1c16", "dba888")); h.shoes(mt.leather("LIDIA.shoe", "0c0a0a", .26, coat=.6), heel=.040); return h
 
 def alberto(sub=1):
@@ -48,7 +48,7 @@ def alberto(sub=1):
 def vittorio(sub=1):
     h = Human("VITTORIO", SPEC["VITTORIO"]); h.body("c98a62", legs="nude", sub=sub, scalp="0d0907", blush="a9543f", sss=.12)
     h.eyes("33200f"); h.mouth_in(); h.lashes("120c08", .8, 60, 30); h.brows("130c08", 1.3, 270, .5)
-    h.hair(gr.combed_back, mt.hair("VITTORIO.hairm", "0d0907", rough=.30), length=.050, volume=.011, recede=.0, h0=.053); trunks(h, mt.cloth("VITTORIO.trunks", "8e1f16", "6f150f", rough=.7, folds=.5)); return h
+    h.hair(gr.combed_back, mt.hair("VITTORIO.hairm", "0d0907", rough=.30), length=.050, volume=.011, recede=.0, h0=.053); chest_hair(h); trunks(h, mt.cloth("VITTORIO.trunks", "8e1f16", "6f150f", rough=.7, folds=.5)); return h
 
 # --------------------------------------------------------------------------- the mourners
 BLACKW = lambda k=0: [mt.cloth("CROWD.crepe", "0e0d0f", "17151a", rough=.72, sheen=.3, folds=1.0), mt.cloth("CROWD.wool", "141316", "0c0b0d", rough=.9, sheen=.4, folds=.9), mt.cloth("CROWD.jersey", "0d0c10", "17161b", rough=.78, sheen=.3, folds=.8)][k % 3]
@@ -59,7 +59,7 @@ def D(**k): return {n.replace("__", "/").replace("_", "-"): v for n, v in k.item
 CROWD = {
  "ANZIANA":  dict(spec=dict(_W(84, .52, .22), detail=D(cheek__lr_cheek_volume_decr=.7, cheek__lr_cheek_inner_decr=.6, nose__nose_hump_incr=.6, nose__nose_scale_vert_incr=.55, nose__nose_point_down=.5, chin__chin_prominent_incr=.45, mouth__mouth_laugh_lines_in=1., eyes__lr_eye_bag_incr=.8, eyes__lr_eye_eyefold_down=.7, mouth__mouth_upperlip_volume_decr=.7, mouth__mouth_lowerlip_volume_decr=.5)), tone="d2a283", hair=("bun", "a39d95"), scarf=True, hem=.24, stock="1a1310"),
  "CIGLIO":   dict(spec=dict(_W(28, .34, .6), detail=D(cheek__lr_cheek_bones_incr=.65, head__head_oval=.4, eyes__lr_eye_corner2_up=.45, nose__nose_scale_horiz_decr=.3, mouth__mouth_upperlip_volume_incr=.3, chin__chin_width_decr=.35)), tone="d6a07c", hair=("bun", "0e0806"), lips="8d2430", hem=.40, neck=(.05, .02), pearls=True, stock="1a1310"),
- "CALZA":    dict(spec=dict(_W(27, .38, .55), detail=D(head__head_round=.3, eyes__lr_eye_scale_incr=.3, nose__nose_point_up=.35)), tone="dba684", hair=("flip", "6b4626"), lips="b5474a", hem=.545, sleeve=.95, stock="2b1c16"),
+ "CALZA":    dict(spec=dict(_W(27, .38, .55), detail=D(head__head_round=.3, eyes__lr_eye_scale_incr=.3, nose__nose_point_up=.35)), tone="dba684", hair=("flip", "6b4626"), lips="b5474a", hem=.545, sleeve=.95, stock="100a09"),
  "RISATA":   dict(spec=dict(_W(25, .46, .4), detail=D(head__head_round=.55, cheek__lr_cheek_volume_incr=.6, eyes__lr_eye_scale_incr=.35, nose__nose_point_up=.5, mouth__mouth_scale_horiz_incr=.35, mouth__mouth_dimples_in=.4)), tone="d9a07c", hair=("flip", "4a1d0c"), lips="b23a3c", hem=.47, sleeve=.95, freckle=.5, stock="2b1c16"),
  "OCCHIALI": dict(spec=dict(_W(46, .42, .5), detail=D(cheek__lr_cheek_bones_incr=.5, head__head_rectangular=.3, nose__nose_scale_vert_incr=.3)), tone="d9a582", hair=("bun", "2c1a10"), lips="9c2b2e", hem=.38, glasses=True, stock="1a1310", pearls=True),
  "F1": dict(spec=_W(55, .62, .35), tone="d6a383", hair=("bun", "3a2a20"), hem=.32, stock="1a1310"), "F2": dict(spec=_W(38, .48, .5), tone="dba988", hair=("flip", "1a0f0a"), hem=.42, lips="9c2b2e", stock="1a1310"),

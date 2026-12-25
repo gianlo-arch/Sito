@@ -73,6 +73,8 @@ def morph(spec):
                 add(f"macrodetails/height/{g}-{a}-{m}muscle-{w}weight-{h}", k * abs(2 * hei - 1))
                 p = spec.get("prop", .75); pn = "idealproportions" if p > .5 else "uncommonproportions"
                 add(f"macrodetails/proportions/{g}-{a}-{m}muscle-{w}weight-{pn}", k * abs(2 * p - 1))
+    r = np.random.default_rng(spec.get("asym", int(spec["age"] * 100 + spec.get("weight", .5) * 1000 + len(spec.get("detail", {})))))                   # nobody is symmetrical
+    for n in ("brown-1", "brown-2", "eye-1", "eye-3", "eye-5", "eye-7", "jaw-1", "jaw-3", "mouth-1", "mouth-2", "nose-1", "nose-3", "cheek-1", "temple-1", "ear-1", "ear-3"): add(f"asym/asym-{n}-{'lr'[r.integers(2)]}", float(r.uniform(.12, .42)))
     for n, w in spec.get("detail", {}).items():
         if "/lr-" in n:
             add(n.replace("/lr-", "/l-"), w); add(n.replace("/lr-", "/r-"), w)

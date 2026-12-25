@@ -7,3 +7,5 @@ textures/skin_*.png
 textures/hand_*.png
 textures/scan_uv.npz
 previews/_*
+audio/_qc.wav
+project/*.blend1

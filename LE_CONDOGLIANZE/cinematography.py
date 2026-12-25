@@ -5,7 +5,7 @@ Everything is keyed from functions of film time, so a camera move is a formula r
 import math, numpy as np, bpy
 from mathutils import Vector, Matrix
 from config import FPS, MASTER_W, MASTER_H, SHUTTER
-from body_animation import set_curves, Curve, ease, lerp, drift
+from body_animation import set_curves, Curve, ease, lerp, drift, beat
 
 SENSOR = 36.0                                                          # horizontal, spherical-equivalent millimetres
 _f = lambda v: v if callable(v) else (lambda t, v=v: v)
@@ -20,14 +20,14 @@ class Cam:
     def bake(s, frames):
         loc, tg, fo, ln, ro = map(_f, (s.loc, s.target, s.focus, s.lens, s.roll)); L, E, F, Z = [], [], [], []; prev = None
         for f in frames:
-            t = f / FPS; p, g = np.asarray(loc(t), float), np.asarray(tg(t), float)
+            t = beat(f) / FPS; p, g = np.asarray(loc(t), float), np.asarray(tg(t), float)
             e = look_rot(p, g, ro(t)).to_euler("XYZ", prev) if prev else look_rot(p, g, ro(t)).to_euler("XYZ"); prev = e
             z = fo(t); d = float(np.linalg.norm(np.asarray(z, float) - p)) if np.ndim(z) else float(z)
             if np.ndim(z): ax = np.array(look_rot(p, g) @ Vector((0, 0, -1))); d = float((np.asarray(z, float) - p) @ ax)
             L.append(p); E.append(tuple(e)); F.append(d); Z.append(ln(t))
         L, E = np.array(L), np.array(E); fr = np.asarray(frames, float)
-        set_curves(s.ob, "OBJECT", s.ob.name + ".move", fr, [("location", i, L[:, i]) for i in range(3)] + [("rotation_euler", i, E[:, i]) for i in range(3)])
-        set_curves(s.data, "CAMERA", s.data.name + ".lens", fr, [("dof.focus_distance", 0, np.array(F)), ("lens", 0, np.array(Z, float))])
+        set_curves(s.ob, "OBJECT", s.ob.name + ".move", fr, [("location", i, L[:, i]) for i in range(3)] + [("rotation_euler", i, E[:, i]) for i in range(3)], "HOLD")
+        set_curves(s.data, "CAMERA", s.data.name + ".lens", fr, [("dof.focus_distance", 0, np.array(F)), ("lens", 0, np.array(Z, float))], "HOLD")
         s.static = np.ptp(L, axis=0).max() < 1e-6 and np.ptp(E, axis=0).max() < 1e-6 and np.ptp(F) < 1e-6 and np.ptp(Z) < 1e-9
         return s
 

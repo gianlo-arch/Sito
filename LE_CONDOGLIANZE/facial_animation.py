@@ -2,7 +2,7 @@
 import json, numpy as np, bpy
 from config import AUDIO, FPS
 from screenplay import LINES
-from body_animation import set_curves, Curve, ease
+from body_animation import set_curves, Curve, ease, beat
 from surfaces import BONES
 
 B, C, O, R, PR, PU = "mouth-compression", "mouth-corner-puller", "mouth-open", "mouth-retraction", "mouth-protusion", "mouth-pursing"
@@ -14,7 +14,7 @@ VIS = {
  "t": {O: .15, R: .12}, "d": {O: .16, R: .10}, "n": {O: .17, R: .10}, "l": {O: .22, R: .08}, "ɾ": {O: .22, R: .06}, "r": {O: .22, R: .06},
  "s": {O: .08, R: .28}, "z": {O: .08, R: .26}, "ʃ": {O: .12, PR: .50, EV: .15}, "ʒ": {O: .12, PR: .48}, "k": {O: .22}, "ɡ": {O: .22}, "g": {O: .22}, "ɲ": {O: .15, R: .18}, "ʎ": {O: .18, R: .16}, "ŋ": {O: .18},
 }
-AMP = {"BIANCA": .74, "LIDIA": 1.0, "ALBERTO": .62}
+AMP = {"BIANCA": .50, "LIDIA": 1.0, "ALBERTO": .62}
 _dlg = None
 def dialogue():
     global _dlg
@@ -54,7 +54,7 @@ def ease_v(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 MIRROR = lambda n: (n.replace("*", "left"), n.replace("*", "right"))
 def bake_face(human, rig, frames, expr=None, blink=(), speech=True, lid=.10, lines=None):
     """expr: {name or 'eyebrows-*-down': number | Curve | f(t)} written on top of speech and blinks."""
-    fr = np.asarray(frames, float); tot = visemes(human.name, fr, lines) if speech else {}
+    key_at = np.asarray(frames, float); fr = np.array([beat(f) for f in frames], float); tot = visemes(human.name, fr, lines) if speech else {}
     def add(n, v): tot[n] = tot.get(n, 0) + v
     for n, c in (expr or {}).items():
         v = np.array([c(f / FPS) for f in fr]) if callable(c) else np.full(len(fr), float(c))
@@ -65,4 +65,4 @@ def bake_face(human, rig, frames, expr=None, blink=(), speech=True, lid=.10, lin
     cu = [(f'key_blocks["{k}"].value', 0, np.clip(v, -1, 2)) for k, v in tot.items()]
     for o in human.ob.values():
         if o.type != "MESH" or not o.data.shape_keys: continue
-        kb = o.data.shape_keys.key_blocks; set_curves(o.data.shape_keys, "KEY", human.name + ".face", fr, [c for c in cu if c[0][12:-8] in kb])
+        kb = o.data.shape_keys.key_blocks; set_curves(o.data.shape_keys, "KEY", human.name + ".face", key_at, [c for c in cu if c[0][12:-8] in kb], "HOLD")

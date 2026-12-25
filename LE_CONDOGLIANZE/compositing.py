@@ -31,16 +31,31 @@ def smoke_layer(shape, frame, srcs, seed=7):
         out += cv2.resize(np.clip(a, 0, None) * amt, (w, h), interpolation=cv2.INTER_CUBIC)
     return np.clip(out, 0, 1)
 
-def develop(lin, frame, exposure=0., warm=1., contrast=1.12, sat=1.12, halation=1., grain=1., vignette=.16, smoke=None, smoke_col=(.62, .66, .74), finish=True):
+def develop(lin, frame, exposure=0., warm=1., contrast=1.12, sat=1.12, halation=1., grain=1., vignette=.16, smoke=None, smoke_col=(.62, .66, .74), finish=True, layers=None, size=None, seed=0, boil=None, brush=1.):
     """lin: H x W x 3 scene-linear Rec.709, RGB order. Returns display-referred float RGB."""
-    im = lin.astype(np.float32) * 2 ** exposure; h, w = im.shape[:2]
+    im = lin.astype(np.float32) * 2 ** exposure
+    if size: im = np.maximum(cv2.resize(im, size, interpolation=cv2.INTER_CUBIC), 0)
+    h, w = im.shape[:2]
     if smoke is not None: s = smoke[..., None] * .55; im = im * (1 - s) + s * np.array(smoke_col, np.float32) * 2 ** exposure
     im = simulate_halation(im, .055 * halation); im = simulate_lens_distortion(im); y, x = np.mgrid[0:h, 0:w]; r2 = ((x / w - .5) * 2) ** 2 * .55 + ((y / h - .5) * 2) ** 2 * .45; im = im * (1 - vignette * r2 ** 1.3)[..., None]; d = grade(tone(im, 1.0, contrast, sat), warm)
+    if layers is not None and brush:
+        import painting; q = lambda a: None if a is None else simulate_lens_distortion(cv2.resize(a, (w, h), interpolation=cv2.INTER_LINEAR)); ix = layers.get("index"); m3 = lambda a: None if a is None else q(np.dstack([a.astype(np.float32)] * 3))[..., 0]
+        d = painting.paint(d, seed, q(layers.get("normal")), None if ix is None else m3(np.abs(ix - 2) < .5), None if ix is None else m3(ix > .5), frame if boil is None else boil, brush)
     if finish:
-        if grain: d = simulate_film_grain(d, frame, .021 * grain)
+        if grain: d = simulate_film_grain(d, frame, .012 * grain)
         gx, gy = gate_weave(frame); d = cv2.warpAffine(d.astype(np.float32), np.float32([[1.0015, 0, gx * w - .00075 * w], [0, 1.0015, gy * w - .00075 * h]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     return np.clip(d, 0, 1)
 
+def read_layers(p, cam=None):
+    """Picture plus the mattes and the form field the painter needs."""
+    import OpenEXR; c = OpenEXR.File(str(p)).channels(); g = lambda k: next((np.ascontiguousarray(v.pixels, np.float32) for n, v in c.items() if k in n), None)
+    def vec(k, ax):
+        a = g(k)
+        if a is not None and a.ndim == 3: return a[..., :3]
+        L = [next((np.ascontiguousarray(v.pixels, np.float32) for n, v in c.items() if k in n and n.endswith("." + x)), None) for x in ax]; return None if L[0] is None else np.dstack(L)
+    n = vec("Normal", "XYZ"); i = g("IndexOB") if g("IndexOB") is not None else g("Object Index"); i = i[..., 0] if i is not None and i.ndim == 3 else i
+    if n is not None and cam is not None: n = n @ np.asarray(cam, np.float32)                       # world -> camera
+    return dict(rgb=vec("Combined", "RGB"), normal=n, index=i)
 def read_exr(p):
     import OpenEXR; c = OpenEXR.File(str(p)).channels(); k = next((k for k in ("RGB", "RGBA") if k in c), None)
     return np.ascontiguousarray(c[k].pixels[..., :3], np.float32) if k else np.dstack([c[x].pixels for x in "RGB"]).astype(np.float32)

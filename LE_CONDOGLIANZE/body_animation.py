@@ -17,6 +17,12 @@ def ease(t, a, b):                                             # minimum-jerk 0.
     x = np.clip((t - a) / max(b - a, 1e-6), 0, 1); return x ** 3 * (10 - 15 * x + 6 * x * x)
 def lerp(a, b, k): return np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k
 
+# ---- the style of movement: figures live on twos, like painted animation; a shot may ask for ones where the action is violent
+STEP = [lambda t: 2]
+def beat(f):
+    """The drawing that is on screen at frame f."""
+    n = STEP[0](f / FPS); return f if n == 1 else int(f // n * n)
+
 class Curve:
     """Bezier-like monotone spline through (t, value) keys; holds at the ends."""
     def __init__(s, *keys):
@@ -172,10 +178,12 @@ class Rig:
             cu += [(f'pose.bones["{b}"].rotation_quaternion', i, Q[:, i]) for i in range(4)]
         R = np.array(s.root); cu += [("location", i, R[:, i]) for i in range(3)] + [("rotation_euler", 2, np.unwrap(R[:, 3]))]
         cu += [('pose.bones["root"].location', i, R[:, 4 + i]) for i in range(3)]
-        set_curves(s.arm, "OBJECT", s.arm.name + ".act", fr, cu)
+        set_curves(s.arm, "OBJECT", s.arm.name + ".act", fr, cu, "HOLD")
 
 def set_curves(idb, idtype, name, frames, curves, interp="LINEAR"):
-    """Write dense keyframes through Blender's layered action API."""
+    """Write dense keyframes through Blender's layered action API. HOLD = a pose stays put for as long as the shutter is open."""
+    if interp == "HOLD":
+        frames = np.asarray(frames, float); live = all(STEP[0](f / FPS) == 1 for f in frames); interp = "LINEAR" if live else "CONSTANT"; frames = frames if live else frames - .45
     act = bpy.data.actions.new(name); slot = act.slots.new(id_type=idtype, name=idb.name); st = act.layers.new("L").strips.new(type="KEYFRAME"); cb = st.channelbag(slot, ensure=True)
     n = len(frames); ip = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items[interp].value
     for path, idx, val in curves:

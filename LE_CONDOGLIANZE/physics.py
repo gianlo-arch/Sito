@@ -1,6 +1,6 @@
 """Small deterministic simulations: wind-borne paper, a falling photograph, a shoe that lets go."""
 import numpy as np, bpy
-from body_animation import set_curves
+from body_animation import set_curves, beat
 from config import FPS
 
 def paper_sim(frames, start, w=.58, h=.42, nx=19, ny=15, seed=2, wind=lambda t, p: np.zeros_like(p), sub=26, stiff=.93, curl=.03, ground=0., yaw=0.):
@@ -40,11 +40,11 @@ def key_object(ob, frames, fn):
     """fn(t) -> 4x4 world matrix, or (loc, euler), or (loc, euler, scale)."""
     from mathutils import Matrix; L, R, S, prev = [], [], [], None
     for fr in frames:
-        m = fn(fr / FPS); s = (1, 1, 1)
+        m = fn(beat(fr) / FPS); s = (1, 1, 1)
         if isinstance(m, tuple): l, e = m[0], m[1]; s = m[2] if len(m) > 2 else s; q = None; e = tuple(e)
         else: M = Matrix(np.asarray(m).tolist()); l = M.to_translation(); q = M.to_euler("XYZ", prev) if prev else M.to_euler("XYZ"); prev = q; e = tuple(q)
         L.append(tuple(l)); R.append(e); S.append(tuple(s))
-    L, R, S = map(np.array, (L, R, S)); R = np.unwrap(R, axis=0); set_curves(ob, "OBJECT", ob.name + ".key", np.asarray(frames, float), [("location", i, L[:, i]) for i in range(3)] + [("rotation_euler", i, R[:, i]) for i in range(3)] + [("scale", i, S[:, i]) for i in range(3)])
+    L, R, S = map(np.array, (L, R, S)); R = np.unwrap(R, axis=0); set_curves(ob, "OBJECT", ob.name + ".key", np.asarray(frames, float), [("location", i, L[:, i]) for i in range(3)] + [("rotation_euler", i, R[:, i]) for i in range(3)] + [("scale", i, S[:, i]) for i in range(3)], "HOLD")
 
 def show(ob, frames, on):
     """Keyed visibility for an object tree."""

@@ -7,14 +7,14 @@ from surfaces import Surf
 
 def cypress_mesh(name, h=11., r=1.15, n=26000, seed=0):
     """Mediterranean cypress: tens of thousands of scale-leaf sprays on a flame-shaped volume."""
-    rg = np.random.default_rng(seed); t = rg.random(n) ** .85; prof = lambda t: r * (np.sin(np.pi * np.clip(t * .93 + .055, 0, 1) ** .62) ** .75) * (1 - .18 * t)
+    rg = np.random.default_rng(seed); t = rg.random(n) ** .85; prof = lambda t: r * np.maximum(np.sin(np.pi * np.clip(t * .93 + .055, 0, 1) ** .62) ** .75, .74 * np.clip(1 - t * 2.2, 0, 1)) * (1 - .18 * t)
     a = rg.uniform(0, 2 * np.pi, n); lob = 1 + .16 * np.sin(a * 3 + t * 11 + seed) + .10 * np.sin(a * 7 - t * 23); rad = prof(t) * lob * (1 - .45 * rg.random(n) ** 2.2)
-    c = np.stack([rad * np.cos(a), rad * np.sin(a), .45 + t * (h - .45)], 1); out = np.stack([np.cos(a), np.sin(a), 0 * a], 1); d = out * .42 + np.array([0, 0, 1.]) + rg.normal(0, .22, (n, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
+    c = np.stack([rad * np.cos(a), rad * np.sin(a), .16 + t * (h - .16)], 1); out = np.stack([np.cos(a), np.sin(a), 0 * a], 1); d = out * .42 + np.array([0, 0, 1.]) + rg.normal(0, .22, (n, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
     s = np.cross(d, out + rg.normal(0, .5, (n, 3))); s /= np.linalg.norm(s, axis=1, keepdims=True); L = rg.uniform(.16, .34, n)[:, None] * (1 - .35 * t[:, None]); w = L * .20; nn = np.cross(d, s) * L * .10
     P = np.stack([c, c + d * L * .45 + s * w + nn, c + d * L, c + d * L * .45 - s * w + nn], 1).reshape(-1, 3); me = bpy.data.meshes.new(name); F = np.arange(4 * n).reshape(-1, 4); me.from_pydata(P.tolist(), [], F.tolist())
     sh = me.attributes.new("shade", "FLOAT", "POINT"); sh.data.foreach_set("value", np.repeat(np.clip(rad / (prof(t) * lob + 1e-6), 0, 1), 4).astype(np.float32)); me.materials.append(cypress_mat()); 
     # trunk and a dark core that stops light leaking through
-    k = 16; q = np.linspace(0, 2 * np.pi, k, endpoint=False); T = np.linspace(0, 1, 18); R = np.where(T < .05, .13, prof(np.clip(T, 0, .98)) * .62); V = np.stack([np.stack([rr * np.cos(q), rr * np.sin(q), np.full(k, z * h)], -1) for rr, z in zip(R, T)]).reshape(-1, 3)
+    k = 16; q = np.linspace(0, 2 * np.pi, k, endpoint=False); T = np.linspace(0, 1, 18); R = np.where(T < .01, .20, prof(np.clip(T, 0, .98)) * .62); V = np.stack([np.stack([rr * np.cos(q), rr * np.sin(q), np.full(k, z * h)], -1) for rr, z in zip(R, T)]).reshape(-1, 3)
     from surfaces import grid_faces
     co = bpy.data.meshes.new(name + ".core"); co.from_pydata(V.tolist(), [], grid_faces(18, k, close=True)); co.materials.append(mt.simple("LC.cycore", "0d130a", .95)); return me, co
 

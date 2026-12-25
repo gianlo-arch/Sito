@@ -20,6 +20,8 @@ def ribbons(roots, dirs, nrm, L, w, segs=3, curl=0.):
         for k in range(segs): a = o + 2 * k; F.append([a, a + 1, a + 3, a + 2])
     return P, F, np.repeat(np.arange(n), 2 * (segs + 1))
 
+def gauss1(x, c, w): return np.exp(-((x - c) / w) ** 2)
+
 class Human:
     def __init__(s, name, spec):
         s.name, s.spec = name, spec; s.c = morph(spec); s.arm = build_armature(name, s.c); s.ob = {}
@@ -97,7 +99,7 @@ class Human:
     def mouth_in(s):
         for nm, r, m in (("teethU", TEETH_UP, mt.simple("LC.teeth", "d8cbb4", .25, coat=.5)), ("teethD", TEETH_LO, mt.simple("LC.teeth", "d8cbb4", .25, coat=.5)),
                          ("tongue", TONGUE, mt.simple("LC.tongue", "8c3f3c", .35, coat=.4))):
-            s.ob[nm] = Surf.from_base(s.c, r, expr=True).build(f"{s.name}.{nm}", s.arm, m, 1, expr=True)
+            S = Surf.from_base(s.c, r, expr=True); S.P = S.P + {"teethU": [0, -.0016, -.0030], "teethD": [0, -.0008, .0004]}.get(nm, [0, 0, 0]); s.ob[nm] = S.build(f"{s.name}.{nm}", s.arm, m, 1, expr=True)
 
     def lid_edge(s, side, n=96):
         """The rim of the eye opening, found by looking straight at the face: [n] points, skin faces."""
@@ -166,6 +168,23 @@ class Human:
     def _arm_t(s, P):
         el, wr = s.J("lowerarm01.L"), s.J("wrist.L"); q = P.copy(); q[:, 0] = np.abs(q[:, 0]); ax = wr - el
         return np.where(q[:, 0] > el[0] * .93, (q - el) @ ax / (ax @ ax), -1)
+    def folds(s, P, kind="top", lapel=None):
+        """Directional folds. fq: coordinates in which every fold is a level line; fe: strength of limb rings, armpit rays, waist gathers (and the armhole seam)."""
+        q = P.copy(); sg = np.sign(q[:, 0] + 1e-9); q[:, 0] = np.abs(q[:, 0]); J = s.J; z = P[:, 2]; ny = J("neck01")[1]; unit_ = lambda v: v / np.linalg.norm(v); fq, fe = np.zeros((len(P), 3)), np.zeros((len(P), 3)); seam = np.zeros(len(P))
+        if kind == "top":
+            sh, el, wr = J("upperarm01.L"), J("lowerarm01.L"), J("wrist.L"); L1, L2 = np.linalg.norm(el - sh), np.linalg.norm(wr - el); a1, a2 = unit_(el - sh), unit_(wr - el); u1, u2 = (q - sh) @ a1, (q - el) @ a2; low = u2 > 0; u = np.where(low, L1 + u2, u1); c = np.where(low[:, None], el + a2 * u2[:, None], sh + a1 * u1[:, None]); d = q - c
+            ex = unit_(np.cross(a1, [0, 1., 0])); ey = unit_(np.cross(a1, ex)); ph = np.arctan2(d @ ey, d @ ex); fr = -(d @ np.array([0, 1., 0])) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)
+            arm = (u1 > .012) & (q[:, 0] > sh[0] - .01); pit = sh + np.array([-.035, 0, -.085]); v = q - pit; th = np.arctan2(v[:, 2], -v[:, 0]); r = np.hypot(v[:, 0], v[:, 2]); side = np.where(P[:, 1] < ny + .03, 0., 7.)
+            A = np.stack([1.2 * np.cos(ph) + 3 * sg, 1.2 * np.sin(ph), u * 34 + 1.1 * np.cos(ph + .8) + 5 * sg], 1); B = np.stack([th * 3.6 + 9 * sg, r * 5, side + 3 * sg], 1); fq = np.where(arm[:, None], A, B)
+            eA = 1.0 * gauss1(u, L1, .070) * (.62 + .38 * fr) + .55 * gauss1(u, .075, .055) + .55 * gauss1(u, L1 + L2 * .80, .055) + .16; eB = np.exp(-(r / .15) ** 2) * .85 + .10
+            fe[:, 0] = np.where(arm, eA, 0); fe[:, 1] = np.where(arm, 0, eB); fe[:, 2] = np.where(arm, 0, gauss1(z, s.waist + .02, .050)); seam = np.exp(-((u1 - .010) / .007) ** 2) * (np.linalg.norm(q - sh, axis=1) < .12) * (q[:, 0] > sh[0] - .05)
+            neck = ss(.03, .10, np.linalg.norm((P - [0, ny, s.neckz]) * [1, 1, .8], axis=1)); fe *= neck[:, None]
+            if lapel is not None: fr_ = (P[:, 1] < ny + .03); m = np.where(fr_ & (z > lapel - .12), ss(.115, .165, q[:, 0]), 1.); fe[:, 1:] *= m[:, None]
+        else:
+            hip, kn, an = J("upperleg01.L"), J("lowerleg01.L"), J("foot.L"); cx = np.interp(z, [an[2], kn[2], hip[2]], [an[0], kn[0], hip[0]]); cy = np.interp(z, [an[2], kn[2], hip[2]], [an[1], kn[1], hip[1]]); ph = np.arctan2(P[:, 1] - cy, q[:, 0] - cx)
+            if kind == "legs": fq = np.stack([1.3 * np.cos(ph) + 3 * sg, 1.3 * np.sin(ph), z * 26 + 1.3 * np.cos(ph) + 5 * sg], 1); fe[:, 0] = .55 * gauss1(z, kn[2], .08) + .85 * ss(.20, .05, z) + .50 * gauss1(z, s.crotch - .03, .06) + .10
+            else: fq = np.stack([np.cos(np.arctan2(P[:, 1], P[:, 0])) * 5, np.sin(np.arctan2(P[:, 1], P[:, 0])) * 5, z * 1.6], 1); fe[:, 0] = .10 + .38 * ss(s.crotch + .12, s.crotch - .25, z); fe[:, 2] = .8 * gauss1(z, s.crotch + .05, .05)
+        return {"fq": fq, "fe": fe, "seam": seam}
     def _crease(s, P):
         q = P.copy(); q[:, 0] = np.abs(q[:, 0]); k = 0
         for b, r in (("lowerarm01.L", .07), ("upperarm01.L", .09), ("lowerleg01.L", .09), ("upperleg01.L", .12)): k = k + gauss(q, s.J(b), r)
@@ -186,8 +205,8 @@ class Human:
         K.P[:, 0] *= 1 + k; K.P[:, 1] = K.P[:, 1].mean() + (K.P[:, 1] - K.P[:, 1].mean()) * (1 + k)
         a = np.arctan2(K.P[:, 1] - K.P[:, 1].mean(), K.P[:, 0]); gore = .004 * np.sin(a * 9) * ss(s.crotch + .1, hem, z)   # soft gores
         K.P += K.N * gore[:, None]; K = K.clip(K.P[:, 2] - hem)
-        s.ob["dress"] = top.build(s.name + ".dress", s.arm, mat, 1, .0016, {"crease": s._crease(top.P)})
-        s.ob["skirt"] = K.build(s.name + ".skirt", s.arm, mat, 1, .0016, {"crease": .35 * np.ones(len(K.P))})
+        s.ob["dress"] = top.build(s.name + ".dress", s.arm, mat, 3, .0016, {"crease": s._crease(top.P), **s.folds(top.P)})
+        s.ob["skirt"] = K.build(s.name + ".skirt", s.arm, mat, 3, .0016, {"crease": .35 * np.ones(len(K.P)), **s.folds(K.P, "skirt")})
         if belt:
             zz = s.waist + .035; B = K.P[(np.abs(K.P[:, 2] - zz) < .02)]; tz = top.P[np.abs(top.P[:, 2] - zz) < .02]; tz = tz[np.abs(tz[:, 0]) < .2]
             ax, ay = np.abs(tz[:, 0]).max() + .006, (tz[:, 1].max() - tz[:, 1].min()) / 2 + .007; cy = (tz[:, 1].max() + tz[:, 1].min()) / 2
@@ -253,7 +272,7 @@ class Human:
         r2 = r2 + .010 * np.exp(-(dx / .012) ** 2); f = rr * (1 - leg) + r2 * leg; q2 = axx + dx / rr * f; P[:, 1] = axy + dy / rr * f - .008 * leg * ss(.3, 0, z)
         q2 = np.where(z < cr - .02, np.maximum(q2, .0025), q2); P[:, 0] = np.sign(P[:, 0] + 1e-9) * np.where(leg > 0, q2, q)
         tr = Surf(P, S.F, S.W).offset(.006 * (1 - leg)).smooth(2, .35)
-        s.ob["trousers"] = tr.build(s.name + ".trousers", s.arm, trouser or cloth, 1, .0015, {"crease": .6 * s._crease(tr.P)})
+        s.ob["trousers"] = tr.build(s.name + ".trousers", s.arm, trouser or cloth, 3, .0015, {"crease": .6 * s._crease(tr.P), **s.folds(tr.P, "legs")})
         # ---- jacket
         J = T.clip(lambda P: np.minimum(np.where(np.abs(P[:, 0]) < .3, P[:, 2] - cr - .010, 1), (.965 - s._arm_t(P)) * .2)); P = J.P; z = P[:, 2]
         tor = np.abs(P[:, 0]) < np.interp(z, [cr, nz], [.30, .17]); yc = np.interp(z, [cr, s.waist, nz], [np.median(P[(np.abs(z - v) < .03) & tor, 1]) for v in (cr + .05, s.waist, nz - .05)])
@@ -274,7 +293,7 @@ class Human:
             v2 = np.where(fr & (P[:, 2] < zb - .16), r - .10 * ss(zb - .16, cr - .02, P[:, 2]) ** 2, 1.)
             nk = np.where(r < .12, nz + .020 + .05 * (P[:, 1] - ny) - .55 * np.maximum(0, r - .055) * 0 - P[:, 2], 1.); return np.minimum(np.minimum(v1, v2), nk)
         full = J; J = J.clip(opening)
-        s.ob["jacket"] = J.build(s.name + ".jacket", s.arm, cloth, 1, .003, {"crease": s._crease(J.P)})
+        s.ob["jacket"] = J.build(s.name + ".jacket", s.arm, cloth, 3, .003, {"crease": s._crease(J.P), **s.folds(J.P, "top", zb)})
         # ---- shirt, collar with long points, tie
         Sh = T.offset(.004).clip(lambda P: np.minimum(np.minimum(P[:, 2] - zb + .06, nz + .020 + .25 * (P[:, 1] - ny) - P[:, 2]), .20 - np.abs(P[:, 0])))
         s.ob["shirt"] = Sh.build(s.name + ".shirt", s.arm, shirt, 1)
@@ -310,7 +329,7 @@ class Human:
             G = np.stack([sg * (xe(zz) - .002 + v * wd), zz - .012 * v * u + .0 * v], -1); L = project(full, G, .0035 + .0045 * np.clip(v * 1.6, 0, 1) + 0 * u)
             if sg < 0: L.F = [f[::-1] for f in L.F]
             s.ob["lapel" + tag] = L.build(f"{s.name}.lapel{tag}", s.arm, cloth, 1, .0012)
-        th = np.linspace(-1, 1, 33) * np.pi * .53; pt = np.abs(th) / np.pi; rows = []
+        th = np.linspace(-1, 1, 33) * np.pi * .43; pt = np.abs(th) / np.pi; rows = []
         for o, h, g in ((.010, .0, 0), (.014, .003, .1), (.020, -.012, .5), (.026, -.022, 1.0)):
             z = nz + .012 - .050 * ss(.20, .60, pt) + h - .010 * g * ss(.4, .6, pt); rr = neck_r(th, nz + .02) + o + .003; rows.append(np.stack([np.sin(th) * (rr + .024 * ss(.25, .6, pt)), cy + np.cos(th) * rr - .010 * ss(.35, .6, pt), z], -1)); q = rows[-1]; q[:, 0] = np.sign(th) * np.maximum(np.abs(q[:, 0]), .082 * ss(.28, .46, pt)); rows[-1] = rest_on(full, rows[-1], ss(.40, .60, pt), .004 + .5 * o * .4)
 
@@ -319,6 +338,17 @@ class Human:
         for k, z in enumerate((zb - .012, zb - .105)):
             G = np.stack(np.meshgrid(np.linspace(-1, 1, 7), np.linspace(1, -1, 7)), -1); r = np.maximum(np.abs(G).max(-1), 1e-6)[..., None]; G = G * (r / np.maximum(np.linalg.norm(G, axis=-1, keepdims=True), 1e-6)) * .0105
             G = G + np.array([.012, z]); s.ob[f"btn{k}"] = project(full, G, .006).build(f"{s.name}.btn{k}", s.arm, bt, 1, .003)
+
+def chest_hair(h, colour="15100c", n=2600):
+    """Curls over the breastbone and down to the navel."""
+    r = np.random.default_rng(8); z1, z0 = h.neckz - .085, h.waist - .02; R, D, N, L, FC = [], [], [], [], []
+    for _ in range(n * 3):
+        z = r.uniform(z0, z1); v = (z - z0) / (z1 - z0); w = np.interp(v, [0, .35, .72, 1], [.022, .030, .088, .040]); x = r.normal(0, w * .62)
+        if abs(x) > w * 1.6 or len(R) >= n: continue
+        q = h.skin.bvh.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
+        if q[0] is None: continue
+        nn = np.array(q[1]); nn = nn if nn[1] < 0 else -nn; a = r.uniform(0, 6.28); d = np.array([np.cos(a) * .7 - np.sign(x) * .5, 0, np.sin(a) * .7 - .5]); d -= nn * (d @ nn); R.append(np.array(q[0])); D.append(unit(unit(d) + nn * .55)); N.append(nn); L.append(r.uniform(.009, .022)); FC.append(q[2])
+    P, F, sid = ribbons(np.array(R), np.array(D), np.array(N), np.array(L), .00016, 5, -.55); h.ob["chest"] = h.skin.child(P, F, np.array(FC)[sid]).build(h.name + ".chest", h.arm, mt.strand(h.name + ".chestm", colour), 0)
 
 def trunks(h, mat):
     T = h.T; S = T.offset(.004).clip(lambda P: np.minimum(np.where(np.abs(P[:, 0]) < .33, h.waist - .055 - P[:, 2], -1), P[:, 2] - h.crotch + .055)); h.ob["trunks"] = S.build(h.name + ".trunks", h.arm, mat, 1, .0015)

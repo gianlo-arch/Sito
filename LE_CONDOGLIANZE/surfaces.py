@@ -120,7 +120,7 @@ class Surf:
             m = ob.modifiers.new("Solid", "SOLIDIFY"); m.thickness = solid; m.offset = 1; m.use_even_offset = False
         if bevel:
             m = ob.modifiers.new("Bevel", "BEVEL"); m.width = bevel; m.segments = 2
-        subsurf = max(0, subsurf - LOD)
+        subsurf = max(0, subsurf - LOD) if subsurf < 3 else (3, 1, 0)[min(LOD, 2)]        # tailoring is subdivided enough to carry real folds
         if subsurf:
             m = ob.modifiers.new("Sub", "SUBSURF"); m.levels = m.render_levels = subsurf
         return ob
