@@ -16,7 +16,7 @@ S3D = [s.id for s in SHOTS if s.kind == "3d"]
 def photo(*_): py("photoset.py", ".62", "24")
 def dialogue(*_): py("dialogue.py")
 def sound(*_): pool([("soundtrack.py",), ("sound_design.py",)]); py("mixing.py")
-CLOSE = {"S01", "S20", "S22", "S02", "S13E", "S10", "S08"}                                                        # eyes, lips, a small print: exposed larger too
+CLOSE = {"S20", "S22", "S02", "S13E", "S10", "S08"}                                                        # eyes, lips, a small print: exposed larger too
 MEM = {"S12A": 4.6, "S12B": 4.6, "S14": 4.2, "S11": 3.8}                                                              # gigabytes a set needs; the others take 3.4
 def render(*ids):
     """Small render farm: coarse pass over the whole film, then the in-betweens. Interrupt and restart at will: finished frames are never redone."""

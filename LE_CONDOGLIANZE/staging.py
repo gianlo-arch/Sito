@@ -162,7 +162,7 @@ def s01(st):
     iris = [n for n in bpy.data.materials["LIDIA.iris"].node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]; iris.inputs["Specular IOR Level"].default_value = 0.
     for dx in (-.11, .11): p_ = lighting.area("pane", eye + fwd * .50 - rt * (.25 + dx) + [0, 0, .02], eye, .19, 9.0, (1., .96, .88), .30); p_.visible_diffuse = False; p_.visible_glossy = True          # two panes: a window lives in her eye, and only there
     lighting.area("key", eye + fwd * .34 - rt * .52 + [0, 0, .24], eye, .26, 6.2, (1., .90, .76)); lighting.area("rim", eye + rt * .7 + fwd * .1 + [0, 0, .25], eye, .4, 1.5, (.58, .72, .88)); lighting.area("low", eye + fwd * .5 + [0, 0, -.5], eye, .5, .28, (1., .72, .5))
-    st.cam = create_extreme_closeup("CAM", eye + np.array([0, 0, -.0046]) + rt * .001, fwd - .16 * rt, .074, 105, 9., focus=eye + fwd * .010); st.look = dict(exposure=-.05, contrast=1.24, sat=1.14); st.spp = 1.6
+    st.cam = create_extreme_closeup("CAM", eye + np.array([0, 0, -.0046]) + rt * .001, fwd - .16 * rt, .074, 105, 9., focus=eye + fwd * .010); st.look = dict(exposure=-.05, contrast=1.24, sat=1.14); st.spp = 1.0
 
 @shot("S02")
 def s02(st):
