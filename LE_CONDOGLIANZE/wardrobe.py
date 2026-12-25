@@ -291,6 +291,11 @@ class Human:
             i = int(np.argmax(np.where(low, yb, -9))); e = int(np.argmin(np.where(Z < s.waist + .08, yf, 9))); h = int(np.argmax(np.where(low, hw, 0))); m2 = Z < s.waist + .14; jt = int(np.where(m2)[0][-1])
             fb = np.maximum(0, np.interp(Z, [Z[i], zu], [yb[i], yb[-1]]) - yb); ff = np.maximum(0, yf - yf[e]) * (Z < Z[e]); fs_ = np.maximum(0, np.interp(Z, [Z[h], Z[jt]], [hw[h], hw[jt]]) - hw) * m2; z = P[:, 2].copy(); on = tor & (z < zu); c_ = np.interp(z, Z, (yb + yf) / 2); k = (P[:, 1] - c_) / np.maximum(np.where(P[:, 1] > c_, np.interp(z, Z, yb) - c_, c_ - np.interp(z, Z, yf)), .02)
             P[:, 1] += on * (.85 * np.interp(z, Z, fb) * ss(.05, .75, k) - .8 * np.interp(z, Z, ff) * ss(.05, .75, -k)); P[:, 0] += on * .55 * np.interp(z, Z, fs_) * np.clip(P[:, 0] / np.interp(z, Z, hw), -1, 1); P[:, 2] -= tor * .050 * ss(s.waist, cr, z)
+            for _ in range(2):                                                            # and never sinks into the trousers
+                for i in np.where(tor & (P[:, 2] < s.waist + .02))[0]:
+                    o, n, *_r = tr.bvh.find_nearest(Vector(P[i])); g = float((Vector(P[i]) - o).dot(n)); out = np.array([n[0], n[1], 0.]); m_ = np.linalg.norm(out)
+                    if g < .012 and m_ > .3: P[i] += out / m_ * (.012 - g)
+                P = Surf(P, J.F, J.W).smooth(2, .4).P
         J = Surf(P, J.F, J.W).smooth(4, .4)
         xe = lambda z: np.interp(z, [zb, zc], [.0, .082]); 
         def opening(P):

@@ -19,7 +19,7 @@ SPEC = {
     "chin/chin-width-incr": .15, "ears/lr-ear-scale-incr": .25, "mouth/mouth-upperlip-height-decr": .2, "torso/measure-shoulder-dist-decr": .40, "arms/lr-upperarm-shoulder-muscle-decr": .4}),
  "VITTORIO": dict(hairline=(.053, 0.), gender="male", age=54, weight=.90, muscle=.46, height=.50, prop=.45, detail={
     "head/head-round": .30, "head/head-fat-incr": .35, "cheek/lr-cheek-volume-incr": .4, "nose/nose-scale-horiz-incr": .3, "nose/nose-scale-vert-incr": .2,
-    "mouth/mouth-scale-horiz-incr": .3, "chin/chin-width-incr": .3, "mouth/mouth-dimples-in": .4, "neck/neck-double-incr": .35, "stomach/stomach-pregnant-incr": .15}),
+    "mouth/mouth-scale-horiz-incr": .3, "chin/chin-width-incr": .3, "mouth/mouth-dimples-in": .4, "neck/neck-double-incr": .35, "stomach/stomach-pregnant-incr": .42, "stomach/stomach-tone-decr": .6}),
 }
 SILK = lambda: mt.cloth("BIANCA.silk", "060507", "0a090c", rough=.70, sheen=.16, folds=.55, spec=.24, weave=1500)
 
