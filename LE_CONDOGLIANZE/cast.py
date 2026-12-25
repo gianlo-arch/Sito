@@ -70,13 +70,14 @@ CROWD = {
 }
 HERO = ("ANZIANA", "CIGLIO", "CALZA", "RISATA", "OCCHIALI")
 def mourner(key, sub=1, sway=False):
-    c = CROWD[key]; sp = c["spec"]; male = sp["gender"] == "male"; h = Human(key, sp); H = c["hair"]; dark = H[1]
+    c = CROWD[key]; sp = c["spec"]; male = sp["gender"] == "male"; sp = dict(sp, hairline=(.058, 0., .024)) if c["hair"][0] == "bun" else sp; h = Human(key, sp); H = c["hair"]; dark = H[1]
     h.body(c["tone"], sub=sub, scalp=dark, blush="b8604f", lips=c.get("lips"), sss=.10, freckle=c.get("freckle", 0.), **(dict(hands=True, fore_from=.62) if not male else {}))
     h.eyes("3a2513"); h.mouth_in(); h.lashes(L=.8 if male else 1.15); h.brows(dark if key != "ANZIANA" else "8d867d", 1.25 if male else .75, 240 if male else 190, .6 if male else 1.2)
     hm = mt.hair(key + ".hairm", H[1], rough=.28); thin = dict(length=.075, volume=.010, recede=.004 + .0006 * max(0, sp["age"] - 45))
     if key == "ANZIANA" or key == "F3": h.groom = gr.Groom(h.c, 3)
     elif H[0] == "comb": h.hair(gr.combed_back, hm, r0=.00011, **thin)
-    else: h.hair(gr.low_bun if H[0] == "bun" else gr.seventies_flip, hm, sway=sway, r0=.0001)
+    elif H[0] == "bun": h.hair(gr.low_bun, hm, sway=sway, r0=.0001, temple=.026)
+    else: h.hair(gr.seventies_flip, hm, sway=sway, r0=.0001)
     if c.get("scarf"): headscarf(h, mt.cloth("CROWD.scarf", "0d0c0d", "181618", rough=.75, sheen=.3, folds=1.2))
     if c.get("cassock"):
         top = h.dress(mt.cloth("CROWD.cassock", "0b0a0b", "131113", rough=.8, sheen=.3), hem=.09, neck=(.0, -.01), sleeve=1.0, belt=mt.cloth("CROWD.sash", "120f12", rough=.5)); cassock_collar(h, mt.simple("CROWD.white", "ece8de", .6))
