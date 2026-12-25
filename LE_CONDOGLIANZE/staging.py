@@ -2,12 +2,13 @@
 (world, light, cast, performance, lens) on the film timeline; rendering.py exposes it."""
 import json, math, numpy as np, bpy
 from mathutils import Vector, Matrix
+from scipy.ndimage import gaussian_filter1d
 import cast, props, automobile, architecture, environment, lighting, physics as ph, facial_animation as fa, materials as mt, grooming as gr, surfaces
 from body_animation import *
 from cinematography import *
 from config import FPS, SCENES
 from timeline import BY_ID
-from surfaces import BONES
+from surfaces import BONES, Surf
 
 REG = {}
 def shot(*ids):
@@ -103,31 +104,84 @@ def point(name, loc, power, color, radius=.02):
     L = bpy.data.lights.new(name, "POINT"); L.energy = power; L.color = color; L.shadow_soft_size = radius; o = bpy.data.objects.new(name, L); bpy.context.scene.collection.objects.link(o); o.location = loc; return o
 
 # ===================================================================== SCENA I
+def sob(t, _e=[]):
+    """How hard she is crying (0..1), read from the recorded performance: her lids shake with her own voice. At 3.62 s it stops, as if somebody had switched off a radio."""
+    if not _e: import sound_design as sd; y = sd.crying(); n = sd.SR // 24; e = 20 * np.log10(np.sqrt(np.mean(y[:len(y) // n * n].reshape(-1, n) ** 2, 1)) + 1e-5); _e.append(gaussian_filter1d(np.clip((e + 42) / 32, 0, 1), 1.1))
+    return 0. if t >= 3.62 else float(.35 + .65 * np.interp(t * 24, np.arange(len(_e[0])) + .5, _e[0]))
+def water(name):
+    g = mt.G(name)
+    if g.fresh: e = g.math("POWER", g.new("ShaderNodeLayerWeight", 1, Blend=.42), 1.6); g.done(g.bsdf(Base_Color=g.mix(e, (1, 1, 1, 1), (.66, .60, .57, 1)), Roughness=.02, IOR=1.42, Transmission_Weight=1., Specular_IOR_Level=1.))      # a drop is drawn by its dark edge and its one white light
+    return g.m
+def wet(name):
+    """The line a tear leaves: skin seen through a breath of dissolved mascara, and a gleam."""
+    g = mt.G(name)
+    if g.fresh: g.done(g.new("ShaderNodeMixShader", 0, i0=g.math("ADD", .05, g.math("MULTIPLY", g.new("ShaderNodeLayerWeight", 0, Blend=.5), .5)), i1=g.new("ShaderNodeBsdfTransparent", 0, Color=(.74, .69, .67, 1)), i2=g.new("ShaderNodeBsdfGlossy", 0, Color=(1, 1, 1, 1), Roughness=.08)))
+    return g.m
+def tears(st, L, eye, fwd):
+    """One tear: it gathers along the lower lid, breaks, hesitates on the cheek and leaves a wet line. Shapes are laid on the skin of every drawing."""
+    from mathutils import Vector; from mathutils.bvhtree import BVHTree; body = bpy.data.objects[L.h.name + ".body"]; right = nz(np.cross([0, 0, 1.], -fwd)); fr = st.fr; run = Curve((1.72, 0), (1.95, .0030), (2.25, .0055), (2.62, .0063), (2.95, .0100), (3.30, .0165), (3.75, .030)); well = lambda t: ease(t, .25, 1.75) * (1 - .55 * ease(t, 1.75, 2.1)) * (1 - .55 * ease(t, 3.62, 4.2)) + .18
+    nu, nv = 25, 8; R, B, T = [], [], []; S = bpy.context.scene
+    for f in fr:
+        S.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); bv = BVHTree.FromObject(body, dg); W = np.array(body.evaluated_get(dg).matrix_world); Wi = np.linalg.inv(W); hit = lambda x, z: bv.ray_cast(Vector(at(Wi, eye + right * x + [0, 0, z] + fwd * .06)), Vector(Wi[:3, :3] @ -fwd), .12); t = beat(f) / FPS; q = lambda h: (at(W, h[0]), W[:3, :3] @ np.array(h[1]))
+        rim = []
+        for x in np.linspace(-.0115, .0115, nu):                                                          # the edge of the lower lid: walking up the cheek until the skin steps back
+            z = -.016; p, n = q(hit(x, z))
+            while z < .004:
+                h = hit(x, z + .0003)
+                if h[0] is None: break
+                p2, n2 = q(h)
+                if (p - p2) @ fwd > .0011: break
+                p, n, z = p2, n2, z + .0003
+            rim.append(p)
+        rim = gaussian_filter1d(np.array(rim), 1.2, axis=0, mode="nearest"); u = np.linspace(-1, 1, nu); r = .00062 * well(t) * (1 - np.abs(u) ** 3) * (1 + .8 * np.exp(-((u - .12) / .28) ** 2) * ease(t, 1.1, 1.72) * (1 - ease(t, 1.76, 1.95))) + .00004; a = np.linspace(0, 2 * np.pi, nv, endpoint=False)
+        R.append((rim[:, None] + (np.cos(a)[None, :, None] * fwd + np.sin(a)[None, :, None] * np.array([0, 0, 1.])) * r[:, None, None] + (-fwd * .0002)).reshape(-1, 3))
+        s = run(t); x0 = .0014; z0 = float((rim[nu // 2 + 1] - eye)[2]); path = []
+        for k in np.linspace(0, 1, 40): d = s * k; path.append(q(hit(x0 + .0009 * math.sin(d * 330) + .06 * d, z0 - d)))
+        pp = np.array([p for p, _ in path]); nn = np.array([n for _, n in path]); nn = gaussian_filter1d(nn, 2, axis=0, mode="nearest"); wd = .00085 * ease(s, .0008, .004) * (.55 + .45 * np.linspace(0, 1, 40)); cr = np.array([-1, -.5, 0, .5, 1.]); T.append((pp[:, None] + right[None, None] * (cr[None, :, None] * wd[:, None, None]) + nn[:, None] * (.00034 * (1 - cr ** 2) * ease(s, .0008, .004) - .00002)[None, :, None]).reshape(-1, 3))
+        c, n = pp[-1], nn[-1]; big = ease(s, .0002, .0022) * (1 - .25 * ease(s, .015, .03)); U = nz(np.array([0, 0, 1.]) - n * n[2]); V = np.cross(n, U); th, ph_ = np.meshgrid(np.linspace(0, np.pi, 13), np.linspace(0, 2 * np.pi, 20, endpoint=False), indexing="ij"); v = np.cos(th); wv = np.sin(th) * (1 - .42 * np.clip(v, 0, 1)) ; B.append((c + big * (V * (.00195 * wv * np.cos(ph_))[..., None] + U * (.0033 * v + .0008)[..., None] + n * (.00150 * np.maximum(wv * np.sin(ph_), -.25))[..., None])).reshape(-1, 3))
+    grid = lambda n, m, wrap: [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m if wrap else m - 1)]; wm = water("LC.drop")
+    for nme, P, F in (("tear.rim", R, grid(nu, nv, True)), ("tear.line", T, grid(40, 5, False)), ("tear.drop", B, grid(13, 20, True))): o = Surf(P[0], F).build(nme, None, wet("LC.wet") if nme == "tear.line" else wm, 0); o.pass_index = 2; ph.bake_points(o, fr, np.array(P))
+
+@shot("S01")
+def s01(st):
+    """An eye, crying its heart out. It is an audition."""
+    K = Car(glazing=False); lighting.sky(strength=.05, sun=0.); L = Actor(cast.lidia()); r = L.rig; ahead = K.p((-.42, -3., 1.18)); side = K.p((-.01, -.55, 1.21)); fz = Curve((3.62, 1), (3.70, 0)); G = Gaze((-1, ahead - [0, 0, .35]), (3.80, ahead), (4.08, side), (5.62, side + [0, 0, .05]))
+    def lp(t):
+        k = sob(t); P = seat(r, K, LSEAT, -9); P.breath = .3 + .8 * k; P.shrug = (7 * k, 7 * k); P = aim(r, P, lambda t: ahead + [0, 0, -.05 * fz(t) + .03 * ease(t, 3.66, 4.0)], t, .9, roll=-2 + 1.2 * k, seed=3, micro=1. + 1.6 * fz(t)); P.head = tuple(np.asarray(P.head) + [1.6 * k * math.sin(t * 21), 1.0 * k * math.sin(t * 17 + 1), .5 * math.sin(t * 13) * k]); P.gaze = G.eye(t) if t > 3.7 else ahead - [0, 0, .35]; return P
+    shut = lambda t: (.20 + .34 * sob(t) + .05 * drift(t, 4, 6.) * fz(t)) * fz(t) + .95 * ease(t, 3.40, 3.52) * (1 - ease(t, 3.68, 3.82)) + .17 * ease(t, 3.74, 3.9) + .06 * ease(t, 5.0, 5.4)
+    L.play(lp, expr={"eyebrows-*-inner-up": lambda t: (.75 + .25 * sob(t)) * fz(t), "eyebrows-*-down": lambda t: .35 * sob(t) * fz(t), "nose-compression": lambda t: .45 * sob(t), "eye-*-slit": lambda t: .30 * sob(t), "eye-*-closure": lambda t: min(1, shut(t)), "eyebrows-right-up": lambda t: .55 * ease(t, 5.55, 5.78)}, blink=(4.72,), lid=0., speech=False)
+    for v in L.h.ob["eyeR"].data.vertices: v.co.y += .0009                                    # so close, the cornea must sit behind the lids
+    L.bake(st.fr); sway(L.h, .001, frames=st.fr); M = bone_mat(r, lp(4.0), "head"); eye = at(M, L.h.eR); fwd = nz(M[:3, :3] @ [0, -1., 0]); rt = K.d((1, 0, 0)); tears(st, L, eye, fwd)
+    iris = [n for n in bpy.data.materials["LIDIA.iris"].node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]; iris.inputs["Specular IOR Level"].default_value = 0.
+    for dx in (-.11, .11): p_ = lighting.area("pane", eye + fwd * .50 - rt * (.25 + dx) + [0, 0, .02], eye, .19, 9.0, (1., .96, .88), .30); p_.visible_diffuse = False; p_.visible_glossy = True          # two panes: a window lives in her eye, and only there
+    lighting.area("key", eye + fwd * .34 - rt * .52 + [0, 0, .24], eye, .26, 6.2, (1., .90, .76)); lighting.area("rim", eye + rt * .7 + fwd * .1 + [0, 0, .25], eye, .4, 1.5, (.58, .72, .88)); lighting.area("low", eye + fwd * .5 + [0, 0, -.5], eye, .5, .28, (1., .72, .5))
+    st.cam = create_extreme_closeup("CAM", eye + np.array([0, 0, -.0046]) + rt * .001, fwd - .16 * rt, .074, 105, 9., focus=eye + fwd * .010); st.look = dict(exposure=-.05, contrast=1.24, sat=1.14); st.spp = 1.6
+
 @shot("S02")
 def s02(st):
     """Black. A match enters, and with it the lower half of a face."""
     K = Car(glazing=False); lighting.sky(strength=.0007, sun=0.); L, B = Actor(cast.lidia()), Actor(cast.bianca()); hide(B.h, "hair", "brows"); rl, rb = L.rig, B.rig
-    ahead = K.p((-.30, -2.5, 1.05)); g = Gaze((0, ahead)); suck = Curve((6.0, 0), (6.35, 1), (7.0, .85), (7.4, 0)); out = Curve((7.9, 0), (8.15, 1), (8.8, .7), (9.1, .4))
+    ahead = K.p((-.30, -2.5, 1.05)); g = Gaze((0, ahead)); suck = Curve((8, 0), (8.35, 1), (9, .85), (9.4, 0)); out = Curve((9.55, 0), (9.7, 1), (9.92, .45), (10.05, .1), (11.1, .05))
     def lp(t):
-        P = seat(rl, K, LSEAT, -9); P.breath = .3 + .9 * ease(t, 6.1, 7.2) - 1.0 * ease(t, 7.8, 8.9); P = aim(rl, P, lambda t: K.p((-.30, -2.5, 1.12 - .10 * ease(t, 5.1, 6.0) + .16 * ease(t, 7.5, 8.2))), t, .9, roll=-2, seed=3); return P
-    L.play(lp, expr={fa.B: .05, fa.PU: lambda t: .26 + .22 * suck(t) - .22 * ease(t, 7.6, 7.9), fa.O: lambda t: .035 + .16 * out(t), "mouth-corner-puller": .06}, blink=(5.25, 7.7), speech=False)
-    lips = lambda t: at(bone_mat(rl, lp(t), "head"), L.h.lips); m0 = lips(6.5); fw = K.d((0, -1, 0)); rt = K.d((1, 0, 0)); up = np.array([0, 0, 1.])
+        P = seat(rl, K, LSEAT, -9); P.breath = .3 + .9 * ease(t, 8.1, 9.2) - 1.0 * ease(t, 9.8, 10.9); P = aim(rl, P, lambda t: K.p((-.30, -2.5, 1.12 - .10 * ease(t, 7.1, 8) + .16 * ease(t, 9.5, 10.2))), t, .9, roll=-2, seed=3); return P
+    L.play(lp, expr={fa.B: .05, fa.PU: lambda t: .26 + .22 * suck(t) - .22 * ease(t, 9.6, 9.9), fa.O: lambda t: .035 + .16 * out(t), "mouth-corner-puller": .06}, blink=(7.25, 9.7))
+    lips = lambda t: at(bone_mat(rl, lp(t), "head"), L.h.lips); m0 = lips(8.5); fw = K.d((0, -1, 0)); rt = K.d((1, 0, 0)); up = np.array([0, 0, 1.])
     # the cigarette hangs from the lips; its ember is 7 cm ahead
     C = props.cigarette("cig"); droop = lambda t: -13 + 5 * suck(t) + 1.2 * drift(t, 5, .8)
     def cm(t): M = bone_mat(rl, lp(t), "head"); R = np.stack([[1, 0, 0], *(np.array([[0, -np.cos(np.radians(droop(t))), np.sin(np.radians(droop(t)))], [0, np.sin(np.radians(droop(t))), np.cos(np.radians(droop(t)))]]))], 1); return M @ mat(R @ np.diag([-1, 1, 1]), L.h.lips + [.004, .006, -.0012])
     tip = lambda t: at(cm(t), (0, .085, 0)); ph.key_object(C, st.fr, cm)
-    Mt = props.match("match"); F = props.flame("flame"); F.parent = None; came = Curve((4.55, 0), (5.35, .82), (6.0, 1), (6.95, 1), (7.55, .0)); tr = lambda t: np.array([.0011 * drift(t, 9, 2.6), .0011 * drift(t, 10, 2.2), .0013 * drift(t, 11, 2.9)])
+    Mt = props.match("match"); F = props.flame("flame"); F.parent = None; came = Curve((6.55, 0), (7.35, .82), (8, 1), (8.95, 1), (9.55, .0)); tr = lambda t: np.array([.0011 * drift(t, 9, 2.6), .0011 * drift(t, 10, 2.2), .0013 * drift(t, 11, 2.9)])
     head = lambda t: tip(t) + (1 - came(t)) * (rt * .020 + up * -.075 + fw * .125) + up * -.0135 + tr(t); mdir = nz(rt * .42 + up * -.62 + fw * .60)
     def mm(t): z = -mdir; x = nz(np.cross(up, z)); return mat(np.stack([x, np.cross(z, x), z], 1), head(t))
-    ph.key_object(Mt, st.fr, mm); lick = lambda t: 1 + .10 * drift(t, 21, 5.) + .05 * drift(t, 22, 11.); pull = lambda t: .55 * suck(t) * ease(t, 6.05, 6.3)
-    def fm(t): z = nz(up + -fw * pull(t) + rt * .10 * drift(t, 23, 3.) + fw * .08 * drift(t, 24, 3.4)); x = nz(np.cross([0, 1, 0], z)); k = lick(t) * (.55 + .45 * ease(t, 4.7, 5.0)) * (1 - ease(t, 7.44, 7.5)); return head(t) + up * .001, Matrix(np.stack([x, np.cross(z, x), z], 1).tolist()).to_euler(), (k, k, k * (1 + .25 * drift(t, 25, 4.)))
-    ph.key_object(F, st.fr, fm); lt = point("flame.light", (0, 0, 0), 1, (1, .52, .17), .007); ph.key_object(lt, st.fr, lambda t: (head(t) + up * .013, (0, 0, 0))); e = np.array([.40 * lick(f / FPS) ** 2 * (1 - ease(f / FPS, 7.40, 7.5)) * ease(f / FPS, 4.5, 4.7) for f in st.fr]); set_curves(lt.data, "LIGHT", "flick", np.array(st.fr, float), [("energy", 0, e)])
-    em = bpy.data.materials["CIG.ash"].node_tree; es = [n for n in em.nodes if n.type == "BSDF_PRINCIPLED"][0].inputs["Emission Strength"]; mul = [l.from_node for l in em.links if l.to_socket == es][0]; g_ = np.array([.05 * ease(f / FPS, 6.0, 6.2) + 46 * (suck(f / FPS) * .9 + .16 * ease(f / FPS, 6.2, 6.5)) * ease(f / FPS, 6.05, 6.35) for f in st.fr]); set_curves(em, "NODETREE", "ember", np.array(st.fr, float), [(f'nodes["{mul.name}"].inputs[1].default_value', 0, g_)])
+    ph.key_object(Mt, st.fr, mm); lick = lambda t: 1 + .10 * drift(t, 21, 5.) + .05 * drift(t, 22, 11.); pull = lambda t: .55 * suck(t) * ease(t, 8.05, 8.3)
+    def fm(t): z = nz(up + -fw * pull(t) + rt * .10 * drift(t, 23, 3.) + fw * .08 * drift(t, 24, 3.4)); x = nz(np.cross([0, 1, 0], z)); k = lick(t) * (.55 + .45 * ease(t, 6.7, 7)) * (1 - ease(t, 9.44, 9.5)); return head(t) + up * .001, Matrix(np.stack([x, np.cross(z, x), z], 1).tolist()).to_euler(), (k, k, k * (1 + .25 * drift(t, 25, 4.)))
+    ph.key_object(F, st.fr, fm); lt = point("flame.light", (0, 0, 0), 1, (1, .52, .17), .007); ph.key_object(lt, st.fr, lambda t: (head(t) + up * .013, (0, 0, 0))); e = np.array([.40 * lick(f / FPS) ** 2 * (1 - ease(f / FPS, 9.4, 9.5)) * ease(f / FPS, 6.5, 6.7) for f in st.fr]); set_curves(lt.data, "LIGHT", "flick", np.array(st.fr, float), [("energy", 0, e)])
+    em = bpy.data.materials["CIG.ash"].node_tree; es = [n for n in em.nodes if n.type == "BSDF_PRINCIPLED"][0].inputs["Emission Strength"]; mul = [l.from_node for l in em.links if l.to_socket == es][0]; g_ = np.array([.05 * ease(f / FPS, 8, 8.2) + 46 * (suck(f / FPS) * .9 + .16 * ease(f / FPS, 8.2, 8.5)) * ease(f / FPS, 8.05, 8.35) for f in st.fr]); set_curves(em, "NODETREE", "ember", np.array(st.fr, float), [(f'nodes["{mul.name}"].inputs[1].default_value', 0, g_)])
     def bp(t):
         P = seat(rb, K, BSEAT, -4, yaw=-22, twist=-18); P.shrug = (0, 6); P.hand["R"] = dict(p=head(t) + mdir * .10, f=nz(-rt * .62 + up * .62 - fw * .30), n=nz(-up * .45 - rt * .45 - fw * .75), pole=(-.3, .5, -1)); P.fingers["R"] = "pinch"; tipf = lambda s_: rz(P.yaw) @ ((s_[2]["finger1-3.R"] + s_[2]["finger2-3.R"]) / 2 + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"]) * .55) + P.pos
         return aim(rb, reach(rb, P, "R", tipf, head(t) + mdir * .034, 3), lambda t: m0, t, .5)
     B.play(bp, speech=False); L.bake(st.fr); B.bake(st.fr); area = lighting.area("rim", K.p((-.95, .35, 1.55)), m0, .5, .42, (.62, .68, .82))
-    st.cam = create_extreme_closeup("CAM", m0 + fw * .036 + up * -.002, K.d((.80, -.80, -.02)), .185, 90, 15); st.cam.focus = lambda t: lips(t) + fw * .012 * (1 - 0) ; st.track = dict(ember=tip, mouth=lips); st.smoke = dict(ember=(6.4, 9.1), gain=.55); st.spp = 1.4
+    st.cam = create_extreme_closeup("CAM", m0 + fw * .036 + up * -.002, K.d((.80, -.80, -.02)), .185, 90, 15); st.cam.focus = lambda t: lips(t) + fw * .012 * (1 - 0) ; st.track = dict(ember=tip, mouth=lips); st.smoke = dict(ember=(8.4, 11.1), breath=(9.6, 11.1), gain=.55); st.spp = 1.4
 
 @shot("S03")
 def s03(st):
@@ -145,7 +199,7 @@ def s03(st):
     def bp(t):
         P = seat(rb, K, BSEAT, -5); P.breath = .5 * breath(t, .2, 1, 2); P = aim(rb, P, gB, t, .72, seed=5, micro=.5); lap = K.p((.385, -.30, .78)); P.hand = dict(L=dict(p=lap + K.d((.07, .02, 0)), f=K.d((-.75, -.6, .05)), n=(0, 0, -1), pole=(.8, .4, -1)), R=dict(p=lap + K.d((-.07, .04, .012)), f=K.d((.75, -.6, .05)), n=(0, 0, -1), pole=(-.8, .4, -1))); return P
     B.play(bp, expr={"eyebrows-*-down": .12, fa.B: .10}, blink=(10.9, 12.4, 15.0), lid=.52); L.bake(st.fr); B.bake(st.fr); C = props.cigarette("cig", L=.066); L.hold(C, st.fr, "finger2-1.R", cig_offset(rl, "R", .034)); bag = props.handbag("bag"); bag.location = K.p((.385, -.30, .585)); bag.rotation_euler = (0, 0, math.radians(K.yaw))
-    c = K.p((-2.55, -1.42, 1.17)); st.cam = create_anamorphic_camera("CAM", c, K.p((-.13, -.10, 1.135)), 82, 2.6); animate_dolly(st.cam, c, c + K.d((.10, .05, 0)), 9, 16); dB = float((eB - c) @ nz(K.p((-.09, -.12, 1.115)) - c)); animate_rack_focus(st.cam, [(9.0, eB), (11.15, eB), (11.75, eL), (16, eL)])
+    c = K.p((-2.55, -1.42, 1.17)); st.cam = create_anamorphic_camera("CAM", c, K.p((-.13, -.10, 1.135)), 82, 2.6); animate_dolly(st.cam, c, c + K.d((.10, .05, 0)), 9, 16); dB = float((eB - c) @ nz(K.p((-.09, -.12, 1.115)) - c)); animate_rack_focus(st.cam, [(9.0, eB), (12.10, eB), (12.62, eL), (16, eL)])
     st.track = dict(ember=lambda t: at(bone_mat(rl, lp(t), "finger2-1.R") @ cig_offset(rl, "R", .034), (0, .068, 0)), mouth=lambda t: at(bone_mat(rl, lp(t), "head"), L.h.lips)); st.smoke = dict(ember=(8, 17), breath=(11.0, 11.7)); lighting.area("fill", K.p((-1.7, -1.9, 1.6)), eL, 1.2, 9, (1., .93, .84)); st.spp = 1.3; sway(L.h, .002, frames=st.fr)
 
 @shot("S04")

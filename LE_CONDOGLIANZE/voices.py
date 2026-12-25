@@ -37,6 +37,11 @@ def tighten(x, limit):
     for a, b in G:
         m = (a + b) / 2; q = (b - a) * k / 2; i, j = int((a + q) * SR), int((b - q) * SR); L = x[p:i].copy(); L[-h:] = L[-h:] * (1 - w) + x[j - h:j] * w; out.append(L); p = j
     return np.concatenate(out + [x[p:]])
+def squeeze(x, limit, most=1.09):
+    """What the pauses could not give back, the tempo does: at most nine per cent, pitch untouched."""
+    k = min(most, len(x) / SR / limit)
+    if k < 1.01: return x
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={k:.4f}", "-f", "f32le", "-"], input=np.asarray(x, np.float32).tobytes(), capture_output=True, check=True); return np.frombuffer(r.stdout, np.float32).copy()
 def feats(x, hop=SR // 100, win=SR // 40):
     f = np.lib.stride_tricks.sliding_window_view(np.pad(x, (win // 2, win)), win)[::hop] * np.hanning(win); p = np.abs(np.fft.rfft(f, 2048)) ** 2; hz = np.fft.rfftfreq(2048, 1 / SR); mel = 2595 * np.log10(1 + hz / 700); c = np.linspace(2595 * np.log10(1 + 120 / 700), 2595 * np.log10(1 + 7000 / 700), 28)
     b = np.maximum(0, 1 - np.abs(mel[None] - c[1:-1, None]) / (c[1] - c[0])); m = np.log(p @ b.T + 1e-7); k = dct(m, norm="ortho")[:, :13]; return np.c_[(k[:, 1:] - k[:, 1:].mean(0)) / (k[:, 1:].std(0) + 1e-6), 1.6 * (k[:, 0] - k[:, 0].mean()) / (k[:, 0].std() + 1e-6)]
@@ -56,7 +61,7 @@ def retime(ph, ref, new):
     """Phoneme times of the reference reading carried over to the new one."""
     A, B = feats(ref), feats(new); P = np.array(_dtw(np.sqrt(((A[:, None] - B[None]) ** 2).sum(-1)))); u = np.unique(P[:, 0]); y = np.array([P[P[:, 0] == i, 1].mean() for i in u]); f = lambda t: float(np.interp(t * 100, u, y) / 100); return [[p, round(f(a), 4), round(max(f(b), f(a) + .012), 4)] for p, a, b in ph]
 
-LIMIT = dict(B04=2.28, L04=1.98, B07=3.70, B06=3.15, L10=4.75)                               # seconds the cut allows, where it is stricter than the next line
+LIMIT = dict(B04=2.52, L04=1.98, B07=3.80, B06=3.45, B12=3.12, L10=4.75)                               # seconds the cut allows, where it is stricter than the next line
 def main():
     js = AUDIO / "dialogue.json"; D = json.loads(js.read_text()); ref = OUT / "ref"; ref.mkdir(exist_ok=True); keep = ref / "dialogue.json"
     if not keep.exists():                                                                     # the synthetic takes stay as timing references
@@ -76,7 +81,7 @@ def main():
     for k, (n, a, b) in (json.loads(pick.read_text()) if pick.exists() else {}).items(): best[k] = (1, 1, INBOX / n, a, b, "chosen by hand")
     for i, l in enumerate(LINES):
         if l["id"] not in best: print(f"{l['id']} {l['who']:8} --- not found, synthetic voice kept: «{l['it']}»"); continue
-        s, r, p, a, b, tx = best[l["id"]]; x = clean(tighten(load(p)[int(a * SR):int(b * SR)], LIMIT.get(l["id"], room(i)))); y, _ = sf.read(str(ref / f"{l['id']}.wav"), dtype="float32"); sf.write(str(OUT / f"{l['id']}.wav"), x, SR, subtype="PCM_16")
+        s, r, p, a, b, tx = best[l["id"]]; lim = LIMIT.get(l["id"], room(i)); x = clean(squeeze(tighten(load(p)[int(a * SR):int(b * SR)], lim), lim)); y, _ = sf.read(str(ref / f"{l['id']}.wav"), dtype="float32"); sf.write(str(OUT / f"{l['id']}.wav"), x, SR, subtype="PCM_16")
         D[l["id"]] = dict(take=p.name, dur=len(x) / SR, asr=tx, ratio=r, phonemes=retime(R[l["id"]]["phonemes"], y, x)); print(f"{l['id']} {l['who']:8} {len(x) / SR:4.2f}s/room {room(i):4.2f}  asr={r:4.2f}  «{tx}»  {p.name}")
     js.write_text(json.dumps(D, ensure_ascii=False, indent=1))
 if __name__ == "__main__": main()

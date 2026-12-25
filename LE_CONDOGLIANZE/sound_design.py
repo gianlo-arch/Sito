@@ -85,11 +85,20 @@ def eq(x, space):
     return x
 
 # ------------------------------------------------------------------ the film
+CUT = 3.62                                                                      # the instant Lidia stops crying
+def _tears(a, b, _x=[]):
+    if not _x:
+        x, sr = sf.read(str(AUDIO / "pianto.wav"), dtype="float64"); x = x.mean(1) if x.ndim > 1 else x; g = np.gcd(sr, SR); _x.append(resample_poly(x, SR // g, sr // g))
+    y = _x[0][int(a * SR):int(b * SR)].copy(); n = int(.006 * SR); y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n); return y
+def crying():
+    """Lidia's performance for the opening, cut to the frame: three gasps, one long wail, and nothing."""
+    o = np.zeros(int(CUT * SR)); g, w = _tears(.47, 1.36), _tears(2.86, 5.59); o[:len(g)] += g * 1.9; o[-len(w):] += w; return norm(o)
+def sniff(): return norm(_tears(6.0, 6.78))
 def events():
     E = []; e = lambda t, x, db, pan=0., space="car", wet=1.: E.append((t, x, db, pan, space, wet))
-    for t, g in ((.85, -9), (1.75, -8), (2.62, -7)): e(t, lighter(), g, .05)
-    e(3.62, match(), -9, .1); e(6.05, crackle(1.15), -17, -.05); e(6.02, breath_(1.0, False, 1.15), -29); e(7.40, filt(ns(.22) * env(.22, .02, .15), "band", [300, 2600]) * .5, -22, .15); e(7.95, breath_(1.05, True, 1.1), -22)
-    e(9.22, leather(.7, 260), -28, -.3); e(10.02, crackle(.7), -23, -.25); e(11.02, breath_(.55, True, 1.15), -26, -.25); e(13.45, leather(.5, 330), -29, .3); e(15.38, clasp(False), -25, .0); e(15.52, leather(.4, 240), -30, -.2)
+    e(0., crying(), 1.5, -.04, "car", .22); e(5.88, sniff(), -21, -.05)                          # an audition: the grief stops with the breath of a switch
+    e(6.20, match(), -9, .1); e(8.05, crackle(1.15), -17, -.05); e(8.02, breath_(1.0, False, 1.15), -29); e(9.40, filt(ns(.22) * env(.22, .02, .15), "band", [300, 2600]) * .5, -22, .15); e(9.52, breath_(.52, True, 1.15), -20)
+    e(11.02, breath_(.42, True, 1.15), -27, -.25); e(11.10, leather(.6, 260), -29, -.3); e(12.10, leather(.4, 330), -31, .3); e(15.10, clasp(False), -25, .0); e(15.28, leather(.4, 240), -30, -.2)
     e(22.12, clasp(True), -14, .05); e(22.35, leather(.5, 420), -24)
     for t, g in ((22.62, -11), (22.95, -9.5), (23.28, -9)): e(t, note_snap(), g, R.uniform(-.15, .15))
     e(24.12, paper(.62, 1.3, 90), -11); e(24.40, leather(.4, 480), -25)

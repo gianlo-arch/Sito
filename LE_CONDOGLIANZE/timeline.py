@@ -7,9 +7,9 @@ def s(i, a, b, kind, title):
     return Shot(i, round(a * FPS), round(b * FPS), kind, title)
 
 SHOTS = [
- s("S01",   0.00,   4.00, "black", "Nero - tre scatti d'accendino"),
- s("S02",   4.00,   9.00, "3d", "Labbra, sigaretta, fiammifero"),
- s("S03",   9.00,  16.00, "3d", "Profilo a due piani in macchina"),
+ s("S01",   0.00,   6.00, "3d", "L'occhio di Lidia: il provino"),
+ s("S02",   6.00,  11.00, "3d", "Labbra, sigaretta, fiammifero"),
+ s("S03",  11.00,  16.00, "3d", "Profilo a due piani in macchina"),
  s("S04",  16.00,  22.00, "3d", "La macchina sola davanti al cimitero"),
  s("S05",  22.00,  25.00, "3d", "Tre banconote"),
  s("S06",  25.00,  27.00, "title", "Titolo"),
