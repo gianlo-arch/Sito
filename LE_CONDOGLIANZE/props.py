@@ -1,0 +1,121 @@
+"""Hand props: handbag, banknotes, photograph, cigarette, match, coffin, handkerchief, newspaper."""
+import numpy as np, bpy, math
+import materials as mt
+from materials import G, srgb
+from surfaces import Surf, grid_faces
+from automobile import rbox, tube
+from wardrobe import lathe
+from config import TEXTURES
+from grooming import smoothstep as ss
+
+def group(name, objs):
+    r = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(r)
+    for o in objs: o.parent = r
+    return r
+
+# ------------------------------------------------------------------ printed matter
+def banknote_texture():
+    """An invented ten-thousand-lire engraving: guilloches, an architectural vignette, no real portrait."""
+    f = TEXTURES / "banconota.png"
+    if f.exists(): return f
+    from PIL import Image, ImageDraw, ImageFont; W, Hh = 2048, 992; y, x = np.mgrid[0:Hh, 0:W].astype(float); base = np.ones((Hh, W, 3)) * [226, 210, 178]; ink, ink2 = np.array([98, 52, 38.]), np.array([62, 88, 74.]); a = np.zeros((Hh, W)); b = np.zeros((Hh, W))
+    line = lambda d, w: np.clip(1.4 - np.abs(d) / w, 0, 1); cx, cy = W * .73, Hh * .5; r, t = np.hypot(x - cx, y - cy), np.arctan2(y - cy, x - cx)
+    for k in range(9): a = np.maximum(a, .75 * line(((r - 150 - 26 * k) + 34 * np.sin(12 * t + k * .7)), 1.6) * (r < 440))
+    for k in range(26): yy = 60 + k * 35; b = np.maximum(b, .42 * line(y - yy - 13 * np.sin(x / 38 + k) - 8 * np.sin(x / 91 - k * 1.3), 1.3))
+    a = np.maximum(a, ((np.minimum.reduce([x, y, W - x, Hh - y]) > 28) & (np.minimum.reduce([x, y, W - x, Hh - y]) < 40)) * 1.); edge = np.minimum.reduce([x, y, W - x, Hh - y]); a = np.maximum(a, (np.abs(edge - 62) < 16) * (.5 + .5 * np.sin((x + y) / 5)) * .9)
+    img = base * (1 - b[..., None] * .8) + ink2 * b[..., None] * .8; wash = np.exp(-((x - W * .30) / 420) ** 2 - ((y - cy) / 330) ** 2)[..., None]; img = img * (1 - .45 * wash) + np.array([196, 132, 96.]) * .45 * wash; img = img * (1 - a[..., None]) + ink * a[..., None]
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); F = lambda s, bold=True: ImageFont.truetype("/usr/share/fonts/opentype/didot/GFSDidotBold.otf" if bold else "/usr/share/fonts/opentype/didot/GFSDidot.otf", s); c = tuple(ink.astype(int))
+    for i in range(7):                                                    # engraved arcade as vignette
+        x0 = 1310 + i * 54; d.rectangle((x0, 360, x0 + 34, 640), outline=c, width=4); d.arc((x0, 340, x0 + 34, 380), 180, 360, fill=c, width=4); [d.line((x0 + 4, q, x0 + 30, q), fill=c, width=1) for q in range(372, 636, 7)]
+    d.line((1290, 650, 1710, 650), fill=c, width=8); d.line((1290, 326, 1710, 326), fill=c, width=8)
+    d.text((150, 110), "LIRE", font=F(120), fill=c); d.text((150, 235), "DIECIMILA", font=F(150), fill=c); d.text((150, 700), "10000", font=F(190), fill=c); d.text((1560, 780), "10000", font=F(110), fill=c); d.text((880, 120), "PAGABILI A VISTA AL PORTATORE", font=F(38, False), fill=c); d.text((880, 860), "K 041974 R", font=F(52, False), fill=(150, 30, 24)); d.text((160, 440), "K 041974 R", font=F(52, False), fill=(150, 30, 24))
+    arr = np.asarray(im).astype(float); n = np.random.default_rng(0).normal(0, 4, (Hh, W, 1)); fold = (np.exp(-((x - W / 2) / 5) ** 2) * 26 + np.exp(-((y - Hh / 2) / 4) ** 2) * 14)[..., None]; Image.fromarray(np.clip(arr + n - fold, 0, 255).astype(np.uint8)).save(f); return f
+
+def paper(name, img, back="e9e0cc", rough=.75, gloss=0., bend=.0):
+    g = G(name)
+    if not g.fresh: return g.m
+    uv = g.new("ShaderNodeUVMap", 0, {"uv_map": "UVMap"}); t = g.img(img, uv, nc=False, interp="Linear").outputs[0]; bf = g.new("ShaderNodeNewGeometry", None).outputs["Backfacing"]; p = g.new("ShaderNodeTexCoord", 2)
+    c = g.mix(bf, t, srgb(back)); cr = g.noise(p, 9, 4, .6, .6); return g.done(g.bsdf(Base_Color=c, Roughness=rough, Coat_Weight=g.math("MULTIPLY", gloss, g.math("SUBTRACT", 1.0, bf)), Coat_Roughness=.12, Normal=g.bump(cr, .25, .0015)))
+
+def sheet(name, w, h, mat, shape=None, n=33, m=17, uv=(0, 0, 1, 1), solid=0.):
+    """Flat paper in XY facing +Z; shape(x, y)->z displaces it."""
+    x, y = np.meshgrid(np.linspace(-w / 2, w / 2, n), np.linspace(-h / 2, h / 2, m), indexing="ij"); z = shape(x, y) if shape else 0 * x; o = Surf(np.stack([x, y, z], -1).reshape(-1, 3), [f[::-1] for f in grid_faces(n, m)][::1]).build(name, None, mat, 0)
+    me = o.data; l = me.uv_layers.new(name="UVMap"); co = np.array([me.vertices[k.vertex_index].co for k in me.loops]); q = np.c_[uv[0] + (co[:, 0] / w + .5) * (uv[2] - uv[0]), uv[1] + (co[:, 1] / h + .5) * (uv[3] - uv[1])]; l.data.foreach_set("uv", q.astype(np.float32).ravel())
+    if me.polygons[0].normal.z < 0: me.flip_normals()
+    if solid: m_ = o.modifiers.new("s", "SOLIDIFY"); m_.thickness = solid
+    return o
+
+def banknote(name, seed=0, curl=.010):
+    r = np.random.default_rng(seed); k = r.uniform(.6, 1.4, 3); W, Hh = .158, .0765
+    return sheet(name, W, Hh, paper("LC.lira", banknote_texture(), "d8c39c", .82), lambda x, y: curl * k[0] * (x / W * 2) ** 2 + .0020 * k[1] * np.abs(x / W * 2) ** .8 * -1 + .0012 * np.sin(y * 90 * k[2] + x * 30), 49, 21)
+
+PHOTO_W, PHOTO_H = .128, .092                                             # the whole print; deckled white border
+CUT = .575                                                                  # Vittorio cut himself this fraction of the print
+def photo(name, cropped=False, curl=.004):
+    f = TEXTURES / "fotografia.png"; m = paper("LC.photo", f, "efe6d2", .42, .75)
+    if cropped:
+        w = PHOTO_W * CUT; o = sheet(name, w, PHOTO_H, m, lambda x, y: curl * ((x + w / 2) / w) ** 2 * .6 + .0008 * np.sin(y * 60), 25, 25, (0, 0, CUT, 1), .0003); me = o.data
+        for v in me.vertices:                                             # scissors, not a guillotine
+            if v.co.x > w / 2 - 1e-5: v.co.x += .0010 * math.sin(v.co.y * 70) + .0005 * math.sin(v.co.y * 190 + 1) - .0006
+        return o
+    return sheet(name, PHOTO_W, PHOTO_H, m, lambda x, y: curl * (x / PHOTO_W * 2) ** 2 + .0010 * np.sin(y * 50 + x * 20), 33, 25, solid=.0003)
+
+# ------------------------------------------------------------------ smoking
+def cigarette(name, L=.083, lip=True, burn=0.):
+    """Along +Y: filter at the origin, ember at +L."""
+    pa = mt.simple("CIG.paper", "ece6d8", .8); fl = mt.simple("CIG.cork", "b77a3d", .75); g = G("CIG.ash")
+    if g.fresh: p = g.new("ShaderNodeTexCoord", 3); n = g.noise(p, 700, 4, .7); g.done(g.bsdf(Base_Color=g.mix(n, srgb("4a4541"), srgb("a39d95")), Roughness=.95, Emission_Color=(1, .16, .02, 1), Emission_Strength=g.math("MULTIPLY", g.step(n, .45, .62), 6.0)))
+    r = .0040; T = lambda nme, a, b, m: tube(nme, [(0, y, 0) for y in np.linspace(a, b, 6)], r, m, 28); o = [T(name + ".f", 0, .020, fl), T(name + ".p", .0201, L - .001, pa), tube(name + ".band", [(0, .0202, 0), (0, .0212, 0)], .00405, mt.metal("CIG.gold", "c9a04a", .3), 28)]
+    e = tube(name + ".e", [(0, L - .0012, 0), (0, L + .0008, 0), (0, L + .0022, 0)], [.0040, .0038, .0026], g.m, 28); o.append(e); return group(name, o)
+
+def match(name, lit=True):
+    """Along +Z from the fingers; the head is at the origin."""
+    w = mt.simple("MATCH.wood", "c99f63", .8); ch = mt.simple("MATCH.char", "120c09", .9); o = [rbox(name + ".s", (0, 0, -.022), (.0021, .0021, .040), .0004, w, 4, sub=0), rbox(name + ".c", (0, 0, -.004), (.0022, .0022, .010), .0004, ch, 4, sub=0)]
+    h = lathe(name + ".h", [(.0002, -.0022), (.0014, -.0012), (.0017, .0004), (.0012, .002), (.0002, .0027)], ch, 16); o.append(h); return group(name, o)
+
+def flame_mat():
+    g = G("MATCH.flame")
+    if not g.fresh: return g.m
+    p = g.new("ShaderNodeTexCoord", 3); z = g.new("ShaderNodeSeparateXYZ", None, Vector=p).outputs[2]; k = g.math("DIVIDE", z, .026); lw = g.new("ShaderNodeLayerWeight", 1, Blend=.5)
+    c = g.ramp(k, [(0.0, (.04, .10, .55)), (.16, (.9, .30, .05)), (.40, (1, .62, .22)), (.75, (1, .50, .12)), (1, (.95, .22, .03))]); st = g.math("MULTIPLY", g.ramp(k, [(0, (.10,)), (.25, (.55,)), (.5, (1,)), (.85, (.65,)), (1, (.05,))]), 34.0); a = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.math("POWER", lw, 1.4)), g.ramp(k, [(0, (.25,)), (.3, (.8,)), (.9, (.75,)), (1, (.0,))]))
+    return g.done(g.new("ShaderNodeMixShader", 0, i0=a, i1=g.new("ShaderNodeBsdfTransparent", 0), i2=g.new("ShaderNodeEmission", 0, Color=c, Strength=st)))
+
+def flame(name):
+    t = np.linspace(0, 1, 18); r = .0052 * np.sin(np.pi * np.clip(t, 0, 1) ** .62) ** .9 * (1 - .25 * t) + .0001; o = lathe(name, np.c_[r, t * .026 - .001], flame_mat(), 24); o.visible_shadow = False; return o
+
+# ------------------------------------------------------------------ handbag
+def handbag(name, inner_view=False, size=(.27, .105, .185)):
+    """Structured black box bag. Opening at z = height, inside is lined in burgundy moire."""
+    W, D, Hh = size; L = mt.leather("LC.bag", "0d0b0b", .34, 1.3, .7, coat=.5); I = mt.cloth("LC.baglin", "5a1a20", "3a0f14", rough=.42, sheen=.5, folds=.6, weave=700); GO = mt.metal("LC.brass", "c8a04e", .14); n = 72; a = np.linspace(0, 2 * np.pi, n, endpoint=False); f = lambda v, e: np.sign(v) * np.abs(v) ** e; x, y = f(np.cos(a), .30), f(np.sin(a), .42); o = []
+    prof = [(0, .55, .55), (.0, .97, .94), (.006, 1.0, 1.0), (.3, 1.03, 1.10), (.6, 1.02, 1.06), (.92, 1.0, .92), (1.0, 1.0, .88)]; rows = [np.stack([x * W / 2 * kx, y * D / 2 * ky, np.full(n, z * Hh)], 1) for z, kx, ky in prof]; o.append(Surf(np.concatenate(rows), grid_faces(len(prof), n, close=True)).build(name + ".out", None, L, 1))
+    rows = [np.stack([x * W / 2 * kx * .965, y * D / 2 * ky * .93, np.full(n, max(z * Hh, .004))], 1) for z, kx, ky in [(0, .01, .01)] + prof[1:]]; o.append(Surf(np.concatenate(rows), [q[::-1] for q in grid_faces(len(prof), n, close=True)]).build(name + ".in", None, I, 1))
+    ring = np.stack([x * W / 2 * .985, y * D / 2 * .86, np.full(n, Hh)], 1); o.append(tube(name + ".frame", ring, .0042, GO, 12, True))
+    for s_ in (1, -1): b = lathe(f"{name}.clasp{s_}", [(.0002, .009), (.005, .008), (.0072, .004), (.006, 0), (.003, -.003)], GO, 20); b.location = (s_ * .008, s_ * D * .40, Hh + .004); o.append(b)
+    t = np.linspace(0, np.pi, 30); hd = np.stack([W * .33 * np.cos(t), np.full(30, D * .42), Hh + .115 * np.sin(t) ** .8], 1); h = tube(name + ".handle", hd, .0062, L, 12); o.append(h)
+    return group(name, o)
+
+# ------------------------------------------------------------------ coffin, cloth and paper
+def coffin(name):
+    """Walnut, tapered, with a carved lid, nickel handles and a spray of flowers."""
+    from automobile import wood; WD = wood("LC.walnut"); NK = mt.metal("LC.nickel", "b9b3a4", .2); o = []; L = 2.02
+    y = np.linspace(-L / 2, L / 2, 25); w = np.interp((y + L / 2) / L, [0, .30, 1], [.25, .335, .215]); secs = [(.0, .86), (.02, .90), (.30, 1.0), (.315, 1.06), (.335, 1.06), (.345, 1.0), (.42, .80), (.445, .60), (.455, .02)]
+    for sg in (1, -1):
+        P = np.concatenate([np.stack([sg * w * k, y * (1 + .015 * (k - 1)), np.full(25, z)], 1) for z, k in secs]); F = grid_faces(len(secs), 25); o.append(Surf(P, F if sg < 0 else [f[::-1] for f in F]).build(f"{name}.s{sg}", None, WD, 1))
+    for e in (0, 24):
+        P = np.array([[sg * w[e] * k, y[e] * (1 + .015 * (k - 1)), z] for z, k in secs for sg in (1, -1)]); F = [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(len(secs) - 1)]; o.append(Surf(P, F if e else [f[::-1] for f in F]).build(f"{name}.e{e}", None, WD, 0))
+    for sg in (1, -1):
+        for yy in (-.62, 0, .62): ww = np.interp(yy, y, w); o.append(tube(f"{name}.h{sg}{yy}", [(sg * (ww + .01), yy - .09, .22), (sg * (ww + .05), yy - .075, .20), (sg * (ww + .05), yy + .075, .20), (sg * (ww + .01), yy + .09, .22)], .009, NK, 10))
+    r = np.random.default_rng(3); pet = mt.simple("LC.petal", "efe6d6", .7); red = mt.simple("LC.petalr", "9b1a1c", .65); lf = mt.simple("LC.leafy", "26371a", .6)
+    P, F, k = {0: [], 1: [], 2: []}, {0: [], 1: [], 2: []}, None                       # carnations: crumpled petal discs
+    for i in range(95):
+        c = np.array([r.normal(0, .105), r.normal(.1, .33), .47 + .10 * r.random()]); c[2] -= .5 * abs(c[0]) ** 1.3; m = 0 if r.random() < .72 else 1; q = np.linspace(0, 2 * np.pi, 14, endpoint=False)
+        for l in range(5): rr = .034 * (1 - .15 * l); up = .006 + .007 * l; V = np.concatenate([[c + [0, 0, up]], c + np.stack([rr * np.cos(q + l) * (1 + .12 * np.sin(5 * q)), rr * np.sin(q + l) * (1 + .12 * np.cos(4 * q)), up + .010 * np.sin(7 * q + l)], 1)]); b = len(P[m]); P[m] += V.tolist(); F[m] += [[b, b + 1 + j, b + 1 + (j + 1) % 14] for j in range(14)]
+    for i in range(420): c = np.array([r.normal(0, .15), r.normal(.1, .42), .455]); c[2] -= .6 * abs(c[0]) ** 1.2; d = np.array([r.normal(), r.normal(), .35]); d /= np.linalg.norm(d); s = np.cross(d, [0, 0, 1.]) * .010; b = len(P[2]); P[2] += [(c - s * .3).tolist(), (c + d * .05 - s).tolist(), (c + d * .11).tolist(), (c + d * .05 + s).tolist()]; F[2].append([b, b + 1, b + 2, b + 3])
+    for m, mat in ((0, pet), (1, red), (2, lf)): o.append(Surf(np.array(P[m]), F[m]).build(f"{name}.fl{m}", None, mat, 0))
+    return group(name, o)
+
+def handkerchief(name, seed=0, open_=1.0):
+    """White cotton gathered in a fist, corners falling."""
+    n = 60; u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij"); r = np.maximum(np.abs(u), np.abs(v)); a = np.arctan2(v, u); q = r * .15 * open_
+    rad = .012 + .060 * ss(.15, 1, r) * (1 + .35 * np.cos(4 * a)) * open_; ruf = .010 * np.sin(9 * a + 2) * ss(.2, .9, r) + .006 * np.sin(17 * a) * ss(.4, 1, r); z = .018 - .125 * r ** 1.25 * (1 + .18 * np.cos(4 * a + .6)); P = np.stack([(rad + ruf) * np.cos(a), (rad + ruf) * np.sin(a) * .8, z], -1).reshape(-1, 3)
+    return Surf(P, grid_faces(n, n)).build(name, None, mt.cloth("LC.cotton", "efece4", "dcd8cd", rough=.85, sheen=.3, folds=.4, weave=1300), 1, .0006)

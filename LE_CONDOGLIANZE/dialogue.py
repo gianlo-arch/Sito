@@ -22,7 +22,8 @@ VOICE = {
  "LIDIA":   dict(model="paola-medium", f0=0.98, rng=1.12, tract=0.985, breath=0.22, base=1.16, noise=0.75),
  "ALBERTO": dict(model="miro-high",    f0=0.95, rng=0.70, tract=0.975, breath=0.30, base=1.06, noise=0.50),
 }
-TAKES = 6
+import os
+TAKES = int(os.environ.get("LC_TAKES", 6))
 # light Tuscan colouring for Bianca: intervocalic soft c -> sh ("riscevono")
 TUSCAN = [("itʃˈe", "iʃˈe"), ("ɪtʃˈe", "ɪʃˈe"), ("atʃˈe", "aʃˈe"), ("itʃˈɛ", "iʃˈɛ")]
 
@@ -108,7 +109,7 @@ def transcribe(x):
     s = _rec.create_stream(); y = resample_poly(np.pad(x, (9600, 9600)), 1, 3).astype(np.float32)
     s.accept_waveform(16000, y); _rec.decode_stream(s); return s.result.text
 
-NUM = {"10.000": "diecimila", "20.000": "ventimila", "15.000": "quindicimila", "15": "quindici", "26": "ventisei"}
+NUM = {"30.000": "trentamila", "50": "cinquanta", "23": "ventitre", "10.000": "diecimila", "20.000": "ventimila", "15.000": "quindicimila", "15": "quindici", "26": "ventisei"}
 def norm(s):
     for a, b in NUM.items(): s = s.replace(a, b)
     s = unicodedata.normalize("NFD", s.lower()); s = "".join(c for c in s if not unicodedata.combining(c))
