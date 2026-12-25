@@ -387,8 +387,13 @@ def s13c(st):
     """A stocking seam, straightened with great concentration at somebody else's tragedy."""
     p = spot("CALZA"); A = {}
     def pose(t):
-        r = A["r"]; P = Pose(pos=p.copy(), yaw=-90.); P.shift = np.array([.03, .05, -.10]); P.spine = (50, 6, -8); P.pelvis = (27, 0, 0); feet(r, P, .08, 6, (-.02, .30)); R = rz(-90); k = ease(t, 66.35, 67.35); s = .5 * (1 - math.cos(2 * math.pi * min(1, max(0, (t - 67.3) / .8)))); ankle = P.foot["R"]["p"]; knee = p + R @ np.array([-.09, -.36, .47]); leg = lerp(ankle + [0, 0, .10], knee, k * .86 + .04 * s); out = R @ nz([-.85, .35, .1]); P.foot["R"]["pitch"] = 10; P.foot["R"]["p"] = ankle + [0, 0, .02]
-        P.hand["R"] = dict(p=leg + out * .012, f=nz(np.array([0, 0, -.95]) + R @ np.array([.12, -.38, 0])), n=-out, pole=(-.7, .7, .3), grip=(.085, .005, 0)); P.hand["L"] = dict(p=p + R @ np.array([.065, -.325, .53]), f=nz(R @ np.array([-.4, -.35, -.8])), n=R @ nz([-.3, .9, -.3]), pole=(.8, .5, -.4)); P.fingers = dict(L="relax", R=blend_hand("pinch", "relax", .45)); return P
+        r = A["r"]; P = Pose(pos=p.copy(), yaw=-90.); P.shift = np.array([.03, .05, -.10]); P.spine = (52, 6, -6); P.pelvis = (30, 0, 0); feet(r, P, .08, 6, (-.02, .30)); P.foot["R"]["pitch"] = 10; P.foot["R"]["p"] = P.foot["R"]["p"] + [0, 0, .02]
+        R = rz(-90); w = lambda v: R @ np.asarray(v, float) + p; H = r.solve(P)[2]; kn, an = w(H["lowerleg01.R"]), w(H["foot.R"]); ax = nz(an - kn); out = R @ np.array([-1., 0, 0]); out = nz(out - ax * (out @ ax)); back = nz(np.cross(ax, out)); back = back * np.sign(back @ (R @ np.array([0, 1., 0])))
+        u = .42 - .38 * ease(t, 66.30, 67.15) + .05 * ease(t, 67.25, 67.40) - .07 * ease(t, 67.42, 67.60); c = lerp(kn, an, u); rad = .049 + .010 * math.exp(-((u - .28) / .2) ** 2); k = ease(t, 67.66, 67.9)                # both palms smooth the nylon up the calf, a last small tug, then they let go
+        for S, sg in (("R", 1), ("L", -1)):
+            q = c + out * sg * (rad + .023 + .02 * k) - back * .012 + ax * .012 * (sg < 0); P.hand[S] = dict(p=q - ax * .09, f=nz(ax * .86 + back * .40 + out * sg * .17), n=nz(-out * sg + back * .10 + ax * .15), pole=(-sg * .8, .5, .1)); P.fingers[S] = blend_hand("flat", "relax", .30)
+            palm = lambda s_, S=S: w((s_[2][f"finger2-1.{S}"] + s_[2][f"finger5-1.{S}"]) / 2); reach(r, P, S, palm, q, 3)
+        return P
     make_ = make
     def mk(k, **q): a = make_(k, **q); A.setdefault("r", a.rig) if k == "CALZA" else None; return a
     globals()["make"] = mk
