@@ -26,10 +26,13 @@ def cypress(d, x, y, h, col): c = tuple(int(v * 255) for v in col); P = [(x + s 
 def title(f, w=MASTER_W, h=MASTER_H):
     """Four cards on four hits of the riff. No movement: the cut is the animation."""
     k = (f - BY_ID["S06"].start) / FPS; q = 2; W, H = w * q, h * q; im = Image.new("RGB", (W, H), tuple(int(v * 255) for v in BUTTER)); d = ImageDraw.Draw(im)
-    if k < .5: _text(im, (W * .47, H * .60), "LE", int(H * 1.45), VERM)
+    if k < .5: _text(im, (W * .50, H * .50), "LE", int(H * 1.18), VERM)
     elif k < 1.0: _text(im, (W * .50, H * .22), "CONDO", int(H * .70), VERM); _text(im, (W * .50, H * .80), "GLIANZE", int(H * .585), VERM)
     elif k < 1.5: d.rectangle([0, 0, W, H], fill=tuple(int(v * 255) for v in VERM)); d.rectangle([0, int(H * .80), W, H], fill=tuple(int(v * 255) for v in BUTTER)); cypress(d, W * .69, H * .80, H * .66, INK); d.rectangle([int(W * .10), int(H * .52), int(W * .50), int(H * .80)], fill=tuple(int(v * 255) for v in BUTTER)); [d.rectangle([int(W * (.13 + .075 * i)), int(H * .60), int(W * (.17 + .075 * i)), int(H * .80)], fill=tuple(int(v * 255) for v in INK)) for i in range(5)]
-    else: _text(im, (W * .5, H * .235), "LE", int(H * .19), VERM, spacing=H * .03); _text(im, (W * .5, H * .50), "CONDOGLIANZE", int(H * .262), VERM); d.line([(W * .072, H * .74), (W * .928, H * .74)], fill=tuple(int(v * 255) for v in VERM), width=int(H * .008)); cypress(d, W * .905, H * .738, H * .30, INK)
+    else:                                                               # the I of CONDOGLIANZE is the cypress
+        _text(im, (W * .5, H * .235), "LE", int(H * .19), VERM, spacing=H * .03); sz = int(H * .244); fn = ImageFont.truetype("/usr/share/fonts/opentype/didot/GFSDidotBold.otf", sz); L, R = "CONDOGL", "ANZE"; gap = H * .138; wl, wr = fn.getlength(L), fn.getlength(R); x0 = (W - wl - gap - wr) / 2
+        _text(im, (x0 + wl / 2, H * .50), L, sz, VERM); _text(im, (x0 + wl + gap + wr / 2, H * .50), R, sz, VERM); base = H * .586; cypress(d, x0 + wl + gap / 2, base, H * .34, INK)
+        d.line([(W * .072, H * .74), (W * .928, H * .74)], fill=tuple(int(v * 255) for v in VERM), width=int(H * .008))
     return cv2.resize(np.asarray(im, np.float32) / 255., (w, h), interpolation=cv2.INTER_AREA), int(k // .5)
 def finish_print(d, f):
     h, w = d.shape[:2]; d = cp.simulate_film_grain(d.astype(np.float32), f, .012); gx, gy = cp.gate_weave(f); return np.clip(cv2.warpAffine(d.astype(np.float32), np.float32([[1.0015, 0, gx * w - .00075 * w], [0, 1.0015, gy * w - .00075 * h]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), 0, 1)
