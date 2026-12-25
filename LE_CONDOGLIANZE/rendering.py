@@ -66,8 +66,14 @@ def expose(st, frames, out, develop=False, bits=8):
         t = time.time(); S.frame_set(f); tmp = out / f"tmp_{f:05d}.exr"; S.render.filepath = str(tmp); bpy.ops.render.render(write_still=True); tmp.rename(p); print(f"{st.id} {f} {time.time() - t:.1f}s", flush=True)
         if develop: import compositing as cp; ly = cp.read_layers(p, st.meta["cam"]); im = ly["rgb"]; h, w = im.shape[:2]; k = 1 if w >= 1000 else 2; cp.write_png(p.with_suffix(".png"), cp.develop(im, f, smoke=smoke_for(st.meta, f, (h * k, w * k), st.sh.start), layers=ly, size=(w * k, h * k), seed=st.meta["seed"], boil=ba.beat(f), **st.look))
 
+def portable(p, side=2048):
+    """Saves the open scene with every picture inside the file, so that it opens complete on any computer."""
+    for im in [i for i in bpy.data.images if i.source == "FILE"]:
+        if max(im.size) > side: k = side / max(im.size); im.scale(max(1, round(im.size[0] * k)), max(1, round(im.size[1] * k)))
+        im.pack()
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(p).resolve()), compress=True)
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("shot"); a.add_argument("--frames"); a.add_argument("--pct", type=int, default=100); a.add_argument("--spp", type=int, default=SPP); a.add_argument("--threads", type=int, default=0); a.add_argument("--out"); a.add_argument("--develop", action="store_true"); a.add_argument("--gpu", action="store_true"); a.add_argument("--noblur", action="store_true"); a.add_argument("--blend"); a.add_argument("--part", default="0/1"); a.add_argument("--full", action="store_true", help="bake the whole shot even when only some frames are exposed"); a.add_argument("--pass", dest="pas", type=int, default=-1, help="0 = every fourth drawing, 1 = the others"); q = a.parse_args(); sh = BY_ID[q.shot]
     st = stage(q.shot, [int(x) for x in q.frames.split(",")] if q.frames and not q.full else None); print(q.shot, "built", round(st.build_s, 1), "s", flush=True); S = settings(q.pct, max(3, round(q.spp * st.spp)), q.threads, q.gpu, not q.noblur and q.shot in __import__("staging").ONES)            # a pose that is held cannot blur
-    if q.blend: bpy.ops.wm.save_as_mainfile(filepath=str(Path(q.blend).resolve()), compress=True)
+    if q.blend: portable(q.blend)
     i, n = map(int, q.part.split("/")); fr = [int(x) for x in q.frames.split(",")] if q.frames else schedule(q.shot, q.pas)[i::n]; expose(st, fr, q.out or FRAMES / q.shot, q.develop)

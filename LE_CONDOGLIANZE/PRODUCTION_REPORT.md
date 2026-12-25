@@ -32,9 +32,15 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 - Three Cycles processes with two threads each, 4-core Xeon at 2.3 GHz, 16 GB RAM, no GPU.
 - Resumable: every finished exposure is a file; `main.py render` only does what is missing.
 
+## Posters and editable scenes
+- Three posters in `previews/locandina_*.png` (2100 × 3000): the death notice that is also an invoice, the widow's sunglasses, the cut photograph. `final/LE_CONDOGLIANZE_POSTER.png` is the first one until another is chosen (`python poster.py choose NAME`).
+- `main.py blend SHOT…` writes Blender scenes with every texture packed (reduced to 2048 pixels). They hold sets, actors, clothes, light and camera, animated only around the exported frame; the full animation is computed by the code. S03, S12A and S19B were exported; at 111–275 MB each they are not in the repository.
+
 ## Known limitations
 - The drawings are exposed below delivery size and brought to 2048 × 858 by the painting, not by an upscaler.
 - The voices are synthetic. They were checked with speech recognition and level meters; nobody involved in the build could listen to them, so they deserve a human ear.
+- Pacing was reviewed on still frames, strips and measurements, not by watching playback.
+- In S18, while the photograph is turned over, the glove is a flat black silhouette for about half a second.
 - Faces are stylised on purpose; lip movement follows phoneme timing, not a captured performance.
 - The car is inspired by a period Italian saloon and carries no maker's badge. Cemetery and people are invented.
 

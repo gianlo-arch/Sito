@@ -79,6 +79,10 @@ def join(rolls=PRINT, mov=FINAL / "LE_CONDOGLIANZE_MASTER.mov", mp4=FINAL / "LE_
     lst = Path(rolls) / "cut.txt"; lst.write_text("".join(f"file '{(Path(rolls) / (s.id + '.mov')).resolve()}'\n" for s in SHOTS)); mix = AUDIO / "mix.wav"; run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True); srt(); tags = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
     if mov: run("-f", "concat", "-safe", 0, "-i", lst, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "pcm_s24le", "-ar", SR, "-metadata", f"title={TITLE}", "-metadata:s:a:0", "language=ita", mov)
     if mp4: run("-f", "concat", "-safe", 0, "-i", lst, "-i", mix, "-i", FINAL / "LE_CONDOGLIANZE_IT.srt", "-i", FINAL / "LE_CONDOGLIANZE_EN.srt", "-map", "0:v", "-map", "1:a", "-map", "2", "-map", "3", "-c:v", "libx264", "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p", "-profile:v", "high", *tags, "-c:a", "aac", "-b:a", "320k", "-ar", SR, "-c:s", "mov_text", "-metadata:s:s:0", "language=ita", "-metadata:s:s:1", "language=eng", "-metadata:s:a:0", "language=ita", "-disposition:s:0", "0", "-metadata", f"title={TITLE}", "-movflags", "+faststart", mp4)
+def web(out=FINAL / "LE_CONDOGLIANZE_WEB.mp4", rate="6200k"):
+    """The viewing copy: two passes from the master, small enough to send."""
+    import tempfile; t = tempfile.mkdtemp(); V = ["-c:v", "libx264", "-preset", "medium", "-b:v", rate, "-maxrate", "14000k", "-bufsize", "24000k", "-pix_fmt", "yuv420p", "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-passlogfile", f"{t}/x"]; run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True); m = FINAL / "LE_CONDOGLIANZE_MASTER.mov"
+    run("-i", m, "-map", "0:v", *V, "-pass", 1, "-an", "-f", "null", "-"); run("-i", m, "-i", FINAL / "LE_CONDOGLIANZE_IT.srt", "-i", FINAL / "LE_CONDOGLIANZE_EN.srt", "-map", "0:v", "-map", "0:a", "-map", 1, "-map", 2, *V, "-pass", 2, "-c:a", "aac", "-b:a", "256k", "-c:s", "mov_text", "-metadata:s:a:0", "language=ita", "-metadata:s:s:0", "language=ita", "-metadata:s:s:1", "language=eng", "-disposition:s:0", 0, "-metadata", f"title={TITLE}", "-movflags", "+faststart", out)
 def reel(first, last, out, tail=0., crf=21):
     """A stretch of the film, picture and mix, from the first frame of one shot to the last frame of another; `tail` seconds of black let a line finish."""
     L = list(SHOTS); i, j = (next(k for k, s in enumerate(L) if s.id == x) for x in (first, last)); a, b = L[i].start / FPS, L[j].end / FPS + float(tail); lst = PRINT / "reel.txt"; lst.write_text("".join(f"file '{(PRINT / (s.id + '.mov')).resolve()}'\n" for s in L[i:j + 1]))
@@ -87,4 +91,5 @@ if __name__ == "__main__":
     if sys.argv[1] == "print": [roll(s) for s in (sys.argv[2:] or [x.id for x in SHOTS])]
     elif sys.argv[1] == "join": join()
     elif sys.argv[1] == "srt": srt()
+    elif sys.argv[1] == "web": web()
     elif sys.argv[1] == "reel": reel(*sys.argv[2:6])

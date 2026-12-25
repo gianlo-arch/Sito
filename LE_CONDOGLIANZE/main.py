@@ -39,15 +39,16 @@ def render(*ids):
         time.sleep(1.5)
 def print_(*ids): pool([("editing.py", "print", s) for s in (ids or [x.id for x in SHOTS])])
 def join(*_): py("editing.py", "join")
-def poster(*_): pool([("poster.py", w) for w in ("bianca", "lidia", "alberto")]); py("poster.py", "compose")
+def web(*_): py("editing.py", "web")
+def poster(*_): pool([("poster.py", w) for w in ("bianca", "lidia", "alberto")]); pool([("poster.py", w) for w in ("occhiali", "fotografia", "manifesto")]); py("poster.py", "choose", "manifesto")
 def sheets(*_): pool([("character_sheets.py", w) for w in ("bianca", "lidia", "alberto", "vittorio")]); py("character_sheets.py", "assemble")
 def blend(*ids): (ROOT / "project").mkdir(exist_ok=True); pool([("rendering.py", s, "--frames", str((BY.start + BY.end) // 4 * 2), "--pct", "10", "--spp", "4", "--out", FRAMES / "blend", "--blend", ROOT / "project" / f"{s}.blend") for s in (ids or ("S19B",)) for BY in [next(x for x in SHOTS if x.id == s)]])
 def qc(*_): py("quality_control.py")
-STAGES = dict(photo=photo, dialogue=dialogue, sound=sound, render=render, print=print_, join=join, poster=poster, sheets=sheets, blend=blend, qc=qc)
+STAGES = dict(photo=photo, dialogue=dialogue, sound=sound, render=render, print=print_, join=join, web=web, poster=poster, sheets=sheets, blend=blend, qc=qc)
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a: STAGES[a[0]](*a[1:])
     else:
         if not (TEXTURES / "fotografia.png").exists(): photo()
         if not (AUDIO / "dialogue.json").exists(): dialogue()
-        for k in ("sound", "render", "print", "join", "poster", "blend", "qc"): print("==", k, flush=True); STAGES[k]()
+        for k in ("sound", "render", "print", "join", "web", "poster", "blend", "qc"): print("==", k, flush=True); STAGES[k]()

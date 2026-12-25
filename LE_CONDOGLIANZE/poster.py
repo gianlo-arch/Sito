@@ -1,7 +1,8 @@
-"""Theatrical poster, 70 x 100, in the manner of the painted Italian affiches of 1974. Everything in it is staged and rendered for the poster.
+"""Three theatrical posters, 70 x 100, in the manner of the Italian affiches of 1974. Everything in them is staged, drawn and set by code.
 
-    python poster.py bianca | lidia | alberto      expose one element (transparent)
-    python poster.py compose                       paint, set the type, write final/LE_CONDOGLIANZE_POSTER.png
+    python poster.py bianca | lidia | alberto               expose one element (transparent)
+    python poster.py occhiali | fotografia | manifesto      compose one poster into previews/
+    python poster.py choose NAME                            copy the chosen one to final/LE_CONDOGLIANZE_POSTER.png
 """
 import sys, math, warnings; warnings.filterwarnings("ignore")
 import numpy as np, cv2
@@ -28,17 +29,94 @@ def lay(o, who, cx, by, h, shadow=0.):
     if shadow:                                                                     # the same late sun as in the film, thrown towards the right
         S = cv2.warpAffine(a[..., 0], np.float32([[1, -shadow, cx - w / 2 + shadow * h], [0, .16 if shadow > .5 else .55, by - (.16 if shadow > .5 else .55) * h + 5]]), (W, H)); o *= 1 - .52 * cv2.GaussianBlur(S, (0, 0), 3)[..., None] * np.array([.85, .95, 1.])
     o[Y0:Y1, X0:X1] = o[Y0:Y1, X0:X1] * (1 - a[s]) + c[s] * a[s]; return np.pad(a[s][..., 0], ((Y0, H - Y1), (X0, W - X1)))
-def compose():
-    from PIL import Image, ImageDraw; from editing import _text, cypress, BUTTER, VERM, INK; import painting, compositing as cp
-    q = lambda c: tuple(int(v * 255) for v in c); im = Image.new("RGB", (W, H), q(BUTTER)); d = ImageDraw.Draw(im); hz = 2050; STONE = np.array([.80, .70, .52]); SHADE = np.array([.62, .30, .13])
-    d.ellipse([W * .5 - 860, 230, W * .5 + 860, 1950], fill=q(VERM)); d.rectangle([0, hz, W, H], fill=q(STONE)); d.rectangle([0, hz - 250, W, hz], fill=q(STONE * 1.10))
-    for i in range(9): d.rectangle([40 + i * 236, hz - 190, 178 + i * 236, hz], fill=q(SHADE))
-    for x, s in ((150, 1.), (1930, 1.16)): cypress(d, x, hz + 40, 980 * s, INK * .9 + np.array([.0, .05, .01]))
-    d.polygon([(0, hz + 520), (W, hz + 330), (W, hz + 380), (0, hz + 640)], fill=q(STONE * .74)); o = np.asarray(im, np.float32) / 255.; m = lay(o, "bianca", W * .50, hz + 6, 1640)
-    o[hz:hz + 8] = o[hz:hz + 8] * .6; m = np.maximum(m, lay(o, "alberto", W * .845, hz + 215, 560, 1.2)); m = np.maximum(m, lay(o, "lidia", W * .40, hz + 400, 300, .16)); o = painting.paint(np.clip(o, 0, 1).astype(np.float32), 74, skin=None, figure=m.astype(np.float32), relief=1.25)
-    im = Image.fromarray((o * 255).astype(np.uint8)); t = lambda y, s, z, c, **k: _text(im, (W / 2, y), s, z, c, **k); t(120, "«Quanto vuole per piangere?»", 92, INK, font="GFSDidotItalic.otf"); t(2545, "LE", 120, VERM, spacing=34); t(2700, "CONDOGLIANZE", 214, VERM); t(2868, "BIANCA  ·  LIDIA  ·  ALBERTO  e, in fotografia,  VITTORIO", 50, INK, font="GFSDidot.otf"); t(2938, "UNA COMMEDIA NERA ITALIANA IN DUE MINUTI   ·   SETTEMBRE 1974", 38, INK, font="GFSDidot.otf", spacing=2)
-    a = np.asarray(im, np.float32) / 255.; r = np.random.default_rng(4); n = cv2.GaussianBlur(r.normal(size=(H, W)).astype(np.float32), (0, 0), 1.1); a = a * (1 + .035 * n[..., None]) * np.array([1., .985, .955]); y, x = np.mgrid[0:H, 0:W]
-    for c in (W / 2, ): a *= 1 - .05 * np.exp(-((x - c) / 2.2) ** 2)[..., None]
-    for c in (H / 4, H / 2, H * .75): a *= 1 - .05 * np.exp(-((y - c) / 2.2) ** 2)[..., None]                       # folded in eight, like every poster that ever travelled
-    FINAL.mkdir(exist_ok=True); cp.write_png(FINAL / "LE_CONDOGLIANZE_POSTER.png", np.clip(a, 0, 1))
-if __name__ == "__main__": compose() if sys.argv[1] == "compose" else shoot(sys.argv[1])
+DIDOT, ITALIC, BOLD_IT, BOLD = "GFSDidot.otf", "GFSDidotItalic.otf", "GFSDidotBoldItalic.otf", "GFSDidotBold.otf"
+SMALL = "UNA COMMEDIA NERA ITALIANA IN DUE MINUTI"
+rgb = lambda c: tuple(int(round(v * 255)) for v in c)
+font = lambda n, s: __import__("PIL.ImageFont", fromlist=["x"]).truetype(f"/usr/share/fonts/opentype/didot/{n}", int(s))
+def canvas(col):
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), rgb(col)); return im, ImageDraw.Draw(im)
+def arr(im): return np.asarray(im, np.float32) / 255.
+def img(a):
+    from PIL import Image
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
+def mask(points, soft=1.):
+    """Filled outline as an anti-aliased matte."""
+    m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.round(np.asarray(points) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4); return cv2.GaussianBlur(m.astype(np.float32) / 255., (0, 0), soft)[..., None]
+def over(o, m, c): return o * (1 - m) + np.asarray(c, np.float32) * m
+def squircle(cx, cy, a, b, n=3.4, lean=0.):
+    t = np.linspace(0, 2 * np.pi, 400, endpoint=False); x = np.sign(np.cos(t)) * np.abs(np.cos(t)) ** (2 / n) * a; y = np.sign(np.sin(t)) * np.abs(np.sin(t)) ** (2 / n) * b; return np.c_[cx + x * (1 - .10 * y / b), cy + y + lean * x]
+def bez(*segs):
+    """Closed outline from cubic segments that share their end points."""
+    t = np.linspace(0, 1, 40)[:, None]; return np.vstack([(1 - t) ** 3 * np.array(a, float) + 3 * (1 - t) ** 2 * t * np.array(b, float) + 3 * (1 - t) * t ** 2 * np.array(c, float) + t ** 3 * np.array(d, float) for a, b, c, d in segs])
+def film_title(im, cx, y, size, col, tree):
+    """The title as in the film: a cypress stands in for the I."""
+    from PIL import ImageDraw; from editing import cypress
+    F = font(BOLD, size); d = ImageDraw.Draw(im); a, b = "CONDOGL", "ANZE"; g = size * .36; wa, wb = F.getlength(a), F.getlength(b); x = cx - (wa + g + wb) / 2
+    d.text((x, y), a, font=F, fill=rgb(col), anchor="ls"); d.text((x + wa + g, y), b, font=F, fill=rgb(col), anchor="ls"); cypress(d, x + wa + g * .47, y + size * .03, size * 1.12, tree)
+def paper(a, seed=4, fold=True):
+    r = np.random.default_rng(seed); n = cv2.GaussianBlur(r.normal(size=(H, W)).astype(np.float32), (0, 0), 1.1); a = a * (1 + .03 * n[..., None]) * np.array([1., .99, .965], np.float32); y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    if fold:
+        for q, c in ((x, W / 2), (y, H / 4), (y, H / 2), (y, H * .75)): a *= 1 - .045 * np.exp(-((q - c) / 2.2) ** 2)[..., None]                  # folded in eight, like every poster that ever travelled
+    return np.clip(a, 0, 1)
+def save(name, a):
+    import compositing as cp
+    PREVIEWS.mkdir(exist_ok=True); cp.write_png(PREVIEWS / f"locandina_{name}.png", np.clip(a, 0, 1))
+
+def occhiali():
+    """A face without a face: the widow's lenses, and what she sees in them."""
+    from editing import cypress, BUTTER, VERM, INK; import painting; from PIL import ImageDraw
+    BL = np.array([.055, .045, .055]); STONE = np.array([.80, .70, .52]); SHADE = np.array([.50, .25, .11]); cy, dx = 1010, 478; gy = 1195
+    im, d = canvas((.66, .76, .77)); d.rectangle([0, 760, W, gy], fill=rgb(STONE * 1.10)); d.rectangle([0, 742, W, 760], fill=rgb(STONE * .8))                          # the cemetery, as the glass shows it
+    for i in range(-1, 13): d.rectangle([30 + i * 176, 850, 128 + i * 176, gy], fill=rgb(SHADE)); d.polygon([(30 + i * 176, 850), (52 + i * 176, 868), (52 + i * 176, gy), (30 + i * 176, gy)], fill=rgb(STONE * .9))
+    d.rectangle([0, gy, W, H], fill=rgb(STONE * .97)); cypress(d, 1800, gy + 24, 520, np.array([.06, .12, .07])); cypress(d, 330, gy + 10, 380, np.array([.07, .14, .08])); d.polygon([(0, 1330), (W, 1236), (W, 1262), (0, 1400)], fill=rgb(STONE * .76)); s = arr(im).copy()
+    m = lay(s, "lidia", W / 2 - dx + 4, 1322, 196, .16); m = np.maximum(m, lay(s, "alberto", W / 2 + dx + 20, 1290, 400, 1.2)); s = painting.paint(s, 61, figure=m, relief=1.1); y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    s = s * np.array([.80, .77, .70], np.float32) * (1 - .52 * np.clip((1010 - y) / 380, 0, 1) ** 1.2)[..., None]; band = np.exp(-(((x + y * .62) % 957 - 480) / 60) ** 2) * .10; s = s + band[..., None]
+    o = np.ones((H, W, 3), np.float32) * np.asarray(BUTTER, np.float32); out, inn = [np.max([mask(squircle(W / 2 + k * dx, cy, 452 + e, 398 + e, lean=.03 * k)) for k in (-1, 1)], 0) for e in (0, -66)]
+    br = mask(bez(((W / 2 - 90, cy - 150), (W / 2 - 40, cy - 250), (W / 2 + 40, cy - 250), (W / 2 + 90, cy - 150)), ((W / 2 + 90, cy - 78), (W / 2 + 40, cy - 176), (W / 2 - 40, cy - 176), (W / 2 - 90, cy - 78)))); arm = np.maximum(mask([(0, cy - 262), (175, cy - 240), (175, cy - 132), (0, cy - 160)]), mask([(W, cy - 262), (W - 175, cy - 240), (W - 175, cy - 132), (W, cy - 160)])); fr = np.maximum(np.maximum(out, br), arm)
+    soft = cv2.GaussianBlur(fr[..., 0], (0, 0), 26); o *= 1 - .20 * np.roll(np.roll(soft, 34, 0), 22, 1)[..., None] * np.array([.7, .9, 1.], np.float32); gl = cv2.GaussianBlur(fr[..., 0], (0, 0), 11); lit = np.clip(np.gradient(gl, axis=0) * .75 + np.gradient(gl, axis=1) * .65, 0, None); o = over(o, fr, BL); o += (lit * fr[..., 0] * 9.)[..., None] * np.array([.75, .80, .90], np.float32); o = over(o, inn, s)
+    lx, ly = W / 2, 1800; up = bez(((lx - 250, ly), (lx - 150, ly - 70), (lx - 74, ly - 104), (lx - 40, ly - 98)), ((lx - 40, ly - 98), (lx - 18, ly - 94), (lx - 8, ly - 74), (lx, ly - 74)), ((lx, ly - 74), (lx + 8, ly - 74), (lx + 18, ly - 94), (lx + 40, ly - 98)), ((lx + 40, ly - 98), (lx + 74, ly - 104), (lx + 150, ly - 70), (lx + 250, ly)), ((lx + 250, ly), (lx + 120, ly + 10), (lx + 40, ly - 6), (lx, ly + 4)), ((lx, ly + 4), (lx - 40, ly - 6), (lx - 120, ly + 10), (lx - 250, ly)))
+    lo = bez(((lx - 236, ly + 8), (lx - 120, ly + 18), (lx - 40, ly + 6), (lx, ly + 14)), ((lx, ly + 14), (lx + 40, ly + 6), (lx + 120, ly + 18), (lx + 236, ly + 8)), ((lx + 236, ly + 8), (lx + 160, ly + 96), (lx + 76, ly + 122), (lx, ly + 122)), ((lx, ly + 122), (lx - 76, ly + 122), (lx - 160, ly + 96), (lx - 236, ly + 8))); mu, ml = mask(up), mask(lo); o = over(o, mu, (.50, .11, .09)); o = over(o, ml, (.68, .17, .13)); o += (ml[..., 0] * np.exp(-((x - lx + 40) / 95) ** 2 - ((y - ly - 52) / 20) ** 2) * .34)[..., None]
+    for k in (-1, 1): c = (W / 2 + k * 905, 1560); p = mask(squircle(*c, 46, 46, 2.)); r = np.hypot(x - c[0] + 14, y - c[1] + 16) / 70; o = over(o, p, 1.); o = o * (1 - p) + p * np.clip(1.02 - .62 * r[..., None] ** 1.7, 0, 1) * np.array([.97, .94, .88], np.float32); o = over(o, mask(squircle(c[0], c[1] - 55, 11, 11, 2.)), (.62, .46, .18))
+    tx, ty = W / 2 - dx - 60, 1556; dr = mask(bez(((tx, ty - 130), (tx + 12, ty - 50), (tx + 60, ty - 8), (tx + 60, ty + 34)), ((tx + 60, ty + 34), (tx + 60, ty + 104), (tx - 60, ty + 104), (tx - 60, ty + 34)), ((tx - 60, ty + 34), (tx - 60, ty - 8), (tx - 12, ty - 50), (tx, ty - 130)))); g = np.clip((y - ty + 100) / 190, 0, 1)
+    o = o * (1 - dr) + dr * (np.array([.36, .52, .56], np.float32) * (1 - g[..., None]) + np.array([.86, .94, .94], np.float32) * g[..., None]); o = over(o, mask(squircle(tx - 20, ty + 14, 11, 26, 2.4)), (1, 1, 1)); fig = np.clip(np.max([fr, mu, ml, dr], 0)[..., 0], 0, 1)
+    o = painting.paint(np.clip(o, 0, 1).astype(np.float32), 74, figure=fig, relief=1.2); im = img(o); d = ImageDraw.Draw(im); a = np.radians(9); C = np.array([tx + 34, ty + 292]); R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]); T = lambda p: [tuple(C + R @ np.array(q, float)) for q in p]                      # the price tag
+    st = bez(((tx + 8, ty + 84), (tx + 6, ty + 130), (tx - 40, ty + 140), T([(0, -92)])[0])); d.line([tuple(p) for p in st], fill=rgb((.30, .20, .14)), width=5, joint="curve"); sh = [(-150, -62), (-92, -122), (92, -122), (150, -62), (150, 92), (-150, 92)]; d.polygon([(p[0] + 12, p[1] + 16) for p in T(sh)], fill=rgb(np.asarray(BUTTER) * .72)); d.polygon(T(sh), fill=rgb((.965, .94, .87))); h0 = T([(0, -92)])[0]; d.ellipse([h0[0] - 13, h0[1] - 13, h0[0] + 13, h0[1] + 13], fill=rgb((.55, .16, .10)))
+    from PIL import Image; q = Image.new("L", (300, 200), 0); dq = ImageDraw.Draw(q); dq.text((150, 62), "LIRE", font=font(DIDOT, 38), fill=255, anchor="mm"); dq.text((150, 122), "50.000", font=font(BOLD, 82), fill=255, anchor="mm"); q = q.rotate(-9, resample=Image.BICUBIC, expand=True); im.paste(Image.new("RGB", q.size, rgb(VERM)), (int(C[0] - q.size[0] / 2), int(C[1] - 12 - q.size[1] / 2)), q)
+    from editing import _text; _text(im, (W / 2, 232), "«Quanto vuole per piangere?»", 104, INK, font=ITALIC); _text(im, (W / 2, 2290), "LE", 132, VERM, spacing=42); film_title(im, W / 2, 2580, 212, VERM, INK); d = ImageDraw.Draw(im); d.line([(175, 2672), (W - 175, 2672)], fill=rgb(VERM), width=6); _text(im, (W / 2, 2790), "BIANCA  ·  LIDIA  ·  ALBERTO", 58, INK, font=DIDOT); _text(im, (W / 2, 2872), SMALL, 40, INK, font=DIDOT, spacing=5); save("occhiali", paper(arr(im)))
+
+def fotografia():
+    """Half a photograph, and a hand that belongs to nobody."""
+    from editing import _text, BUTTER, VERM; from PIL import ImageDraw
+    BG = np.array([.085, .205, .195]); im, d = canvas(BG); import painting; y, x = np.mgrid[0:H, 0:W].astype(np.float32); o = arr(im) * (1.12 - .30 * np.hypot((x - 800) / W, (y - 1000) / H))[..., None]; o = painting.paint(o.astype(np.float32), 19, relief=1.3)
+    p = cv2.imread(str(ROOT / "textures" / "fotografia.png"))[..., ::-1].astype(np.float32) / 255.; hh, ww = p.shape[:2]; k = 1700 / hh; ang = -3.2; ox, oy = 130, 440; cut = .496 * ww; ca, sa = math.cos(math.radians(ang)) * k, math.sin(math.radians(ang)) * k; M = np.float32([[ca, -sa, ox], [sa, ca, oy]]); pic = cv2.warpAffine(p, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    r = np.random.default_rng(3); v = np.linspace(0, hh, 60); e = cut + 9 * np.sin(v / 150 + .6) + 5 * np.sin(v / 47) + np.cumsum(r.normal(0, .5, 60)) + np.where((v > 640) & (v < 700), 7, 0); T = lambda q: np.asarray(q, float) @ M[:, :2].T + M[:, 2]; edge = T(np.c_[e, v]); poly = np.vstack([T([(0, 0)]), edge, T([(0, hh)])]); m = mask(poly); lip = mask(np.vstack([T([(0, 0)]), edge + [7, 1], T([(0, hh)])]))
+    sh = cv2.GaussianBlur(m[..., 0], (0, 0), 30); o *= 1 - .62 * np.roll(np.roll(sh, 46, 0), 34, 1)[..., None]; o = over(o, lip, (.97, .95, .90)); o = o * (1 - m) + np.clip(pic * np.array([1.05, 1.0, .95], np.float32), 0, 1) * m
+    c = T([(303 / 978 * ww, 296 / 700 * hh)])[0]; im = img(o); q = ImageDraw.Draw(im); t = np.linspace(-.5, 2 * np.pi + .25, 160); rad = 1 + .05 * np.sin(2 * t + 1) + .018 * t; P = np.c_[c[0] + 150 * rad * np.cos(t), c[1] + 168 * rad * np.sin(t)]                                                             # a grease pencil, as on a contact sheet
+    for (a, b), w in zip(zip(P, P[1:]), 15 + 4 * np.sin(np.linspace(0, 9, 159))): q.line([tuple(a), tuple(b)], fill=rgb(VERM), width=int(w)); q.ellipse([b[0] - w / 2, b[1] - w / 2, b[0] + w / 2, b[1] + w / 2], fill=rgb(VERM))
+    x0 = 1748; _text(im, (x0, 1010), "Di chi", 158, BUTTER, font=ITALIC); _text(im, (x0, 1190), "è la", 158, BUTTER, font=ITALIC); _text(im, (x0, 1370), "mano?", 158, BUTTER, font=ITALIC)
+    _text(im, (W / 2, 210), "Lui è morto. Nella fotografia, invece, è molto allegro.", 68, BUTTER, font=ITALIC); _text(im, (W / 2, 2440), "LE", 132, VERM, spacing=40); film_title(im, W / 2, 2725, 212, VERM, np.asarray(BUTTER)); _text(im, (W / 2, 2864), SMALL, 44, BUTTER, font=DIDOT, spacing=6); save("fotografia", paper(arr(im)))
+
+def manifesto():
+    """The black-bordered notice every Italian town pastes on its walls, except that this one is an invoice."""
+    from editing import _text, VERM, INK; from PIL import Image, ImageDraw; import painting
+    STONE = np.array([.78, .69, .52]); im, d = canvas(STONE); r = np.random.default_rng(8); gy = 2560
+    for j, y0 in enumerate(range(-120, gy, 380)):
+        for i in range(-1, 4): x0 = i * 820 + (j % 2) * 410; d.rectangle([x0, y0, x0 + 812, y0 + 372], fill=rgb(np.clip(STONE * r.uniform(.94, 1.06), 0, 1))); d.rectangle([x0 + 812, y0, x0 + 820, y0 + 380], fill=rgb(STONE * .66)); d.rectangle([x0, y0 + 372, x0 + 820, y0 + 380], fill=rgb(STONE * .66))
+    d.rectangle([0, gy, W, H], fill=rgb(STONE * 1.07)); d.rectangle([0, gy - 6, W, gy + 10], fill=rgb(STONE * .52)); o = arr(im).copy(); m = lay(o, "lidia", W * .50, 2905, 430, .16); o = painting.paint(np.clip(o, 0, 1).astype(np.float32), 47, figure=m, relief=1.35)
+    w, h = 1660, 2270; P = Image.new("RGB", (w, h), rgb((.945, .925, .87))); d = ImageDraw.Draw(P); IK = (.075, .065, .07); d.rectangle([34, 34, w - 35, h - 35], outline=rgb(IK), width=54); d.rectangle([108, 108, w - 109, h - 109], outline=rgb(IK), width=6); c = w / 2; t = lambda y, s, z, f=DIDOT, col=IK, **k: _text(P, (c, y), s, z, col, font=f, **k)
+    from editing import cypress; cypress(d, c, 330, 168, np.array(IK)); t(410, "È mancato all'affetto dei suoi cari", 66, ITALIC); t(560, "VITTORIO", 196, BOLD, spacing=14); t(696, "di anni 58", 60, ITALIC); d.line([(c - 150, 770), (c + 150, 770)], fill=rgb(IK), width=4); t(850, "Ne danno il triste annuncio, dietro compenso:", 62, ITALIC)
+    y = 980
+    for a, b, z in (("Lidia, che lo adorava", "L. 30.000", 64), ("supplemento svenimento", "L. 20.000", 64), ("Alberto, amico di famiglia", "gratis", 64)):
+        F = font(DIDOT, z); d.text((190, y), a, font=F, fill=rgb(IK), anchor="ls"); d.text((w - 190, y), b, font=F, fill=rgb(IK), anchor="rs"); x0, x1 = 190 + F.getlength(a) + 24, w - 190 - F.getlength(b) - 24; [d.ellipse([q, y - 9, q + 6, y - 3], fill=rgb(IK)) for q in np.arange(x0, x1, 22)]; y += 112
+    d.line([(190, y - 40), (w - 190, y - 40)], fill=rgb(IK), width=5); F = font(BOLD, 84); d.text((190, y + 62), "Totale", font=F, fill=rgb(IK), anchor="ls"); d.text((w - 190, y + 62), "L. 50.000", font=F, fill=rgb(IK), anchor="rs")
+    t(1608, "LE", 96, BOLD, VERM, spacing=30); film_title(P, c, 1800, 152, VERM, np.array(IK)); t(1896, "si ricevono in contanti", 92, ITALIC); d.line([(c - 150, 1974), (c + 150, 1974)], fill=rgb(IK), width=4); t(2038, "Cimitero comunale, settembre 1974", 46); t(2096, SMALL, 31, spacing=4)
+    p = arr(P).copy(); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); n = lambda s, seed: (lambda a: (a - a.mean()) / a.std())(cv2.GaussianBlur(np.random.default_rng(seed).normal(size=(h, w)).astype(np.float32), (0, 0), s))                                              # paste, creases and one tear on the total
+    f = n(46, 1) * 26 + n(120, 2) * 40; p = cv2.remap(p, xx + n(60, 5) * 2.2, yy + n(60, 6) * 2.2, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); gyy, gxx = np.gradient(cv2.GaussianBlur(f, (0, 0), 7)); p *= np.clip(1 + (gxx * .9 + gyy * .7) * .055, .84, 1.045)[..., None]; tx, ty = w - 268, y + 66; rr = np.hypot((xx - tx) / 1.0, (yy - ty) / 1.12) * (1 + .035 * np.sin(np.arctan2(yy - ty, xx - tx) * 3 + 1) + .016 * np.sin(np.arctan2(yy - ty, xx - tx) * 7)); wet = 1 / (1 + np.exp((rr - 92) / 3.)); bl = p * .45 + .55 * cv2.GaussianBlur(p, (0, 0), 9); bl = np.minimum(bl, np.roll(cv2.GaussianBlur(p, (0, 0), 13), 30, 0)); p = p * (1 - wet[..., None]) + (bl * .97) * wet[..., None]; p *= 1 - (.13 * np.exp(-((rr - 88) / 9.) ** 2) + .05 * wet)[..., None] * np.array([.8, .9, 1.], np.float32)
+    A = cv2.getRotationMatrix2D((w / 2, h / 2), 1.1, 1.); A[:, 2] += [(W - w) / 2, 128]; q = cv2.warpAffine(p, A, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); al = cv2.GaussianBlur(cv2.warpAffine(np.ones((h, w), np.float32), A, (W, H), flags=cv2.INTER_LINEAR), (0, 0), .8)[..., None]; o *= 1 - .34 * np.roll(np.roll(cv2.GaussianBlur(al[..., 0], (0, 0), 7), 12, 0), 10, 1)[..., None]; o = o * (1 - al) + q * al
+    S, ds = canvas((0, 0, 0)); [cypress(ds, bx, H + 260, hh, np.array([1., 1., 1.])) for bx, hh in ((2050, 2700), (2360, 3150))]; s = arr(S)[..., 0]; s = cv2.GaussianBlur(cv2.warpAffine(s, np.float32([[1, .16, -300], [0, 1, 0]]), (W, H)), (0, 0), 9)[..., None]; o = o * (1 - s * np.array([.46, .38, .28], np.float32)); save("manifesto", paper(o, fold=False))
+def choose(name):
+    import shutil
+    FINAL.mkdir(exist_ok=True); shutil.copy(PREVIEWS / f"locandina_{name}.png", FINAL / "LE_CONDOGLIANZE_POSTER.png")
+if __name__ == "__main__":
+    a = sys.argv[1]; choose(sys.argv[2]) if a == "choose" else {"occhiali": occhiali, "fotografia": fotografia, "manifesto": manifesto}.get(a, lambda: shoot(a))()
