@@ -108,8 +108,9 @@ def sob(t, _e=[]):
     """How hard she is crying (0..1), read from the recorded performance: her lids shake with her own voice. At 3.62 s it stops, as if somebody had switched off a radio."""
     if not _e: import sound_design as sd; y = sd.crying(); n = sd.SR // 24; e = 20 * np.log10(np.sqrt(np.mean(y[:len(y) // n * n].reshape(-1, n) ** 2, 1)) + 1e-5); _e.append(gaussian_filter1d(np.clip((e + 42) / 32, 0, 1), 1.1))
     return 0. if t >= 3.62 else float(.35 + .65 * np.interp(t * 24, np.arange(len(_e[0])) + .5, _e[0]))
-def outward(o):
-    import bmesh; b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free()
+def outward(P, F):
+    """Faces wound so that a closed skin looks outwards, judged on a drawing where the shape is fully there."""
+    P = np.asarray(P); c = P.mean(0); k = sum(np.cross(P[f[1]] - P[f[0]], P[f[3]] - P[f[0]]) @ (P[list(f)].mean(0) - c) for f in F); return [f[::-1] for f in F] if k < 0 else F
 def water(name):
     """A drop the way a painter sees it: the lit skin straight through, a darker rim, a paler belly, one white window. Real glass would only cast its own shadow on the cheek."""
     g = mt.G(name)
@@ -127,27 +128,30 @@ def wet(name):
 def tears(st, L, eye, fwd):
     """One tear: it gathers along the lower lid, breaks, hesitates on the cheek and leaves a wet line. Shapes are laid on the skin of every drawing."""
     from mathutils import Vector; from mathutils.bvhtree import BVHTree; body = bpy.data.objects[L.h.name + ".body"]; right = nz(np.cross([0, 0, 1.], -fwd)); fr = st.fr; run = Curve((1.72, 0), (1.95, .0030), (2.25, .0055), (2.62, .0063), (2.95, .0100), (3.30, .0165), (3.75, .030)); well = lambda t: ease(t, .25, 1.75) * (1 - .55 * ease(t, 1.75, 2.1)) * (1 - .55 * ease(t, 3.62, 4.2)) + .18
-    nu, nv = 25, 8; R, B, T = [], [], []; S = bpy.context.scene
+    nu, nv = 25, 8; R, B, T = [], [], []; S = bpy.context.scene; cap = None; seen = [o for o in bpy.data.objects if o.type in ("MESH", "CURVES") and o != body and not o.hide_viewport]
+    for o in seen: o.hide_viewport = True                                                      # only the face is needed here: ten times quicker
     for f in fr:
         S.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); bv = BVHTree.FromObject(body, dg); W = np.array(body.evaluated_get(dg).matrix_world); Wi = np.linalg.inv(W); hit = lambda x, z: bv.ray_cast(Vector(at(Wi, eye + right * x + [0, 0, z] + fwd * .06)), Vector(Wi[:3, :3] @ -fwd), .12); t = beat(f) / FPS; q = lambda h: (at(W, h[0]), W[:3, :3] @ np.array(h[1]))
-        rim = []
+        dz = float(at(bone_mat(L.rig, L.P[fr.index(f)], "head"), L.h.eR)[2] - eye[2]); rim, zs = [], []
         for x in np.linspace(-.0115, .0115, nu):                                                          # the edge of the lower lid: walking up the cheek until the skin steps back
-            z = -.016; p, n = q(hit(x, z))
-            while z < .004:
+            z = -.016 + dz; p, n = q(hit(x, z)); top = .004 + dz if cap is None else cap[len(rim)] + dz + .0016      # a closed eye has no edge to find: the lower lid stays where it was
+            while z < top:
                 h = hit(x, z + .0003)
                 if h[0] is None: break
                 p2, n2 = q(h)
                 if (p - p2) @ fwd > .0011: break
                 p, n, z = p2, n2, z + .0003
-            rim.append(p)
+            rim.append(p); zs.append(z - dz)
+        cap = cap or zs
         rim = gaussian_filter1d(np.array(rim), 1.2, axis=0, mode="nearest"); u = np.linspace(-1, 1, nu); r = .00062 * well(t) * (1 - np.abs(u) ** 3) * (1 + .8 * np.exp(-((u - .12) / .28) ** 2) * ease(t, 1.1, 1.72) * (1 - ease(t, 1.76, 1.95))) + .00004; a = np.linspace(0, 2 * np.pi, nv, endpoint=False)
         R.append((rim[:, None] + (np.cos(a)[None, :, None] * fwd + np.sin(a)[None, :, None] * np.array([0, 0, 1.])) * r[:, None, None] + (-fwd * .0002)).reshape(-1, 3))
         s = run(t); x0 = .0014; z0 = float((rim[nu // 2 + 1] - eye)[2]); path = []
         for k in np.linspace(0, 1, 40): d = s * k; path.append(q(hit(x0 + .0009 * math.sin(d * 330) + .06 * d, z0 - d)))
         pp = np.array([p for p, _ in path]); nn = np.array([n for _, n in path]); nn = gaussian_filter1d(nn, 2, axis=0, mode="nearest"); wd = .00085 * ease(s, .0008, .004) * (.55 + .45 * np.linspace(0, 1, 40)); cr = np.array([-1, -.5, 0, .5, 1.]); T.append((pp[:, None] + right[None, None] * (cr[None, :, None] * wd[:, None, None]) + nn[:, None] * (.00034 * (1 - cr ** 2) * ease(s, .0008, .004) - .00002)[None, :, None]).reshape(-1, 3))
         c, n = pp[-1], nn[-1]; big = ease(s, .0002, .0022) * (1 - .25 * ease(s, .015, .03)); U = nz(np.array([0, 0, 1.]) - n * n[2]); V = np.cross(n, U); th, ph_ = np.meshgrid(np.linspace(0, np.pi, 13), np.linspace(0, 2 * np.pi, 20, endpoint=False), indexing="ij"); v = np.cos(th); wv = np.sin(th) * (1 - .42 * np.clip(v, 0, 1)) ; B.append((c + big * (V * (.00195 * wv * np.cos(ph_))[..., None] + U * (.0033 * v + .0008)[..., None] + n * (.00150 * np.maximum(wv * np.sin(ph_), -.25))[..., None])).reshape(-1, 3))
+    for o in seen: o.hide_viewport = False
     grid = lambda n, m, wrap: [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m if wrap else m - 1)]; wm = water("LC.drop")
-    for nme, P, F in (("tear.rim", R, grid(nu, nv, True)), ("tear.line", T, grid(40, 5, False)), ("tear.drop", B, grid(13, 20, True))): o = Surf(P[0], F).build(nme, None, wet("LC.wet") if nme == "tear.line" else wm, 0); o.pass_index = 2; outward(o); ph.bake_points(o, fr, np.array(P))
+    for nme, P, F in (("tear.rim", R, grid(nu, nv, True)), ("tear.line", T, grid(40, 5, False)), ("tear.drop", B, grid(13, 20, True))): o = Surf(P[0], outward(P[-1], F) if nme == "tear.drop" else F).build(nme, None, wet("LC.wet") if nme == "tear.line" else wm, 0); o.pass_index = 2; ph.bake_points(o, fr, np.array(P))
 
 @shot("S01")
 def s01(st):
