@@ -404,7 +404,7 @@ def s13c(st):
 def s13d(st):
     A = {}; p = spot("RISATA"); shake = lambda t: math.sin(t * 2 * math.pi * 5.2) * (.35 + .65 * ease(t, 68.3, 68.9)) * (1 - .8 * ease(t, 69.1, 69.4))
     def pose(t):
-        r = A["r"]; P = stand(r, p, -90, t, 5); P.spine = (7 + .8 * shake(t), 0, 0); P.shrug = (5 + 3 * shake(t), 5 + 3 * shake(t)); clasp(r, P); P = aim(r, P, lambda t: np.array([BX, PY - 2.2, .75]), t, .8, seed=7); M = bone_mat(r, P, "head"); up = ease(t, 67.75, 68.35); m = at(M, r.h.lips); f, n = nz(M[:3, :3] @ np.array([.72, -.15, .62])), nz(M[:3, :3] @ np.array([.12, 1, .10])); q = P.hand["R"]; P.hand["R"] = dict(p=lerp(q["p"], m + M[:3, :3] @ np.array([-.004, -.021, -.002]), up), f=nz(lerp(q["f"], f, up)), n=nz(lerp(q["n"], n, up)), pole=(-.6, .1, -1), grip=(.105 * up, .0, 0)); P.fingers["R"] = blend_hand("relax", "flat", up); return P
+        r = A["r"]; P = stand(r, p, -90, t, 5); P.spine = (7 + .8 * shake(t), 0, 0); P.shrug = (5 + 3 * shake(t), 5 + 3 * shake(t)); clasp(r, P); P = aim(r, P, lambda t: np.array([BX, PY - 2.2, .75]), t, .8, seed=7); M = bone_mat(r, P, "head"); up = ease(t, 67.75, 68.35); m = at(M, r.h.lips); f, n = nz(M[:3, :3] @ np.array([.95, .02, .20])), nz(M[:3, :3] @ np.array([.0, 1, .16])); q = P.hand["R"]; P.hand["R"] = dict(p=lerp(q["p"], m + M[:3, :3] @ np.array([-.012, -.024, -.022]), up), f=nz(lerp(q["f"], f, up)), n=nz(lerp(q["n"], n, up)), pole=(-.6, .1, -1), grip=(.105 * up, .0, 0)); P.fingers["R"] = blend_hand("relax", blend_hand("flat", "relax", .45), up); return P
     make_ = make
     def mk(k, **q): a = make_(k, **q); A.setdefault("r", a.rig) if k == "RISATA" else None; return a
     globals()["make"] = mk
