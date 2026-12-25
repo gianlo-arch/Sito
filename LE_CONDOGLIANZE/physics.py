@@ -49,4 +49,4 @@ def key_object(ob, frames, fn):
 def show(ob, frames, on):
     """Keyed visibility for an object tree."""
     v = np.array([0. if on(f / FPS) else 1. for f in frames])
-    for o in [ob] + list(ob.children_recursive): set_curves(o, "OBJECT", o.name + ".vis", np.asarray(frames, float), [("hide_render", 0, v)], interp="CONSTANT")
+    for o in [ob] + list(ob.children_recursive): set_curves(o, "OBJECT", o.name + ".vis", np.asarray(frames, float), [("hide_render", 0, v)], interp="CONSTANT", merge=True)

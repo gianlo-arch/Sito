@@ -465,7 +465,7 @@ def s22(st):
     """Everybody has gone. Nobody has told her."""
     exterior(trees=environment.TREES[:5], east=True); L = make("LIDIA", sway_=True); r = L.rig; P0 = lying(r, 117.); M = bone_mat(r, P0, "head"); e = at(M, L.h.eyec); eye = at(M, L.h.ecR if hasattr(L.h, "ecR") else L.h.eR); G = Gaze((0, eye + [.2, -2., .5]), (117.62, eye + [-1.5, -1.2, .7]), (117.72, eye + [1.6, -1.4, .5]), (118.55, eye + [.25, -2., .75]))
     def lp(t): P = lying(r, t); P.breath = .4 * breath(t, .22, 1, 3) + .3 * ease(t, 117.5, 117.8); P.gaze = G.eye(t); return P
-    L.play(lp, expr={"eye-left-closure": 1.0, "eye-right-closure": lambda t: 1 - .92 * ease(t, 117.34, 117.50), "eyebrows-right-up": lambda t: .75 * ease(t, 117.36, 117.6), "eyebrows-left-down": .15}, blink=(), lid=0.); L.bake(st.fr); sway(L.h, .001, frames=st.fr, floor=lambda t: bone_mat(r, lp(t), "head"))
+    L.play(lp, expr={"eye-left-closure": 1.0, "eye-right-closure": lambda t: 1 - .92 * ease(t, 117.34, 117.50), "eyebrows-right-up": lambda t: .75 * ease(t, 117.36, 117.6), "eyebrows-left-down": .15}, blink=(), lid=0.); L.bake(st.fr); fall = M[:3, :3].T @ np.array([.012, .02, -.060]); sway(L.h, .001, push=lambda t: fall, frames=st.fr, floor=lambda t: bone_mat(r, lp(t), "head"))
     c = e + np.array([.10, -.92, .02]); c[2] = .115; st.cam = create_anamorphic_camera("CAM", c, e + [.055, 0, .012], 70, 2.8, focus=eye); st.look = dict(exposure=-.40, contrast=1.2, sat=1.16); st.spp = 1.2
 
 # ===================================================================== SCENA IV
@@ -505,9 +505,12 @@ def alberto_wall(r, t):
 def s16(st):
     """A man folds, very correctly, against a wall. The wall is enormous."""
     exterior(trees=environment.TREES[:1], east=False); A = make("ALBERTO"); r = A.rig; A.play(lambda t: alberto_wall(r, t), expr={"eye-*-closure": lambda t: .35 + .65 * ease(t, 86.9, 87.4), "eyebrows-*-inner-up": lambda t: 1. * ease(t, 85.2, 86.6), "mouth-depression": lambda t: .5 * ease(t, 86, 87.2), "mouth-compression": .3}, blink=(85.1,), speech=False); A.bake(st.fr)
-    h = props.handkerchief("fazzoletto", 3, 1.); off = hand_frame(r, "L", .055, .022, .0); A.hold(h, st.fr, "finger3-1.L", off); [ph.show(o, st.fr, lambda t: t > 86.66) for o in ([h] if not h.children_recursive else list(h.children_recursive))]
+    h = props.handkerchief("fazzoletto", 3, 1.); off = hand_frame(r, "L", .060, .016, .0)
+    def hang(t):                                                        # cotton hangs from the fingertips, whatever the hand does, and trails a little behind it
+        p = lambda u: (bone_mat(r, alberto_wall(r, u), "finger3-1.L") @ off)[:3, 3]; v = (p(t) - p(t - .09)) / .09; k = ease(t, 87.15, 87.6); Mh = bone_mat(r, alberto_wall(r, t), "head")[:3, :3]; return mat(rz(200) @ rx(float(np.clip(v[1] * 24, -30, 30))) @ ry(float(np.clip(-v[0] * 24, -30, 30))) @ np.diag([1 - .25 * k, 1 - .45 * k, 1.]), p(t) + Mh @ np.array([.012, -.012, .0]) * k + [0, 0, -.012])
+    ph.key_object(h, st.fr, hang); [ph.show(o, st.fr, lambda t: t > 86.66) for o in ([h] if not h.children_recursive else list(h.children_recursive))]
     f = props.photo("foto", False); fl, T1 = photo_fall(); ph.key_object(f, st.fr, lambda t: fl(max(t, FALL))); [ph.show(o, st.fr, lambda t: t >= FALL) for o in ([f] if not f.children_recursive else list(f.children_recursive))]
-    st.cam = create_anamorphic_camera("CAM", np.array([11.55, 14.35, 1.36]), np.array([15.05, 16.45, 1.06]), 47, 3.2, focus=WALLP + [0, -.1, 1.4]); st.static = True; st.look = dict(exposure=-.30, contrast=1.16, sat=1.14); st.spp = .9
+    st.cam = create_anamorphic_camera("CAM", np.array([11.55, 14.35, 1.36]), np.array([15.02, 16.45, 1.125]), 51, 3.2, focus=WALLP + [0, -.1, 1.4]); st.static = True; st.look = dict(exposure=-.30, contrast=1.16, sat=1.14); st.spp = .9
 
 @shot("S17")
 def s17(st):

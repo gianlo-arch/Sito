@@ -180,11 +180,14 @@ class Rig:
         cu += [('pose.bones["root"].location', i, R[:, 4 + i]) for i in range(3)]
         set_curves(s.arm, "OBJECT", s.arm.name + ".act", fr, cu, "HOLD")
 
-def set_curves(idb, idtype, name, frames, curves, interp="LINEAR"):
+def set_curves(idb, idtype, name, frames, curves, interp="LINEAR", merge=False):
     """Write dense keyframes through Blender's layered action API. HOLD = a pose stays put for as long as the shutter is open."""
     if interp == "HOLD":
         frames = np.asarray(frames, float); live = all(STEP[0](f / FPS) == 1 for f in frames); interp = "LINEAR" if live else "CONSTANT"; frames = frames if live else frames - .45
-    act = bpy.data.actions.new(name); slot = act.slots.new(id_type=idtype, name=idb.name); st = act.layers.new("L").strips.new(type="KEYFRAME"); cb = st.channelbag(slot, ensure=True)
+    old = idb.animation_data if merge else None
+    if old and old.action: act, slot = old.action, old.action_slot; st = act.layers[0].strips[0]          # add to the movement already there
+    else: act = bpy.data.actions.new(name); slot = act.slots.new(id_type=idtype, name=idb.name); st = act.layers.new("L").strips.new(type="KEYFRAME")
+    cb = st.channelbag(slot, ensure=True); [cb.fcurves.remove(fc) for fc in list(cb.fcurves) if merge and any(fc.data_path == p and fc.array_index == i for p, i, _ in curves)]
     n = len(frames); ip = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items[interp].value
     for path, idx, val in curves:
         val = np.asarray(val, float)

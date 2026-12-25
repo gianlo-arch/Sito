@@ -41,7 +41,7 @@ def lidia(sub=1, sway=True):
 def alberto(sub=1):
     h = Human("ALBERTO", SPEC["ALBERTO"]); h.body("d3a081", sub=sub, scalp="8d8780", blush="b4614e", sss=.10)
     h.eyes("4b3a22"); h.mouth_in(); h.lashes("3a332e", .7, 50, 25); h.brows("6f685f", 1.35, 250, .6)
-    h.hair(gr.combed_back, mt.hair("ALBERTO.hairm", "8f8b86", rough=.26), r0=.00011, length=.085, volume=.012, recede=.010)
+    h.hair(gr.combed_back, mt.hair("ALBERTO.hairm", "9f968a", rough=.26), r0=.00011, length=.085, volume=.012, recede=.010)
     h.suit(mt.cloth("ALBERTO.wool", "6a4c33", "4a3220", rough=.90, sheen=.35, twill=True), mt.cloth("ALBERTO.shirt", "e9dcc0", "d9c9a8", rough=.75, sheen=.15, folds=.5),
            mt.cloth("ALBERTO.tie", "2f1a10", "46291a", rough=.45, sheen=.2, folds=.2, twill=True)); h.shoes(mt.leather("ALBERTO.shoe", "2e170c", .30, coat=.5), male=True); return h
 

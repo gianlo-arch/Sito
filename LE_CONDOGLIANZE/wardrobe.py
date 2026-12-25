@@ -286,6 +286,11 @@ class Human:
             e = np.sqrt((P[m, 0] / a) ** 2 + ((P[m, 1] - cy) / b) ** 2); k = np.maximum(1, (.97 / np.maximum(e, .3))); k = 1 + (np.minimum(k, 1.3) - 1) * .5
             P[m, 0] *= k; P[m, 1] = cy + (P[m, 1] - cy) * k
         sh = s.J("upperarm01.L"); q = P.copy(); q[:, 0] = np.abs(q[:, 0]); P[:, 2] += .006 * gauss(q, sh + (0, 0, .05), (.05, .07, .05))   # shoulder padding
+        if s.name == "ALBERTO":                                                           # a good jacket hangs: straight from the shoulder blades over the seat, a hand longer
+            zu = s.waist + .25; Z = np.linspace(cr + .012, zu, 36); L = [P[tor & (np.abs(P[:, 2] - v) < .016)] for v in Z]; yb, yf, hw = (np.array([fn(q) for q in L]) for fn in (lambda q: q[:, 1].max(), lambda q: q[:, 1].min(), lambda q: np.abs(q[:, 0]).max())); low = Z < s.waist
+            i = int(np.argmax(np.where(low, yb, -9))); e = int(np.argmin(np.where(Z < s.waist + .08, yf, 9))); h = int(np.argmax(np.where(low, hw, 0))); m2 = Z < s.waist + .14; jt = int(np.where(m2)[0][-1])
+            fb = np.maximum(0, np.interp(Z, [Z[i], zu], [yb[i], yb[-1]]) - yb); ff = np.maximum(0, yf - yf[e]) * (Z < Z[e]); fs_ = np.maximum(0, np.interp(Z, [Z[h], Z[jt]], [hw[h], hw[jt]]) - hw) * m2; z = P[:, 2].copy(); on = tor & (z < zu); c_ = np.interp(z, Z, (yb + yf) / 2); k = (P[:, 1] - c_) / np.maximum(np.where(P[:, 1] > c_, np.interp(z, Z, yb) - c_, c_ - np.interp(z, Z, yf)), .02)
+            P[:, 1] += on * (.85 * np.interp(z, Z, fb) * ss(.05, .75, k) - .8 * np.interp(z, Z, ff) * ss(.05, .75, -k)); P[:, 0] += on * .55 * np.interp(z, Z, fs_) * np.clip(P[:, 0] / np.interp(z, Z, hw), -1, 1); P[:, 2] -= tor * .050 * ss(s.waist, cr, z)
         J = Surf(P, J.F, J.W).smooth(4, .4)
         xe = lambda z: np.interp(z, [zb, zc], [.0, .082]); 
         def opening(P):
