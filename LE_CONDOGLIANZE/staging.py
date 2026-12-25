@@ -263,6 +263,8 @@ def s08(st):
     f = props.photo("foto", not full); sh = lambda t: .0016 * np.array([drift(t, 1, .5), drift(t, 2, .45), drift(t, 3, .55)]); arrive = lambda t: 1 - ease(t, t0 - .2, t0 + .55)
     R0 = np.stack([X, Y, Zc], 1); pose = lambda t: mat(Ro.from_rotvec(X * np.radians(26 * arrive(t) + 1.2 * drift(t, 4, .4)) + Y * np.radians((150 if full else 0) * (1 - ease(t, t0 + .05, t0 + .95)) + 1.6 * drift(t, 5, .35))).as_matrix() @ R0, c0 + sh(t) + (-Y * .10 - Zc * .02) * arrive(t)); ph.key_object(f, st.fr, pose)
     def grip(P, S, t, side, low):
+        if full:                                                              # solved numerically: thumb on the face of the print, four fingers behind it, nothing through it
+            M = pose(t); Rg = M[:3, :3] @ Ro.from_rotvec([-.1524, -.8733, .6386]).as_matrix(); f0 = nz([-.80, .52, -.10]); n0 = np.array([-.15, .10, 1.]); P.hand[S] = dict(p=at(M, (.1512, -.0452, .0467)), f=Rg @ f0, n=Rg @ nz(n0 - f0 * (n0 @ f0)), pole=(-.8, .3, -1)); P.fingers[S] = dict(c={1: (-10, 33, 1), 2: (21.5, 28.9, 26.6), 3: (22.5, 30.9, 26.6), 4: (24.5, 31.9, 26.6), 5: (27.5, 32.9, 26.6)}, s={}); return P
         M = pose(t); sx = -1 if side < 0 else 1; P.hand[S] = dict(p=at(M, (sx * (hx + .06), low, -.02)), f=nz(M[:3, :3] @ np.array([-sx * .80, .52, -.10])), n=nz(M[:3, :3] @ np.array([-sx * .15, .10, 1.])), pole=((-1 if S == "R" else 1) * .8, .3, -1)); P.fingers[S] = dict(c={1: (18, 14, 12), 2: (20, 26, 14), 3: (24, 30, 16), 4: (30, 36, 18), 5: (36, 40, 20)}, s={}); tipf = lambda s_: rz(P.yaw) @ (s_[2][f"finger2-3.{S}"] + s_[3][f"finger2-3.{S}"] @ (r.Tl[f"finger2-3.{S}"] - r.H[f"finger2-3.{S}"]) * .4) + P.pos; return reach(r, P, S, tipf, at(M, (sx * (hx - .020), low + .012, -.0085)), 3)
     if full:
         def bp(t): P = Pose(pos=body["pos"], yaw=body["yaw"], spine=(6, 0, 0)); P = aim(r, P, lambda t: c0, t, .7); return grip(P, "R", t, 1, -.028)
@@ -603,7 +605,7 @@ FARW = lambda x: np.array([x, 19.5, 1.52])
 def s19a(st):
     """Two backs and a wall."""
     A, B = wall_pair(st); A.play(lambda t: aim(A.rig, a_wall(A.rig, t), FARW(AW[0]) - [0, 0, .25], t, .7, seed=8), speech=True); B.play(lambda t: aim(B.rig, b_wall(B.rig, t), FARW(BW[0]), t, .8, seed=5), speech=True); A.bake(st.fr); B.bake(st.fr); cast.wear_glasses(B.h, cast.black_glasses("BIANCA.gl2", .10))
-    st.cam = create_architectural_composition("CAM", (14.93, 3.6, 1.62), 0., 47, .052, 8, 0., 12.3); st.static = True; st.look = dict(exposure=-.10); st.spp = .8
+    st.cam = create_architectural_composition("CAM", (14.93, 3.6, 1.62), 0., 47, .010, 8, 0., 12.3); st.static = True; st.look = dict(exposure=-.10); st.spp = .8
 @shot("S19B", "S21A")
 def s19b(st):
     """The wall's point of view. Neither looks at the other; the square behind them is already empty."""
@@ -619,7 +621,7 @@ def s19b(st):
         return aim(rb, P, gb, t, .85, seed=5, micro=.6)
     A.play(ap, expr={"eyebrows-*-inner-up": lambda t: .55 + .25 * ease(t, 112.8, 113.4), "eye-*-slit": .18, "mouth-corner-puller": lambda t: .30 * ease(t, 114.2, 114.8)}, blink=(103.9, 105.4, 113.35)); B.play(bp, expr={"eyebrows-*-down": .10, fa.C: lambda t: .22 * ease(t, 114.3, 114.9)}, blink=(104.6, 106.1, 113.1), lid=.10); A.bake(st.fr); B.bake(st.fr)
     if not late: cast.wear_glasses(B.h, cast.black_glasses("BIANCA.gl2", .10)); f = props.photo("foto", False); ph.key_object(f, st.fr, photo_pass)
-    st.cam = create_anamorphic_camera("CAM", np.array([14.96, 18.42, 1.49]), np.array([14.93, 15.9, 1.435]), 51, 2.8, focus=np.array([14.93, 16.0, 1.5])); wall_light(np.array([14.75, 16.0, 1.55]), 42., True); parked(); st.look = dict(exposure=-.52, contrast=1.24, sat=1.18); st.spp = 1.
+    st.cam = create_anamorphic_camera("CAM", np.array([14.96, 18.42, 1.51]), np.array([14.93, 15.9, 1.468]), 51, 2.8, focus=np.array([14.93, 16.0, 1.5])); wall_light(np.array([14.75, 16.0, 1.55]), 42., True); parked(); st.look = dict(exposure=-.52, contrast=1.24, sat=1.18); st.spp = 1.
 @shot("S20")
 def s20(st):
     """For the first time, her eyes."""

@@ -305,7 +305,7 @@ class Human:
         full = J; J = J.clip(opening)
         s.ob["jacket"] = J.build(s.name + ".jacket", s.arm, cloth, 3, .003, {"crease": s._crease(J.P), **s.folds(J.P, "top", zb)})
         # ---- shirt, collar with long points, tie
-        Sh = T.offset(.004).clip(lambda P: np.minimum(np.minimum(P[:, 2] - zb + .06, nz + .020 + .25 * (P[:, 1] - ny) - P[:, 2]), .20 - np.abs(P[:, 0])))
+        Sh = T.offset(.004).clip(lambda P: np.minimum(np.minimum(P[:, 2] - zb + .06, nz + .020 + .25 * (P[:, 1] - ny) - P[:, 2]), .135 - np.abs(P[:, 0])))          # only as much shirt as the jacket shows
         s.ob["shirt"] = Sh.build(s.name + ".shirt", s.arm, shirt, 1)
         Cf = s.skin.clip(lambda P: np.where(np.abs(P[:, 0]) > .3, np.minimum(s._arm_t(P) - .74, 1.035 - s._arm_t(P)), -1.) * .2).offset(.0042).smooth(8, .5); Cf.X = {}; s.ob["cuffs"] = Cf.build(s.name + ".cuffs", s.arm, shirt, 1, .0014)
         hd = s.skin; n = 61; th = np.linspace(-1, 1, n) * np.pi * .994; pt = np.abs(th) / np.pi; tp = nz + .024                       # 0 back .. 1 front
@@ -324,7 +324,7 @@ class Human:
         zt = nz + .034 - .026 * ss(.15, 1., pt); r_ = neck_r(th, zt) + .0045; ring = lambda o, dz=0.: np.stack([np.sin(th) * (r_ + o), cy + np.cos(th) * (r_ + o), zt + dz], -1); base_ = np.stack([np.sin(th) * (neck_r(th, zt - .022) + .0040), cy + np.cos(th) * (neck_r(th, zt - .022) + .0040), zt - .024], -1)
         g = ss(.60, .985, pt); fall = .038 + .036 * ss(.50, .93, pt); edge = ring(.0125); edge[:, 2] = zt - fall; edge[:, 0] += np.sign(th) * (.052 * ss(.62, .975, pt)); f_ = ss(.55, .80, pt); edge = rest_on(Sh, edge, f_, .0045); rows = [base_, ring(0., -.004), ring(.0016, .0015)]; top_ = ring(.0040, .0)
         for v in (.0, .12, .35, .62, .85, 1.0): q = top_ * (1 - v) + edge * v; q = q + np.stack([np.sin(th), np.cos(th), 0 * th], -1) * (.0045 * np.sin(np.pi * v ** .7))[..., None]; rows.append(rest_on(Sh, q, f_ * ss(.15, .8, v), .0050 + .0035 * np.sin(np.pi * v)))
-        s.ob["collar"] = Sh.child(np.concatenate(rows), grid_faces(9, n)).build(s.name + ".collar", s.arm, shirt, 1, .0010)
+        collar_ = Sh.child(np.concatenate(rows), grid_faces(9, n)); s.ob["collar"] = collar_.build(s.name + ".collar", s.arm, shirt, 1, .0010)
         if tie_mat:
             kz = nz - .004; u = np.linspace(0, 1, 16)[:, None]; v = np.linspace(-1, 1, 7)[None]; w = np.interp(u, [0, .1, 1], [.014, .020, .048])
             G = np.stack([v * w, kz - .012 - u * (kz - .012 - zb + .02) + 0 * v], -1); s.ob["tie"] = project(Sh, G, .007 + .004 * (1 - np.abs(v) ** 2) + 0 * u).build(s.name + ".tie", s.arm, tie, 1, .002)
@@ -343,7 +343,11 @@ class Human:
         for o, h, g in ((.010, .0, 0), (.014, .003, .1), (.020, -.012, .5), (.026, -.022, 1.0)):
             z = nz + .012 - .050 * ss(.20, .60, pt) + h - .010 * g * ss(.4, .6, pt); rr = neck_r(th, nz + .02) + o + .003; rows.append(np.stack([np.sin(th) * (rr + .024 * ss(.25, .6, pt)), cy + np.cos(th) * rr - .010 * ss(.35, .6, pt), z], -1)); q = rows[-1]; q[:, 0] = np.sign(th) * np.maximum(np.abs(q[:, 0]), .082 * ss(.28, .46, pt)); rows[-1] = rest_on(full, rows[-1], ss(.40, .60, pt), .004 + .5 * o * .4)
 
-        s.ob["jcollar"] = full.child(np.concatenate(rows), grid_faces(4, 33)).build(s.name + ".jcollar", s.arm, cloth, 1, .002)
+        Q = np.concatenate(rows); lv = collar_.bvh                                      # the shirt's points were worn over the jacket: the wool stays beneath the linen
+        for i in range(len(Q)):
+            h = [q[0].y for dx, dz in ((0, 0), (.006, 0), (-.006, 0), (0, .006), (0, -.006)) for q in (lv.ray_cast(Vector((Q[i, 0] + dx, cy - .20, Q[i, 2] + dz)), Vector((0, 1, 0)), .20),) if q[0]]
+            if h: Q[i, 1] = max(Q[i, 1], max(h) + .005)
+        s.ob["jcollar"] = full.child(Q, grid_faces(4, 33)).build(s.name + ".jcollar", s.arm, cloth, 1, .002)
         bt = mt.simple("LC.button", "2c1a0e", .3, coat=.4)
         for k, z in enumerate((zb - .012, zb - .105)):
             G = np.stack(np.meshgrid(np.linspace(-1, 1, 7), np.linspace(1, -1, 7)), -1); r = np.maximum(np.abs(G).max(-1), 1e-6)[..., None]; G = G * (r / np.maximum(np.linalg.norm(G, axis=-1, keepdims=True), 1e-6)) * .0105
