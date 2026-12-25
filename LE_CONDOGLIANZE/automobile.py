@@ -28,7 +28,7 @@ def wood(name="CAR.wood"):
 def glass(name="CAR.glass", tint="dfe9e2", refl=1.0):
     g = G(name)
     if not g.fresh: return g.m
-    fr = g.new("ShaderNodeFresnel", 0, IOR=1.45); a = g.new("ShaderNodeBsdfTransparent", 0, Color=srgb(tint)); b = g.new("ShaderNodeBsdfAnisotropic", 0, Roughness=.02); m = g.new("ShaderNodeMixShader", 0, i0=g.math("MULTIPLY", fr, refl), i1=a, i2=b); return g.done(m)
+    fr = g.math("MULTIPLY_ADD", g.math("POWER", g.new("ShaderNodeLayerWeight", 1, Blend=.5), 4.6), .94, .05); a = g.new("ShaderNodeBsdfTransparent", 0, Color=srgb(tint)); b = g.new("ShaderNodeBsdfAnisotropic", 0, Roughness=.02); m = g.new("ShaderNodeMixShader", 0, i0=g.math("MULTIPLY", fr, refl), i1=a, i2=b); return g.done(m)
 
 def rbox(name, c, size, r, mat, n=10, disp=None, rot=None, sub=1):
     """Rounded box with an even grid, optional displacement along the normal (u,v,face id)."""
@@ -53,7 +53,8 @@ def tube(name, path, r, mat, k=12, closed=False, sub=0):
     else: F += [list(range(k))[::-1], list(range((n - 1) * k, n * k))]
     return Surf(V, F).build(name, None, mat, sub)
 
-def build(name="CAR", interior=True, exterior=True, glazing=True):
+def build(name="CAR", interior=True, exterior=True, glazing=True, wild=False):
+    """wild=True removes the passenger-side windscreen pillar, as a crew would do to place the lens."""
     root = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(root); before = set(bpy.data.objects)
     PT, CH = paint(), mt.metal("CAR.chrome", "d9dadb", .06, dirt=.10); RB = mt.simple("CAR.rubber", "0e0e0e", .75); BK = mt.simple("CAR.black", "101010", .6); tan = mt.leather("CAR.tan", "9a5c2e", .46, .8, .9, coat=.15); tanv = mt.leather("CAR.tanv", "8a5128", .55, 1.1, .3, coat=.05); HL = mt.cloth("CAR.head", "cdbf9f", rough=.95, sheen=.1, folds=.05); WD = wood()
     # ---------------- lower body: lofted half sections, wheel arches clipped by a scalar field
@@ -67,7 +68,8 @@ def build(name="CAR", interior=True, exterior=True, glazing=True):
         cock = lambda Q: np.where((Q[:, 2] > .90) & (Q[:, 1] > -.80) & (Q[:, 1] < 1.52) & (np.abs(Q[:, 0]) < .80), -1., 1.)
         h2 = Surf(half.P, half.F).clip(arch(half.P)); c = h2.P; keep = [f for f in h2.F if not (c[f].mean(0)[2] > .905 and -.80 < c[f].mean(0)[1] < 1.52 and abs(c[f].mean(0)[0]) < .80)]; h2.F = keep
         for sg in (1, -1): Surf(h2.P * [sg, 1, 1], h2.F if sg > 0 else [f[::-1] for f in h2.F]).build(f"{name}.side{sg}", None, PT, 1)
-        for y, s_ in ((-2.37, -1), (2.37, 1)): rbox(f"{name}.end{s_}", (0, y - s_ * .03, .565), (1.60, .075, .52), .03, PT if s_ > 0 else BK, 6)
+        for y, s_ in ((-2.37, -1), (2.37, 1)): rbox(f"{name}.end{s_}", (0, y - s_ * .045, .572), (1.615, .13, .60), .055, PT, 10)
+        rbox(f"{name}.mouth", (0, -2.385, .66), (1.66, .035, .235), .016, BK, 6)
         for k in range(46): rbox(f"{name}.gr{k}", ((k - 22.5) * .0205, -2.405, .66), (.006, .02, .19), .0025, CH, 3, sub=0)            # vertical-bar grille
         for z in (.565, .757): rbox(f"{name}.grf{z}", (0, -2.408, z), (1.0, .03, .014), .005, CH, 4)
         for sg in (1, -1):
@@ -76,8 +78,8 @@ def build(name="CAR", interior=True, exterior=True, glazing=True):
             for y0, y1, z in ((-2.34, 2.34, .603),): tube(f"{name}.trim{sg}", [(sg * .904 * end(y), y, z) for y in np.linspace(y0, y1, 40)], .008, CH, 8)
             for y in (-.86, .27, 1.30): rbox(f"{name}.seam{sg}{y}", (sg * .893, y, .60), (.012, .005, .56), .002, BK, 3, sub=0)
             for y in (.12, 1.16): rbox(f"{name}.handle{sg}{y}", (sg * .904, y, .765), (.025, .13, .022), .008, CH, 5)
-            tube(f"{name}.gut{sg}", [(sg * np.interp(t, [0, .25, .75, 1], [.76, .665, .665, .76]), np.interp(t, [0, .25, .75, 1], [-.76, -.10, .98, 1.50]), np.interp(t, [0, .25, .75, 1], [.945, 1.395, 1.395, .95])) for t in np.linspace(0, 1, 40)], .007, CH, 8)
-            rbox(f"{name}.wm{sg}", (sg * .955, -.52, 1.00), (.15, .05, .095), .02, CH, 6)
+            tube(f"{name}.gut{sg}", [(sg * (np.interp(t, [0, .3, .75, 1], [.785, .640, .640, .77]) * .985 + .004), np.interp(t, [0, .3, .75, 1], [-.775, -.090, .945, 1.46]), np.interp(t, [0, .3, .75, 1], [.93, 1.393, 1.393, .95])) for t in np.linspace(.42 if wild and sg < 0 else 0, 1, 60)], .007, CH, 8)
+            if not (wild and sg < 0): rbox(f"{name}.wm{sg}", (sg * .955, -.52, 1.00), (.15, .05, .095), .02, CH, 6)
         for y, s_ in ((-2.47, -1), (2.47, 1)):
             t = np.linspace(-1, 1, 30); yy = y - s_ * .16 * np.abs(t) ** 7 - s_ * .02 * t * t; 
             for dz, r in ((.455, .034), (.415, .03), (.375, .022)): tube(f"{name}.bump{s_}{dz}", np.stack([t * .90, yy, np.full(30, dz)], 1), r, CH, 12)
@@ -89,7 +91,7 @@ def build(name="CAR", interior=True, exterior=True, glazing=True):
                 for o in (a, b): o.rotation_euler = (0, math.radians(90 * sg), 0); o.location = (sg * .775, y, .318)
         rbox(f"{name}.under", (0, 0, .30), (1.5, 4.3, .18), .03, BK, 5)
     # ---------------- greenhouse: one lofted shell split into pillars and glass
-    nl, nr = 26, 96; Ls = []; a = np.linspace(0, 2 * np.pi, nr, endpoint=False)
+    nl, nr = 48, 420; Ls = []; a = np.linspace(0, 2 * np.pi, nr, endpoint=False)
     for t in np.linspace(0, 1, nl):
         hx = np.interp(t, [0, 1], [.785, .635]); y0, y1 = np.interp(t, [0, 1], [-.80, -.10]), np.interp(t, [0, 1], [1.52, .96]); e = .22; cx, sx = np.cos(a), np.sin(a); f = lambda v: np.sign(v) * np.abs(v) ** e
         x, y = f(cx), f(sx); z = .915 + t * .485; bow = .02 * np.sin(np.pi * t); Ls.append(np.stack([x * (hx + bow), (y0 + y1) / 2 + y * ((y1 - y0) / 2 + bow * .5) - .035 * (1 - x ** 2) * (y < 0) , z + 0 * x], 1))
@@ -97,7 +99,9 @@ def build(name="CAR", interior=True, exterior=True, glazing=True):
     def win(Q):                                                            # > 0 inside a pane
         t = (Q[:, 2] - .915) / .485; hx = .785 - .15 * t; y0, y1 = -.80 + .70 * t, 1.52 - .56 * t; side = hx - np.abs(Q[:, 0]) < .045; fr = Q[:, 1] < y0 + .10; v = np.minimum(t - .035, .925 - t)
         s1 = np.minimum(Q[:, 1] - (y0 + .085), .30 - Q[:, 1]); s2 = np.minimum(Q[:, 1] - .375, (y1 - .115) - Q[:, 1]); sd = np.maximum(s1, s2); fb = hx - .075 - np.abs(Q[:, 0]); return np.where(side & ~fr & (Q[:, 1] < y1 - .06), np.minimum(sd, v), np.minimum(fb, v)) 
-    w = win(GH.P); fr = Surf(GH.P, GH.F).clip(-w); o = fr.build(f"{name}.pillars", None, PT, 0, .022); o.modifiers["Solid"].offset = -1; Surf(fr.P, fr.F).offset(-.026 if False else .0).P
+    w = win(GH.P); fr = Surf(GH.P, GH.F).clip(-w)
+    if wild: fr = fr.clip(lambda Q: np.maximum(np.maximum(Q[:, 0] + .50, Q[:, 1] - .10), Q[:, 2] - 1.375))
+    o = fr.build(f"{name}.pillars", None, PT, 0, .022); o.modifiers["Solid"].offset = -1; Surf(fr.P, fr.F).offset(-.026 if False else .0).P
     lin = Surf(fr.P + np.where(True, 1, 1) * 0, fr.F); N = lin.N; ctr = np.array([0, .4, 1.1]); sgn = np.sign(((lin.P - ctr) * N).sum(1, keepdims=True)); Surf(lin.P - N * sgn * .026, fr.F).build(f"{name}.lining", None, HL, 0)
     if glazing: Surf(GH.P, GH.F).clip(w).build(f"{name}.glass", None, glass(), 0)
     n = 22; u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij"); d = (1 - np.abs(u) ** 6) * (1 - np.abs(v) ** 6); R = np.stack([u * .640, .43 + v * .535, 1.400 + .028 * d], -1).reshape(-1, 3); Surf(R, [f[::-1] for f in grid_faces(n, n)]).build(f"{name}.roof", None, PT, 1); Surf(R - [0, 0, .024], grid_faces(n, n)).build(f"{name}.headliner", None, HL, 1)
@@ -132,7 +136,7 @@ def build(name="CAR", interior=True, exterior=True, glazing=True):
     # rear-view mirror on its own empty: the reflecting face looks along local -Z ... aimed by cinematography
     return root
 
-def mirror(name="CAR.mirror", w=.115, h=.032):
+def mirror(name="CAR.mirror", w=.115, h=.032):                 # its face looks along local +Z
     root = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(root); CH = mt.metal("CAR.chrome", "d9dadb", .06)
     n = 56; a = np.linspace(0, 2 * np.pi, n, endpoint=False); f = lambda v, e: np.sign(v) * np.abs(v) ** e; x, y = f(np.cos(a), .32) , f(np.sin(a), .5); g = G("CAR.silver"); m = g.m if not g.fresh else g.done(g.bsdf(Base_Color=(.86, .88, .87, 1), Metallic=1., Roughness=.004))
     P = np.concatenate([np.stack([x * w * k, y * h * k, 0 * x], 1) for k in np.linspace(.001, 1, 5)]); A = Surf(P, grid_faces(5, n, close=True)).build(name + ".face", None, m, 0)

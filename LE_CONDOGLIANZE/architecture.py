@@ -31,7 +31,7 @@ def travertine(name="LC.travertine", tint="d8c7a8", dark="9d8462", scale=1.0, ve
     rough = g.math("ADD", .46 if floor else .62, g.math("MULTIPLY", g.noise(p, 1.3, 4), .28))
     return g.done(g.bsdf(Base_Color=c, Roughness=rough, Specular_IOR_Level=.35, Normal=nn))
 
-def concrete(name="LC.concrete", tint="c08a4e", dark="8f5f33", boards=.18):
+def concrete(name="LC.concrete", tint="bd9462", dark="8c6840", boards=.18):
     """Ochre concrete with board-marked formwork, tie holes and weathering."""
     g = G(name)
     if not g.fresh: return g.m
@@ -40,7 +40,7 @@ def concrete(name="LC.concrete", tint="c08a4e", dark="8f5f33", boards=.18):
     b = g.math("DIVIDE", z, boards); br = g.new("ShaderNodeTexWhiteNoise", 0, {"noise_dimensions": "1D"}, W=g.math("FLOOR", b)); fb = g.math("FRACT", b); jm = g.math("MULTIPLY", g.step(g.math("MINIMUM", fb, g.math("SUBTRACT", 1.0, fb)), .05, .0), vert)
     grain = g.noise(g.new("ShaderNodeCombineXYZ", 0, X=g.math("MULTIPLY", u, 1.4), Y=g.math("MULTIPLY", z, 60), Z=g.math("MULTIPLY", br, 20)), 1.0, 4, .6, .4)
     big, mid = g.noise(p, .25, 5, .62), g.noise(p, 2.4, 6, .65); c = g.mix(g.math("MULTIPLY", big, .75), srgb(tint), srgb(dark)); c = g.mix(g.math("MULTIPLY", g.step(mid, .5, .8), .35), c, srgb("d9b27c"))
-    c = g.mix(g.math("MULTIPLY", br, .16), c, srgb("7d5530")); streak = g.noise(g.new("ShaderNodeCombineXYZ", 0, X=g.math("MULTIPLY", u, 3.1), Y=g.math("MULTIPLY", z, .12), Z=3.0), 1.0, 5, .65)
+    c = g.mix(g.math("MULTIPLY", br, .16), c, srgb("7d5c3a")); streak = g.noise(g.new("ShaderNodeCombineXYZ", 0, X=g.math("MULTIPLY", u, 3.1), Y=g.math("MULTIPLY", z, .12), Z=3.0), 1.0, 5, .65)
     c = g.mix(g.math("MULTIPLY", g.math("MULTIPLY", g.step(streak, .52, .78), vert), .5), c, srgb("4d3a27")); c = g.mix(g.math("MULTIPLY", g.step(streak, .30, .18), .35), c, srgb("e6cfa4")); c = g.mix(g.math("MULTIPLY", jm, .30), c, srgb("5c3f24"))
     h = g.math("SUBTRACT", g.math("ADD", g.math("MULTIPLY", grain, .5), g.math("MULTIPLY", mid, .5)), g.math("MULTIPLY", jm, 1.3))
     return g.done(g.bsdf(Base_Color=c, Roughness=.86, Specular_IOR_Level=.22, Normal=g.bump(h, .55, .010)))
@@ -69,7 +69,10 @@ def build(detail=True):
     T = travertine(); TF = travertine("LC.travfloor", "d3c2a2", "a48c68", slab=(1.8, .9), floor=True, wear=.8); K = concrete(); D = travertine("LC.travdark", "b8a37f", "7c6444", slab=(2.4, .8))
     # ---- ground
     box("piazza", (-90, -14, -.5), (90, WALL_Y + 40, 0), TF, .0); box("forecourt", (-400, -400, -.62), (400, -14.0, -.12), asphalt(), .0); box("step1", (-90, -14.42, -.3), (90, -14, -.06), T, .01)
-    box("far.ground", (-900, WALL_Y + 40, -.6), (900, 1200, -.05), mt.simple("LC.scrub", "8d8155", .95), 0)
+    box("far.ground", (-900, WALL_Y + 40, -.6), (900, 1200, -.05), mt.simple("LC.scrub", "a39568", .95), 0)
+    n = 96; q = np.linspace(0, 2 * np.pi, n, endpoint=False); r_ = np.random.default_rng(6); from surfaces import Surf, grid_faces      # the plain, and low hazy hills all around it
+    hz = 26 + 16 * np.sin(q * 3 + 1) + 11 * np.sin(q * 7 + 2) + 6 * np.sin(q * 17); rows = [np.stack([R * np.cos(q), R * np.sin(q), z + 0 * q], 1) for R, z in ((390, -.13), (900, -.4), (1500, 0))] + [np.stack([2100 * np.cos(q), 2100 * np.sin(q), np.maximum(hz, 3)], 1)]
+    Surf(np.concatenate(rows), grid_faces(4, n, close=True)).build("plain", None, mt.simple("LC.plain", "a99c7c", 1.), 0)
     # ---- the great wall: a giant order of rectangular voids. Uneven bays, one bricked blind.
     px = [-78, -70.5, -63, -55.5, -48, -40.5, -33, -25.5, -18, -10.5, -3, 4.5, 12, 19.5, 27, 34.5, 42, 49.5, 57, 64.5, 72]; pw = 1.9; dep = 5.2
     pier = box("pier.0", (0, 0, 0), (pw, dep, H - 3.2), T, .02).data; bpy.data.objects.remove(bpy.data.objects["pier.0"])

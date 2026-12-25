@@ -1,5 +1,5 @@
 """LE CONDOGLIANZE - global production configuration."""
-import os
+import os; os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent

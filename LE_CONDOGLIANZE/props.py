@@ -50,7 +50,7 @@ def banknote(name, seed=0, curl=.010):
     return sheet(name, W, Hh, paper("LC.lira", banknote_texture(), "d8c39c", .82), lambda x, y: curl * k[0] * (x / W * 2) ** 2 + .0020 * k[1] * np.abs(x / W * 2) ** .8 * -1 + .0012 * np.sin(y * 90 * k[2] + x * 30), 49, 21)
 
 PHOTO_W, PHOTO_H = .128, .092                                             # the whole print; deckled white border
-CUT = .575                                                                  # Vittorio cut himself this fraction of the print
+CUT = .500                                                                  # Vittorio cut himself this fraction of the print
 def photo(name, cropped=False, curl=.004):
     f = TEXTURES / "fotografia.png"; m = paper("LC.photo", f, "efe6d2", .42, .75)
     if cropped:
@@ -98,7 +98,7 @@ def handbag(name, inner_view=False, size=(.27, .105, .185)):
 def coffin(name):
     """Walnut, tapered, with a carved lid, nickel handles and a spray of flowers."""
     from automobile import wood; WD = wood("LC.walnut"); NK = mt.metal("LC.nickel", "b9b3a4", .2); o = []; L = 2.02
-    y = np.linspace(-L / 2, L / 2, 25); w = np.interp((y + L / 2) / L, [0, .30, 1], [.25, .335, .215]); secs = [(.0, .86), (.02, .90), (.30, 1.0), (.315, 1.06), (.335, 1.06), (.345, 1.0), (.42, .80), (.445, .60), (.455, .02)]
+    y = np.linspace(-L / 2, L / 2, 25); w = np.interp((y + L / 2) / L, [0, .30, 1], [.25, .335, .215]); secs = [(.0, .86), (.02, .90), (.30, 1.0), (.315, 1.06), (.335, 1.06), (.345, 1.0), (.42, .80), (.445, .60), (.456, .0)]
     for sg in (1, -1):
         P = np.concatenate([np.stack([sg * w * k, y * (1 + .015 * (k - 1)), np.full(25, z)], 1) for z, k in secs]); F = grid_faces(len(secs), 25); o.append(Surf(P, F if sg < 0 else [f[::-1] for f in F]).build(f"{name}.s{sg}", None, WD, 1))
     for e in (0, 24):
@@ -107,10 +107,15 @@ def coffin(name):
         for yy in (-.62, 0, .62): ww = np.interp(yy, y, w); o.append(tube(f"{name}.h{sg}{yy}", [(sg * (ww + .01), yy - .09, .22), (sg * (ww + .05), yy - .075, .20), (sg * (ww + .05), yy + .075, .20), (sg * (ww + .01), yy + .09, .22)], .009, NK, 10))
     r = np.random.default_rng(3); pet = mt.simple("LC.petal", "efe6d6", .7); red = mt.simple("LC.petalr", "9b1a1c", .65); lf = mt.simple("LC.leafy", "26371a", .6)
     P, F, k = {0: [], 1: [], 2: []}, {0: [], 1: [], 2: []}, None                       # carnations: crumpled petal discs
-    for i in range(95):
-        c = np.array([r.normal(0, .105), r.normal(.1, .33), .47 + .10 * r.random()]); c[2] -= .5 * abs(c[0]) ** 1.3; m = 0 if r.random() < .72 else 1; q = np.linspace(0, 2 * np.pi, 14, endpoint=False)
-        for l in range(5): rr = .034 * (1 - .15 * l); up = .006 + .007 * l; V = np.concatenate([[c + [0, 0, up]], c + np.stack([rr * np.cos(q + l) * (1 + .12 * np.sin(5 * q)), rr * np.sin(q + l) * (1 + .12 * np.cos(4 * q)), up + .010 * np.sin(7 * q + l)], 1)]); b = len(P[m]); P[m] += V.tolist(); F[m] += [[b, b + 1 + j, b + 1 + (j + 1) % 14] for j in range(14)]
-    for i in range(420): c = np.array([r.normal(0, .15), r.normal(.1, .42), .455]); c[2] -= .6 * abs(c[0]) ** 1.2; d = np.array([r.normal(), r.normal(), .35]); d /= np.linalg.norm(d); s = np.cross(d, [0, 0, 1.]) * .010; b = len(P[2]); P[2] += [(c - s * .3).tolist(), (c + d * .05 - s).tolist(), (c + d * .11).tolist(), (c + d * .05 + s).tolist()]; F[2].append([b, b + 1, b + 2, b + 3])
+    lid = lambda x, y_: np.interp(abs(x) / np.interp(y_, y, w), [0, .60, .80, 1.0], [.455, .445, .42, .345])
+    for i in range(170):
+        c = np.array([np.clip(r.normal(0, .085), -.2, .2), np.clip(r.normal(.05, .27), -.62, .68), 0.]); c[2] = lid(c[0], c[1]) + .015 + .13 * r.random() * np.exp(-(c[0] / .11) ** 2 - ((c[1] - .05) / .42) ** 2); m = 0 if r.random() < .72 else 1; q = np.linspace(0, 2 * np.pi, 26, endpoint=False); R0 = r.uniform(.026, .036); tl = r.normal(0, .25, 2)
+        for l in range(7):                                                  # carnation: seven frilled skirts, the inner ones nearly upright
+            rr, up, ph_ = R0 * (1 - .115 * l), .004 + .0042 * l, r.uniform(0, 6.28); rows = [np.stack([.12 * rr * np.cos(q), .12 * rr * np.sin(q), 0 * q + up], 1)]
+            for k_, e_ in ((.55, .0), (.85, .5), (1., 1.)): f_ = 1 + e_ * (.10 * np.sin(5 * q + ph_) + .07 * np.sin(11 * q + 2 * ph_)); z_ = up + rr * (.10 + .13 * l) * k_ ** 2 + e_ * .0045 * np.sin(9 * q + ph_ * 3); rows.append(np.stack([rr * k_ * f_ * np.cos(q), rr * k_ * f_ * np.sin(q), z_], 1))
+            V = np.concatenate(rows); V[:, 2] += V[:, 0] * tl[0] + V[:, 1] * tl[1]; b = len(P[m]); P[m] += (V + c).tolist(); F[m] += grid_faces(4, 26, b, close=True)
+    for i in range(520):
+        c = np.array([np.clip(r.normal(0, .11), -.22, .22), np.clip(r.normal(.05, .31), -.7, .76), 0.]); c[2] = lid(c[0], c[1]) + .004 + .08 * r.random() * np.exp(-(c[0] / .10) ** 2 - ((c[1] - .05) / .4) ** 2); d = np.array([r.normal(), r.normal(), .35]); d /= np.linalg.norm(d); s = np.cross(d, [0, 0, 1.]) * .010; b = len(P[2]); P[2] += [(c - s * .3).tolist(), (c + d * .05 - s).tolist(), (c + d * .11).tolist(), (c + d * .05 + s).tolist()]; F[2].append([b, b + 1, b + 2, b + 3])
     for m, mat in ((0, pet), (1, red), (2, lf)): o.append(Surf(np.array(P[m]), F[m]).build(f"{name}.fl{m}", None, mat, 0))
     return group(name, o)
 
@@ -119,3 +124,25 @@ def handkerchief(name, seed=0, open_=1.0):
     n = 60; u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij"); r = np.maximum(np.abs(u), np.abs(v)); a = np.arctan2(v, u); q = r * .15 * open_
     rad = .012 + .060 * ss(.15, 1, r) * (1 + .35 * np.cos(4 * a)) * open_; ruf = .010 * np.sin(9 * a + 2) * ss(.2, .9, r) + .006 * np.sin(17 * a) * ss(.4, 1, r); z = .018 - .125 * r ** 1.25 * (1 + .18 * np.cos(4 * a + .6)); P = np.stack([(rad + ruf) * np.cos(a), (rad + ruf) * np.sin(a) * .8, z], -1).reshape(-1, 3)
     return Surf(P, grid_faces(n, n)).build(name, None, mt.cloth("LC.cotton", "efece4", "dcd8cd", rough=.85, sheen=.3, folds=.4, weave=1300), 1, .0006)
+
+def newspaper_texture():
+    """An invented daily of September 1974."""
+    f = TEXTURES / "giornale.png"
+    if f.exists(): return f
+    from PIL import Image, ImageDraw, ImageFont; W, Hh = 1160, 840; im = Image.new("RGB", (W, Hh), (222, 213, 190)); d = ImageDraw.Draw(im); F = lambda s, b=True: ImageFont.truetype("/usr/share/fonts/truetype/fonts-oldstandard/OldStandard-%s.ttf" % ("Bold" if b else "Regular"), s); r = np.random.default_rng(4); ink = (38, 34, 32)
+    for x0, head, sub in ((20, "IL CORRIERE DI MAREMMA", "L'AUSTERITY NON FINISCE CON L'ESTATE"), (600, "CRONACA E NECROLOGI", "CORDOGLIO PER VITTORIO, AMICO DI TUTTI")):
+        d.text((x0, 14), head, font=F(40), fill=ink); d.line((x0, 66, x0 + 530, 66), fill=ink, width=3); d.text((x0, 72), "settembre 1974  -  lire 150", font=F(16, False), fill=ink); d.text((x0, 98), sub, font=F(24), fill=ink)
+        for c in range(4):
+            for y in range(140, 810, 9):
+                if (y // 9) % 23 < 21: d.line((x0 + c * 134, y, x0 + c * 134 + int(r.uniform(96, 122)), y), fill=(92, 86, 78), width=4)
+        d.rectangle((x0 + 134, 260, x0 + 134 * 3 - 14, 470), fill=(120, 112, 100)); d.ellipse((x0 + 220, 300, x0 + 290, 390), fill=(70, 64, 58))
+    im.save(f); return f
+
+def newspaper(name, pts, nx, ny):
+    o = Surf(pts, [f[::-1] for f in grid_faces(nx, ny)]).build(name, None, paper("LC.news", newspaper_texture(), "d8ceb4", .9), 1); me = o.data; l = me.uv_layers.new(name="UVMap"); q = [(me.loops[i].vertex_index // ny / (nx - 1), me.loops[i].vertex_index % ny / (ny - 1)) for i in range(len(me.loops))]; l.data.foreach_set("uv", np.array(q, np.float32).ravel()); return o
+
+def bier(name, L=2.12, W=.62, top=.62):
+    """Low funeral trolley hidden by a pleated black velvet pall with a gold cord."""
+    n = 260; a = np.linspace(0, 2 * np.pi, n, endpoint=False); f = lambda v, e: np.sign(v) * np.abs(v) ** e; x, y = f(np.cos(a), .16), f(np.sin(a), .16); per = np.cumsum(np.hypot(np.diff(x, append=x[0]) * L / 2, np.diff(y, append=y[0]) * W / 2)); rows = []
+    for z, o, p in ((top, -.30, 0), (top, -.02, 0), (top - .006, .0, 0), (top - .05, .006, .002), (.38, .020, .010), (.18, .034, .018), (.02, .046, .024)): w = p * np.sin(per * 2 * np.pi / .105 + .6 * np.sin(per * 7)); rows.append(np.stack([y * (W / 2 + o) + np.sign(y) * np.abs(y) ** 8 * w, x * (L / 2 + o) + np.sign(x) * np.abs(x) ** 8 * w, np.full(n, z)], 1))
+    V = mt.cloth("LC.velvet", "0b090a", "151113", rough=.85, sheen=.9, folds=.5); G_ = mt.simple("LC.goldcord", "a67c33", .45, .6); P = Surf(np.concatenate(rows), [q[::-1] for q in grid_faces(7, n, close=True)] + [list(range(n))]).build(name + ".pall", None, V, 0); c = rows[3] + [0, 0, -.004]; t = tube(name + ".cord", (c - [0, 0, 0]) * [1.012, 1.006, 1], .007, G_, 8, True); return group(name, [P, t])

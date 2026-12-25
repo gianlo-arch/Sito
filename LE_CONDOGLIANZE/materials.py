@@ -63,7 +63,7 @@ class G:
         s.set(n.inputs["Height"], h)
         if normal is not None: s.set(n.inputs["Normal"], normal)
         return n.outputs[0]
-    def bsdf(s, **kw): return s.new("ShaderNodeBsdfPrincipled", 0, **kw)
+    def bsdf(s, _props=None, **kw): return s.new("ShaderNodeBsdfPrincipled", 0, _props, **kw)
     def done(s, shader, disp=None):
         s.t.links.new(shader, s.out.inputs[0])
         if disp is not None: s.t.links.new(disp, s.out.inputs[2])
@@ -81,60 +81,52 @@ def sharpen_masks():
     cv2.imwrite(str(f), np.clip((d / 40 * .5 + .5) * 65535, 0, 65535).astype(np.uint16)); return f
 
 # ------------------------------------------------------------------ people
-def skin(name, tone="e6bfa4", blush="c7705c", lips=None, lip_gloss=.35, age=.3, lids=None, smudge=0., freckle=0., sss=.12, scalp=None):
+def skin(name, tone="e6bfa4", blush="c7705c", lips=None, lip_gloss=.35, age=.3, lids=None, crease_lines=(), smudge=0., freckle=0., sss=.12, scalp=None, who="OCCHIALI", male=False):
+    """Skin built on scanned detail: pores and wrinkles (mm of relief), regional tone, gloss map, hands with tendons and veins."""
+    import skinmaps as K
     g = G(name)
     if not g.fresh: return g.m
-    uv = g.new("ShaderNodeUVMap", 0, {"uv_map": "UVMap"}); p = g.attr("rest", "Vector")
-    base = srgb(tone); red = srgb(blush)
+    K.tone_maps(); uv = g.new("ShaderNodeUVMap", 0, {"uv_map": "UVMap"}); suv = g.new("ShaderNodeUVMap", 0, {"uv_map": "scan"}); huv = g.new("ShaderNodeUVMap", 0, {"uv_map": "hand"}); p = g.attr("rest", "Vector"); sw, hw = g.attr("scanw"), g.attr("handw"); k = "m" if male else "f"
+    base = srgb(tone); red = srgb(blush); X2 = lambda c: g.new("ShaderNodeVectorMath", 0, {"operation": "SCALE"}, i0=c, Scale=2.0)
     big, mid, fine = g.noise(p, 14, 3), g.noise(p, 70, 4), g.noise(p, 420, 3)
-    c = g.mix(g.math("MULTIPLY", g.step(big, .30, .80), .16), base, red)
-    c = g.mix(g.math("MULTIPLY", g.step(mid, .42, .85), .06 + .08 * age), c, tuple(x * .85 for x in red[:3]) + (1,))
-    c = g.mix(g.math("MULTIPLY", g.attr("blush"), .42), c, red)                       # cheeks, nose, ears, knuckles
-    c = g.mix(g.math("MULTIPLY", g.attr("socket"), .30 + .35 * age), c, srgb("8a5a55"))      # around the eyes
-    if lids: c = g.mix(g.math("MULTIPLY", g.attr("lid"), .75), c, srgb(lids))
+    c = g.mix(g.math("MULTIPLY", g.step(big, .30, .80), .14), base, red); c = g.mix(g.math("MULTIPLY", g.step(mid, .42, .85), .05 + .06 * age), c, tuple(x * .85 for x in red[:3]) + (1,))
+    T = g.img(K.TEXTURES / f"skin_tone_{k}.png", suv).outputs[0]; c = g.mix(g.math("MULTIPLY", sw, .78 if male else .62), c, X2(T), "MULTIPLY")                             # scanned colour variation
+    hold = 0 if age < .25 else 2 if age > .7 else 1; hh, hc = K.hand_maps(hold); HT = g.img(hc, huv); HT.image.alpha_mode = "CHANNEL_PACKED"; c = g.mix(hw, c, X2(HT.outputs[0]), "MULTIPLY"); nail = g.math("MULTIPLY", HT.outputs[1], hw)
+    c = g.mix(g.math("MULTIPLY", g.attr("blush"), .26 if not lips else .32), c, red)
+    c = g.mix(g.math("MULTIPLY", g.attr("socket"), .16 + .30 * age), c, srgb("8a5550"))
+    if lids: c = g.mix(g.math("MULTIPLY", g.attr("lid"), .62), c, srgb(lids))
     if freckle: c = g.mix(g.math("MULTIPLY", g.step(g.noise(p, 260, 2), .64, .72), freckle), c, srgb("8f5a3c"))
-    if age > .5: c = g.mix(g.math("MULTIPLY", g.step(g.noise(p, 110, 2, .4), .70, .76), .22), c, srgb("9a6748"))   # sun spots
-    c = g.mix(g.math("MULTIPLY", g.attr("beard"), .38), c, srgb("6c5a52"))
+    if age > .5: c = g.mix(g.math("MULTIPLY", g.step(g.noise(p, 90, 2, .4), .69, .76), .26), c, srgb("8f5f42"))
     inside = g.img(MPFB / "textures/mpfb_inside-mouth.jpg", uv).outputs[0]; c = g.mix(inside, c, srgb("5a1f1c"))
-    if scalp: c = g.mix(g.math("MULTIPLY", g.attr("scalp"), .93), c, srgb(scalp))
+    if scalp: c = g.mix(g.math("MULTIPLY", g.attr("scalp"), .90), c, srgb(scalp))
     sd = g.img(sharpen_masks(), uv).outputs[0]
-    # lip edge wavers slightly: painted by hand, with one small slip at the corner
-    wob = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(p, 300, 2), .5), .035 if lips else .15)
-    m = g.step(g.math("ADD", sd, wob), .485 if lips else .42, .515 if lips else .60)
+    wob = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(p, 300, 2), .5), .035 if lips else .15); m = g.step(g.math("ADD", sd, wob), .485 if lips else .42, .515 if lips else .60)
     if smudge: m = g.math("MAXIMUM", m, g.math("MULTIPLY", g.attr("smudge"), smudge))
-    crease = g.noise(g.scale(p, (900, 60, 90)), 1.0, 3, .6)                 # vertical lip folds
-    lc = srgb(lips) if lips else tuple(np.array(red) * (.86, .72, .74, 1))
-    lipc = g.mix(g.math("MULTIPLY", g.step(crease, .35, .7), .35), lc, tuple(np.array(lc) * (.55, .45, .45, 1)))
-    c = g.mix(m if lips else g.math("MULTIPLY", m, .62), c, lipc)
-    pore = g.new("ShaderNodeTexVoronoi", 0, Vector=p, Scale=1700.0)
-    line = g.noise(g.scale(p, (50, 50, 520)), 1.0, 3, .6)                   # horizontal expression lines
-    h = g.math("ADD", g.math("MULTIPLY", pore, .5), g.math("MULTIPLY", fine, .6))
-    h = g.math("ADD", h, g.math("MULTIPLY", g.math("MULTIPLY", line, g.attr("lines")), 2.2 * age))
-    h = g.mix(m, h, g.math("MULTIPLY", crease, 2.6))
-    n = g.bump(h, .16 + .16 * age, .0005)
-    r = g.math("ADD", .40, g.math("MULTIPLY", mid, .20)); r = g.math("SUBTRACT", r, g.math("MULTIPLY", g.attr("oily"), .10))
-    r = g.mix(m, r, lip_gloss if lips else .42)
-    return g.done(g.bsdf(Base_Color=c, Roughness=r, Subsurface_Weight=sss, Subsurface_Radius=(1.0, .32, .16),
-                         Subsurface_Scale=.012, Specular_IOR_Level=.42, Normal=n))
+    crease = g.noise(g.scale(p, (1100, 60, 110)), 1.0, 4, .6); lc = srgb(lips) if lips else tuple(np.array(red) * (.86, .72, .74, 1))
+    lipc = g.mix(g.math("MULTIPLY", g.step(crease, .35, .7), .30), lc, tuple(np.array(lc) * (.55, .45, .45, 1))); c = g.mix(g.math("MULTIPLY", m, .94) if lips else g.math("MULTIPLY", m, .62), c, lipc)
+    pore = g.new("ShaderNodeTexVoronoi", 0, Vector=p, Scale=1500.0); h0 = g.math("ADD", g.math("MULTIPLY", pore, .5), g.math("MULTIPLY", fine, .7)); inv = g.math("SUBTRACT", 1.0, g.math("MAXIMUM", sw, hw)); n = g.bump(h0, g.math("MULTIPLY", inv, .30), .0005)
+    n = g.bump(g.img(K.relief(who, crease_lines), suv).outputs[0], sw, K.RANGE / 1000, n); n = g.bump(g.img(hh, huv).outputs[0], hw, K.RANGE / 1000, n); n = g.bump(crease, g.math("MULTIPLY", m, .45), .0004, n)
+    gl = g.img(K.TEXTURES / f"skin_gloss_{k}.png", suv).outputs[0]; r = g.math("SUBTRACT", .56, g.math("MULTIPLY", g.math("MULTIPLY", gl, sw), .24 if not lips else .17)); r = g.math("ADD", r, g.math("MULTIPLY", g.math("SUBTRACT", mid, .5), .12)); r = g.mix(m, r, lip_gloss if lips else .44); r = g.mix(nail, r, .26)
+    return g.done(g.bsdf(_props=dict(subsurface_method="RANDOM_WALK_SKIN"), Base_Color=c, Roughness=r, Subsurface_Weight=min(1., sss * 6.5), Subsurface_Radius=(1.0, .30, .14), Subsurface_Scale=.0030, Subsurface_Anisotropy=.75, Subsurface_IOR=1.4, Specular_IOR_Level=.46, Sheen_Weight=.06, Sheen_Roughness=.35, Normal=n))
 
 def eye(name, iris="3b2413", ring="140b06"):
+    """Iris with stroma, collarette and limbal ring; sclera with vessels that thicken towards the corners."""
     g = G(name)
     if not g.fresh: return g.m
-    p = g.attr("eyeco", "Vector")                                # unit-sphere coordinates, -Y is forward
-    s = g.new("ShaderNodeSeparateXYZ", None, Vector=p)
-    r = g.math("SQRT", g.math("ADD", g.math("POWER", s.outputs[0], 2), g.math("POWER", s.outputs[2], 2)))
-    front = g.step(g.math("MULTIPLY", s.outputs[1], -1), 0, .1)
-    ang = g.math("ARCTAN2", s.outputs[2], s.outputs[0])
-    fib = g.noise(g.new("ShaderNodeCombineXYZ", 0, X=g.math("MULTIPLY", ang, 7), Y=g.math("MULTIPLY", r, 5)), 2.2, 4, .65)
-    ir = g.mix(fib, srgb(ring), tuple(min(1, x * 1.7) for x in srgb(iris)[:3]) + (1,))
-    ir = g.mix(g.step(r, .20, .14), ir, tuple(min(1, x * 1.9) for x in srgb(iris)[:3]) + (1,)); ir = g.mix(g.step(r, .40, .47), ir, srgb(ring))
-    vein = g.step(g.noise(g.scale(p, (4, 4, 14)), 2.4, 5, .7, 1.2), .60, .72)
-    scl = g.mix(g.math("MULTIPLY", vein, g.math("MULTIPLY", g.step(r, .45, .95), .35)), srgb("e2d8cc"), srgb("b4584a"))
-    scl = g.mix(g.step(r, .62, 1.0), scl, srgb("b98878"))
-    c = g.mix(g.math("MULTIPLY", g.step(r, .50, .455), front), scl, ir)
-    c = g.mix(g.math("MULTIPLY", g.step(r, .185, .165), front), c, (.002, .002, .002, 1))
-    return g.done(g.bsdf(Base_Color=c, Roughness=.28, Coat_Weight=1.0, Coat_Roughness=.03, Coat_IOR=1.376, Subsurface_Weight=.05,
-                         Subsurface_Scale=.004))
+    p = g.attr("eyeco", "Vector"); s = g.new("ShaderNodeSeparateXYZ", None, Vector=p); X, Z = s.outputs[0], s.outputs[2]                                 # unit-sphere coordinates, -Y is forward
+    r = g.math("SQRT", g.math("ADD", g.math("POWER", X, 2), g.math("POWER", Z, 2))); front = g.step(g.math("MULTIPLY", s.outputs[1], -1), 0, .1); nrm = g.new("ShaderNodeVectorMath", 0, {"operation": "NORMALIZE"}, i0=g.new("ShaderNodeCombineXYZ", 0, X=X, Y=Z))
+    ring_ = lambda sc, rad, det, seed: g.noise(g.new("ShaderNodeVectorMath", 0, {"operation": "ADD"}, i0=g.scale(nrm, (sc, sc, 0)), i1=g.new("ShaderNodeCombineXYZ", 0, X=seed, Z=g.math("MULTIPLY", r, rad))), 1.0, det, .6, .25)
+    fib, fur = ring_(26., 3.0, 4, 0.), ring_(9., 7., 3, 7.); I = np.array(srgb(iris)[:3]); mul = lambda k: tuple(np.clip(I * k, 0, 1)) + (1,)
+    ir = g.mix(g.step(fib, .34, .66), mul(.42), mul(1.9)); ir = g.mix(g.math("MULTIPLY", g.step(fur, .52, .68), .55), ir, mul(.35)); ir = g.mix(g.math("MULTIPLY", g.math("MULTIPLY", g.step(r, .15, .20), g.step(r, .30, .23)), .55), ir, tuple(np.clip(I * np.array([2.7, 2.2, 1.5]), 0, 1)) + (1,))
+    ir = g.mix(g.step(r, .375, .47), ir, srgb(ring)); vein = g.step(g.noise(g.scale(p, (4, 4, 15)), 2.6, 6, .72, 1.4), .56, .66); scl = g.mix(g.math("MULTIPLY", vein, g.math("MULTIPLY", g.step(r, .50, .92), .42)), srgb("d8cdc0"), srgb("ab4a3e")); scl = g.mix(g.step(r, .60, .96), scl, srgb("b98474"))
+    c = g.mix(g.math("MULTIPLY", g.step(r, .505, .455), front), scl, ir); c = g.mix(g.math("MULTIPLY", g.step(r, .158, .143), front), c, (.0015, .0015, .0015, 1))
+    return g.done(g.bsdf(Base_Color=c, Roughness=g.mix(g.step(r, .50, .46), .30, .6), Specular_IOR_Level=.3, Coat_Weight=1.0, Coat_Roughness=.02, Coat_IOR=1.376, Subsurface_Weight=.12, Subsurface_Scale=.0012, Normal=g.bump(g.noise(p, 9, 3), .08, .0004)))
+
+def tear(name="LC.tear"):
+    """The film of water along the lower lid: nothing but its reflection."""
+    g = G(name)
+    if not g.fresh: return g.m
+    return g.done(g.new("ShaderNodeMixShader", 0, i0=g.math("MULTIPLY_ADD", g.math("POWER", g.new("ShaderNodeLayerWeight", 1, Blend=.5), 3.0), .75, .10), i1=g.new("ShaderNodeBsdfTransparent", 0), i2=g.new("ShaderNodeBsdfAnisotropic", 0, Roughness=.04, Color=(1, 1, 1, 1))))
 
 def hair(name, colour="1c100a", tip=None, rough=.32, grey=0.):
     g = G(name)
@@ -151,23 +143,18 @@ def strand(name, colour):                                       # brows and lash
     return g.m if not g.fresh else g.done(g.bsdf(Base_Color=srgb(colour), Roughness=.5, Specular_IOR_Level=.25))
 
 def cloth(name, colour, colour2=None, weave=900, rough=.8, sheen=.35, folds=1.0, spec=.25, twill=False, coat=0.):
-    """Woven fabric with thread bump, twill or silk response and long gravity folds."""
+    """Woven fabric: irregular yarns (never a periodic pattern, so no moire), melange, and gravity folds. The sheen takes the colour of the cloth."""
     g = G(name)
     if not g.fresh: return g.m
     p = g.attr("rest", "Vector"); c1 = srgb(colour); c2 = srgb(colour2) if colour2 else tuple(x * .72 for x in c1[:3]) + (1,)
-    s = g.new("ShaderNodeSeparateXYZ", None, Vector=p)
-    u = g.math("ADD", s.outputs[0], g.math("MULTIPLY", s.outputs[1], .8)); z = s.outputs[2]
-    a = g.math("SINE", g.math("MULTIPLY", g.math("ADD", u, z if twill else 0.0), weave * 3))
-    b = g.math("SINE", g.math("MULTIPLY", g.math("SUBTRACT", z, u if twill else 0.0), weave * 3))
-    th = g.math("MULTIPLY_ADD", g.math("MULTIPLY", a, b), .5, .5)
-    slub = g.noise(g.scale(p, (180, 180, 18)), 1.0, 3, .6)
-    c = g.mix(g.math("MULTIPLY", g.math("ADD", th, slub), .5), c2, c1)
-    c = g.mix(g.math("MULTIPLY", g.step(g.noise(p, 6, 3), .45, .8), .18), c, tuple(x * .6 for x in c1[:3]) + (1,))
-    fold = g.noise(g.scale(p, (20, 20, 2.0)), 1.0, 2, .4, .5); fold2 = g.noise(g.scale(p, (22, 22, 30)), 1.0, 1, .3, .6)
-    f = g.math("ADD", g.math("MULTIPLY", fold, 1.0), g.math("MULTIPLY", fold2, g.math("ADD", .06, g.math("MULTIPLY", g.attr("crease"), 1.0))))
-    n = g.bump(f, min(1, .60 * folds), .022 * folds); n = g.bump(th, .22, .0004, n)
-    return g.done(g.bsdf(Base_Color=c, Roughness=rough, Sheen_Weight=sheen, Sheen_Roughness=.4, Specular_IOR_Level=spec,
-                         Coat_Weight=coat, Coat_Roughness=.35, Normal=n))
+    s = g.new("ShaderNodeSeparateXYZ", None, Vector=p); u = g.math("ADD", s.outputs[0], g.math("MULTIPLY", s.outputs[1], .8)); z = s.outputs[2]; k = weave / 900
+    a = g.new("ShaderNodeCombineXYZ", 0, X=g.math("MULTIPLY", g.math("ADD", u, z if twill else 0.0), 1500. * k), Y=g.math("MULTIPLY", g.math("SUBTRACT", z, u if twill else 0.0), (170. if twill else 260.) * k)); b = g.new("ShaderNodeCombineXYZ", 0, X=g.math("MULTIPLY", u, 210. * k), Y=g.math("MULTIPLY", z, 1500. * k), Z=5.)
+    yarn = g.math("MULTIPLY_ADD", g.noise(a, 1., 2, .5), .65, g.math("MULTIPLY", g.noise(b, 1., 2, .5), .35)); slub = g.noise(g.scale(p, (180, 180, 18)), 1.0, 3, .6)
+    c = g.mix(g.step(g.math("MULTIPLY_ADD", yarn, .75, g.math("MULTIPLY", slub, .25)), .36, .64), c2, c1); c = g.mix(g.math("MULTIPLY", g.step(g.noise(p, 6, 3), .45, .8), .14), c, tuple(x * .62 for x in c1[:3]) + (1,))
+    fold = g.noise(g.scale(p, (20, 20, 2.0)), 1.0, 2, .4, .5); fold2 = g.noise(g.scale(p, (22, 22, 30)), 1.0, 1, .3, .6); wool = rough > .7; fold3 = g.noise(g.scale(p, (34, 34, 60)), 1., 3, .55, 1.2)
+    f = g.math("ADD", fold, g.math("MULTIPLY", fold2, g.math("ADD", .06, g.math("MULTIPLY", g.attr("crease"), 1.0)))); f = g.math("MULTIPLY_ADD", g.math("MULTIPLY", fold3, g.attr("crease")), .10 if wool else .02, f)
+    n = g.bump(f, min(1, .60 * folds), .022 * folds); n = g.bump(yarn, .35 if wool else .15, .00035, n)
+    return g.done(g.bsdf(Base_Color=c, Roughness=max(rough, .82) if wool else rough, Sheen_Weight=sheen * (.30 if wool else .55), Sheen_Roughness=.55, Sheen_Tint=tuple(min(1., x * 3 + .04) for x in c1[:3]) + (1,), Specular_IOR_Level=spec * (.55 if wool else 1.), Coat_Weight=coat, Coat_Roughness=.35, Normal=n))
 
 def leather(name, colour, rough=.38, grain=1.0, crease=.5, coat=.25):
     g = G(name)

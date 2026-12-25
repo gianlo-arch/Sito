@@ -21,6 +21,7 @@ def base_weights():
         s = np.asarray(_W.sum(1)).ravel(); s[s == 0] = 1; _W = sp.diags(1 / s) @ _W
     return _W
 
+LOD = 0                                    # 1 = background figures: one subdivision level less
 class Surf:
     def __init__(s, P, F, W=None, X=None, uv=None):
         s.P, s.F, s.W, s.X = np.asarray(P, float), F, W, X or {}
@@ -119,6 +120,7 @@ class Surf:
             m = ob.modifiers.new("Solid", "SOLIDIFY"); m.thickness = solid; m.offset = 1; m.use_even_offset = False
         if bevel:
             m = ob.modifiers.new("Bevel", "BEVEL"); m.width = bevel; m.segments = 2
+        subsurf = max(0, subsurf - LOD)
         if subsurf:
             m = ob.modifiers.new("Sub", "SUBSURF"); m.levels = m.render_levels = subsurf
         return ob

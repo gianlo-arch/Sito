@@ -3,3 +3,7 @@ __pycache__/
 # rendered frames are rebuilt by the pipeline
 frames/
 *.blend1
+textures/skin_*.png
+textures/hand_*.png
+textures/scan_uv.npz
+previews/_*

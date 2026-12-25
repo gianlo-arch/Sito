@@ -83,7 +83,7 @@ class Rig:
         to_body = lambda p: W.T @ (np.asarray(p, float) - np.asarray(P.pos, float))
         sp_, ro_, yw = P.spine; k = {"spine05": .16, "spine04": .24, "spine03": .24, "spine02": .20, "spine01": .16}
         for b, w in k.items(): D[b] = rz(yw * w) @ ry(ro_ * w) @ rx(sp_ * w)
-        D["root"] = rz(P.pelvis[2]) @ ry(P.pelvis[1]) @ rx(P.pelvis[0]); D["spine02"] = D["spine02"] @ rx(-1.1 * P.breath)
+        D["root"] = np.asarray(P.pelvis) if np.ndim(P.pelvis) == 2 else rz(P.pelvis[2]) @ ry(P.pelvis[1]) @ rx(P.pelvis[0]); D["spine02"] = D["spine02"] @ rx(-1.1 * P.breath)
         for b, w in {"neck01": .34, "neck02": .33, "neck03": .33}.items(): D[b] = rz(P.neck[2] * w) @ ry(P.neck[1] * w) @ rx(P.neck[0] * w)
         D["neck01"] = D["neck01"] @ rx(.7 * P.breath); D["head"] = rz(P.head[2]) @ ry(P.head[1]) @ rx(P.head[0])
         for S, sg, sh in (("L", 1, P.shrug[0]), ("R", -1, P.shrug[1])): D["clavicle." + S] = ry(-sg * (sh + .8 * P.breath))
@@ -136,7 +136,7 @@ class Rig:
                 fw, out, kn = P.leg[S]; D[ul] = ry(-sg * out) @ rx(-fw); ensure(f"upperleg02.{S}"); D[ll] = rx(kn); ensure(f"lowerleg02.{S}")
                 pt = pt0 if P.footp[S] is None else P.footp[S]; D[ft] = rx(pt); ensure(ft); D["toe1-1." + S] = rx(-pt * .8 + P.toe[S])
             else:
-                g = to_body(f["p"]); pt = f.get("pitch", 0.); yw = f.get("yaw", 0.); M = rz(yw) @ rx(pt0 + pt)          # pitch + = heel up
+                g = to_body(f["p"]); pt = f.get("pitch", 0.); yw = f.get("yaw", 0.); M = W.T @ np.asarray(f["R"]) if "R" in f else rz(yw) @ rx(pt0 + pt)          # pitch + = heel up
                 pole = np.asarray(f.get("pole", (sg * .12, -1., .1)), float); two_bone(ul, ll, ft, g, rz(yw) @ pole, np.array([0, 1., 0])); setT(ft, M)
                 for b in ("toe1-1.", ): D[b + S] = rx(-pt0 * .85 - max(0, pt) * .8 + f.get("toe", 0))
             for k in "2345": D[f"toe{k}-1.{S}"] = D["toe1-1." + S]

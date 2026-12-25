@@ -13,7 +13,7 @@ def ribbons(roots, dirs, nrm, L, w, segs=3, curl=0.):
     """Tapered hair ribbons as mesh; returns points, faces and strand index per point."""
     n = len(roots); t = np.linspace(0, 1, segs + 1); side = unit(np.cross(dirs, nrm))
     c = roots[:, None] + dirs[:, None] * (L[:, None] * t)[..., None] + nrm[:, None] * (curl * L[:, None] * t ** 2)[..., None]
-    wd = (w * (1 - .85 * t))[None, :, None] * side[:, None] / 2
+    wd = (np.asarray(w) * (1 - .85 * t) * np.ones((n, 1)))[:, :, None] * side[:, None] / 2
     P = np.stack([c - wd, c + wd], 2).reshape(-1, 3); F = []
     for i in range(n):
         o = i * 2 * (segs + 1)
@@ -29,7 +29,10 @@ class Human:
         s.skin = Surf.from_base(c, BODY, expr=True); s.T = Surf.from_base(c, TIGHTS)
         near = (np.abs(c[:13380, 0]) < .004) & (c[:13380, 2] < s.eyec[2]) & (c[:13380, 2] > s.mouth[2])
         i = np.where(near)[0]; s.nose = c[i[np.argmin(c[i, 1])]]
+        zs = np.linspace(s.nose[2] - .014, s.nose[2] - .043, 60); hy = [s.skin.bvh.ray_cast(Vector((0, -1, z)), Vector((0, 1, 0)))[0] for z in zs]; hy = np.array([q.y if q else 9 for q in hy])
+        k = min(range(2, 58), key=lambda j: -(hy[j] - .5 * (hy[max(0, j - 8):j].min() + hy[j + 1:j + 9].min()))); s.lips = np.array([0, float(hy[k]), float(zs[k])])      # the crease between the lips, on the surface
         t = s.T.P; m = (np.abs(t[:, 0]) < .012) & (t[:, 2] > .4); s.crotch = t[m, 2].min()
+        for S, g in (("L", EYE_L), ("R", EYE_R)): q = c[g[0]:g[1]]; x = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q ** 2).sum(1), rcond=None)[0]; setattr(s, "ec" + S, x[:3]); s.eye_r = float(np.sqrt(x[3] + x[:3] @ x[:3]))      # eyeballs as spheres
         s.neckz = s.J("neck01")[2]; s.waist = s.J("spine04")[2]
 
     # ------------------------------------------------------------- the face
@@ -58,21 +61,24 @@ class Human:
         neck_l = ss(s.mouth[2] - .045, s.mouth[2] - .06, P[:, 2]) * (P[:, 2] > s.neckz - .02); A["lines"] = np.clip(fore_l + .7 * neck_l, 0, 1)
         import gzip
         sf = np.unique(np.array([base()[2][i] for i in gr.scalp_faces()]).ravel()); hv = np.zeros(13380); hv[sf] = 1
-        line = s.eyec[2] + s.spec.get("hairline", .043); hv *= np.where((s.c[:13380, 1] < s.eyec[1] + .075) & (np.abs(s.c[:13380, 0]) < .066), ss(line, line + .010, s.c[:13380, 2]), 1)
+        hv *= ss(.001, .024, gr.hairline(s.c[:13380], s.eyec, *s.spec.get("hairline", (.058, 0.))))
         kk = {tuple(np.round(p, 6)): i for i, p in enumerate(s.c[:13380])}; 
         for _ in range(3):                                         # soft hairline
             acc, cnt = np.zeros(13380), np.zeros(13380)
             FF = np.array(s.skin.F); m4 = hv[FF].mean(1); [np.add.at(acc, FF[:, j], m4) for j in range(4)]; [np.add.at(cnt, FF[:, j], 1) for j in range(4)]; hv = acc / np.maximum(cnt, 1)
         A["scalp"] = np.array([hv[kk[tuple(np.round(p, 6))]] for p in P])
+        import skinmaps as K
+        idx = np.array([kk[tuple(np.round(p, 6))] for p in P]); suv, conf = K.wrap(); HL = K.hand_layout(); A["scanw"] = ss(.12, .5, conf[idx]); A["handw"] = np.array([HL["w"][i] if i in HL["vert"] else 0. for i in idx])
         A["smudge"] = gauss(P, s.mouth + (.0235, -.02, -.0045), (.0035, .05, .0022))
-        ob = S.build(s.name + ".body", s.arm, mt.skin(s.name + ".skin", tone, age=s.age, **kw), sub, attrs=A, expr=True)
+        ob = S.build(s.name + ".body", s.arm, mt.skin(s.name + ".skin", tone, crease_lines=s.lid_crease(), age=s.age, who=s.name, male=s.male, **kw), sub, attrs=A, expr=True)
         # default UVs for the painted masks
         remap = {tuple(np.round(p, 6)): i for i, p in enumerate(s.c[:13380])}; _, vt, F0, FT, _, _ = base()
         fuv = {tuple(sorted(f)): (f, t) for f, t in zip(F0, FT) if f[0] < 13380}
         idx = [remap[tuple(np.round(p, 6))] for p in P]; uv = ob.data.uv_layers.new(name="UVMap"); buf = []
         for f in S.F:
             g = [idx[i] for i in f]; f0, t0 = fuv[tuple(sorted(g))]; d = dict(zip(f0, t0)); buf += [vt[d[k]] for k in g]
-        uv.data.foreach_set("uv", np.array(buf, np.float32).ravel()); s.ob["body"] = ob
+        uv.data.foreach_set("uv", np.array(buf, np.float32).ravel()); s.ob["body"] = ob; fl = np.array([idx[i] for f in S.F for i in f]); u2 = ob.data.uv_layers.new(name="scan"); u2.data.foreach_set("uv", np.c_[suv[fl, 0], 1 - suv[fl, 1]].astype(np.float32).ravel())
+        u3 = ob.data.uv_layers.new(name="hand"); u3.data.foreach_set("uv", np.array([HL["vert"].get(int(i), (0., 0.)) for i in fl], np.float32).ravel())
         # expressions slide over the bone of the head
         return ob
 
@@ -93,33 +99,63 @@ class Human:
                          ("tongue", TONGUE, mt.simple("LC.tongue", "8c3f3c", .35, coat=.4))):
             s.ob[nm] = Surf.from_base(s.c, r, expr=True).build(f"{s.name}.{nm}", s.arm, m, 1, expr=True)
 
+    def lid_edge(s, side, n=96):
+        """The rim of the eye opening, found by looking straight at the face: [n] points, skin faces."""
+        C = getattr(s, "ec" + side); r = s.eye_r * 1.03; out, fc = [], []
+        for a in np.linspace(0, 2 * np.pi, n, endpoint=False):
+            for q in np.arange(.0008, .024, .0002):
+                x, z = C[0] + q * np.cos(a), C[2] + q * np.sin(a); h = s.skin.bvh.ray_cast(Vector((x, C[1] - .06, z)), Vector((0, 1, 0)), .12); ye = C[1] - np.sqrt(max(r * r - q * q, 0))
+                if h[0] is not None and h[0].y < ye + .0006: out.append(np.array(h[0])); fc.append(h[2]); break
+            else: out.append(np.array([x, C[1], z])); fc.append(fc[-1] if fc else 0)
+        return np.array(out), np.array(fc)
+    def _rims(s):
+        if not hasattr(s, "rim"):
+            s.rim = {}
+            for S in "LR":
+                E, fc = s.lid_edge(S); sg = 1 if S == "L" else -1; i, o = E[np.argmin(E[:, 0] * sg)], E[np.argmax(E[:, 0] * sg)]; t = (E[:, 0] - i[0]) / (o[0] - i[0]); up = E[:, 2] > i[2] + (o[2] - i[2]) * t; s.rim[S] = (E, fc, t, up, i, o, sg)
+        return s.rim
+    def lid_crease(s):
+        """The fold above each open eye, expressed in the coordinates of the skin maps."""
+        import skinmaps as K; uv, _ = K.wrap(); out = []
+        for S, (E, fc, t, up, i, o, sg) in s._rims().items():
+            k = np.where(up)[0]; k = k[np.argsort(t[k])]; k = k[(t[k] > .06) & (t[k] < .97)][::3]; P = E[k] + np.stack([0 * k, 0 * k, .0030 + .0016 * np.sin(np.pi * t[k])], 1); h = [s.skin.bvh.ray_cast(Vector((p[0], p[1] - .05, p[2])), Vector((0, 1, 0))) for p in P]; M = s.skin.attach([np.array(q[0]) for q in h], [q[2] for q in h]); q = M @ uv[s.skin.idx] * 1024; out.append(q[np.r_[True, np.linalg.norm(np.diff(q, axis=0), axis=1) > 1.5]])
+        return out
+
     def lashes(s, colour="0b0807", L=1.0, up=90, lo=45):
+        """Lashes leave the lid margin forwards, then curl; they gather in small wet-looking points. Also the tear film and the caruncle."""
         r = np.random.default_rng(4)
-        for side, rng, C in (("L", LASH_L, s.ecL), ("R", LASH_R, s.ecR)):
-            S = Surf.from_base(s.c, rng, expr=True); q = S.P[np.array(S.F)]; d = np.linalg.norm(q - C, axis=2)
-            isup = q.mean(1)[:, 2] > np.median(q.mean(1)[:, 2]); roots, dirs, nr, ln, fc = [], [], [], [], []
-            w = np.linalg.norm(q[:, 0] - q[:, 2], axis=1)
-            for k in range(up + lo):
-                pool = np.where(isup if k < up else ~isup)[0]; f = r.choice(pool); o = np.argsort(d[f]); a, b, c, e = q[f][o]
-                if np.linalg.norm(a - c) > np.linalg.norm(a - e): c, e = e, c
-                u = r.random(); p0, p1 = a * (1 - u) + b * u, c * (1 - u) + e * u; v = p1 - p0; ll = np.linalg.norm(v) + 1e-9
-                roots.append(p0); dirs.append(v / ll); nr.append(np.array([0, 0, 1. if k < up else -1.])); ln.append((.0085 if k < up else .0045) * L * r.uniform(.8, 1.1)); fc.append(f)
-            P, F, sid = ribbons(np.array(roots), np.array(dirs), np.array(nr), np.array(ln), .00022, 4, .38)
-            s.ob["lash" + side] = S.child(P, F, np.array(fc)[sid]).build(f"{s.name}.lash{side}", s.arm, mt.strand("LC.lash", colour), 0, expr=True)
+        for S, (E, fc, t, isup, inn, outr, sg) in s._rims().items():
+            R, D, N, Ln, FC, W = [], [], [], [], [], []
+            for upper, n in ((True, int(up * 1.5)), (False, int(lo * 1.4))):
+                pool = np.where(isup if upper else ~isup)[0]; pool = pool[np.argsort(t[pool])]; T = t[pool]; g = np.sort(r.uniform(.07, .985, n)); cl = np.round(g * (26 if upper else 17)) / (26 if upper else 17); nz_ = r.normal(0, 1, (60, 2))
+                for a, c in zip(g, cl):
+                    e = np.array([np.interp(a, T, E[pool][:, k]) for k in range(3)]); f = fc[pool[np.argmin(np.abs(T - a))]]; j = nz_[int(round(c * 26)) % 60]; u = (c - .42) * 1.5 + (c - a) * 5.
+                    if upper: d = np.array([sg * (u * .62 + .05 * j[0]), -1., -.10 + .10 * j[1]]); ll = (.0062 + .0036 * np.sin(np.pi * np.clip(a * .8 + .12, 0, 1)) + .0010 * a) * L * r.uniform(.72, 1.06)
+                    else: d = np.array([sg * (u * .55 + .08 * j[0]), -.75, -.62 + .10 * j[1]]); ll = (.0030 + .0014 * a) * L * r.uniform(.6, 1.08)
+                    d = unit(d + r.normal(0, .045, 3)); R.append(e + np.array([0, -.0002, (.00015 if upper else -.0003) + r.uniform(0, .0004) * (1 if upper else -1)])); D.append(d); N.append(np.array([0, .12, 1.]) if upper else np.array([0, -.4, .9])); Ln.append(ll); FC.append(f); W.append(.000078 if upper else .000055)
+            R, D, N, Ln = np.array(R), np.array(D), np.array(N), np.array(Ln); sgm = 6; tt = np.linspace(0, 1, sgm + 1); curl = np.where(np.array(W) > .00006, .78, .30); P = R[:, None] + D[:, None] * (Ln[:, None] * tt)[..., None] + N[:, None] * ((curl * Ln)[:, None] * tt ** 2.1)[..., None]
+            a1 = unit(np.cross(D, N)); a2 = unit(np.cross(a1, D)); q = np.linspace(0, 2 * np.pi, 3, endpoint=False); rad = (np.array(W)[:, None] * (1 - .82 * tt ** 1.5)); V = (P[:, :, None] + rad[:, :, None, None] * (np.cos(q)[None, None, :, None] * a1[:, None, None] + np.sin(q)[None, None, :, None] * a2[:, None, None])).reshape(-1, 3); F = []
+            for k in range(len(R)): F += grid_faces(sgm + 1, 3, k * 3 * (sgm + 1), close=True)
+            s.ob["lash" + S] = s.skin.child(V, F, np.repeat(FC, 3 * (sgm + 1))).build(f"{s.name}.lash{S}", s.arm, mt.strand("LC.lash" + colour, colour), 0, expr=True)
+            C = getattr(s, "ec" + S); k = np.where(~isup)[0]; k = k[np.argsort(t[k])]; k = k[(t[k] > .05) & (t[k] < .97)]; c = E[k]; to = C - c; to[:, 1] = 0; c = c + unit(to) * .00012; rr = np.hypot(c[:, 0] - C[0], c[:, 2] - C[2]); c[:, 1] = C[1] - np.sqrt(np.maximum((s.eye_r * 1.012) ** 2 - rr ** 2, 0)); q = np.linspace(0, 2 * np.pi, 6, endpoint=False); w = .00034 * np.sin(np.pi * np.clip(t[k], .05, .95)) ** .4; V = (c[:, None] + w[:, None, None] * np.stack([0 * q, np.cos(q), np.sin(q)], -1)[None]).reshape(-1, 3)
+            s.ob["tear" + S] = s.skin.child(V, grid_faces(len(k), 6, close=True), np.repeat(fc[k], 6)).build(f"{s.name}.tear{S}", s.arm, mt.tear(), 1, expr=True)
+            th, ph = np.linspace(.15, np.pi - .15, 8), np.linspace(0, 2 * np.pi, 12, endpoint=False); U = np.stack([np.sin(th)[:, None] * np.cos(ph), np.sin(th)[:, None] * np.sin(ph), np.cos(th)[:, None] * np.ones(12)], -1).reshape(-1, 3); c = inn + np.array([sg * .0013, .0014, .0]); V = c + U * [.0019, .0014, .0013] * (1 + .10 * np.sin(U[:, :1] * 9 + U[:, 2:] * 7)); fi = int(fc[np.argmin(np.linalg.norm(E - inn, axis=1))])
+            s.ob["caruncle" + S] = s.skin.child(V, [f[::-1] for f in grid_faces(8, 12, close=True)], [fi] * len(V)).build(f"{s.name}.caruncle{S}", s.arm, mt.simple("LC.caruncle", "b9675c", .22, coat=.6), 1, expr=True)
 
     def brows(s, colour="1a0f0a", thick=1.0, n=300, arch=1.0, dz=0., wide=1.0):
-        r = np.random.default_rng(5); R, D, N, L, FC = [], [], [], [], []
+        """Three growth directions: upright near the nose, lying along the arch, combed down at the tail. Fine, overlapping, uneven."""
+        r = np.random.default_rng(5); R, D, N, L, FC, W = [], [], [], [], [], []
         for sg in (1, -1):
             e = s.eL if sg > 0 else s.eR; x0 = abs(e[0])
-            for _ in range(n):
-                t = r.random() ** .9; sp_ = r.normal(0, .0017 * thick * (1 - .55 * t))
-                x = (x0 - .017 * wide) + .040 * wide * t; z = e[2] + .0185 + dz + .0065 * arch * np.sin(np.pi * min(1, t * .86 + .05)) ** 1.0 - .004 * t + sp_
+            for _ in range(int(n * 2.1)):
+                t = r.beta(1.15, 1.25); half = .0030 * thick * np.interp(t, [0, .12, .45, 1], [.62, 1., .85, .22]); v = r.uniform(-1, 1); fine = r.random() < .30 + .35 * abs(v)
+                x = (x0 - .017 * wide) + .041 * wide * t; z = e[2] + .0185 + dz + .0065 * arch * np.sin(np.pi * min(1, t * .86 + .05)) - .004 * t + v * half + r.normal(0, .0003)
                 h = s.skin.bvh.ray_cast(Vector((sg * x, -1, z)), Vector((0, 1, 0)))
                 if h[0] is None: continue
-                a = np.radians(72 - 78 * ss(0, .45, t) - 14 * t + r.normal(0, 9)); nn = np.array(h[1]); nn = nn if nn[1] < 0 else -nn
-                d = np.array([sg * np.cos(a), 0, np.sin(a)]); d -= nn * (d @ nn); d = unit(d) + nn * .22
-                R.append(np.array(h[0])); D.append(unit(d)); N.append(nn); L.append(r.uniform(.0055, .0085)); FC.append(h[2])
-        P, F, sid = ribbons(np.array(R), np.array(D), np.array(N), np.array(L), .00020, 3, -.12)
+                a = np.radians(np.interp(t, [0, .10, .30, .65, 1], [82, 62, 30, 4, -24]) - 26 * v * np.interp(t, [0, .25, 1], [.1, 1., .5]) + r.normal(0, 10)); nn = np.array(h[1]); nn = nn if nn[1] < 0 else -nn
+                d = np.array([sg * np.cos(a), 0, np.sin(a)]); d -= nn * (d @ nn); d = unit(d) + nn * r.uniform(.10, .30)
+                R.append(np.array(h[0]) - nn * .0001); D.append(unit(d)); N.append(nn); L.append(r.uniform(.0040, .0088) * (.62 if fine else 1.) * np.interp(t, [0, .2, 1], [.72, 1., .75])); FC.append(h[2]); W.append(.000075 if fine else .00013)
+        W = np.array(W); P, F, sid = ribbons(np.array(R), np.array(D), np.array(N), np.array(L), W[:, None], 4, -.16)
         s.ob["brows"] = s.skin.child(P, F, np.array(FC)[sid]).build(s.name + ".brows", s.arm, mt.strand(s.name + ".browm", colour), 0, expr=True)
 
     def hair(s, style, mat, sway=False, r0=.00008, **kw):
@@ -139,12 +175,13 @@ class Human:
         """neck=(drop below the throat, extra width); vneck = depth of a V at the front"""
         T = s.T; hip = s.crotch + .03; nz, ny = s.neckz, s.J("neck01")[1]
         def f(P):
-            r = np.abs(P[:, 0]); front = P[:, 1] < ny
-            line = nz + .012 - neck[0] * front + .10 * np.maximum(0, r - .055 - neck[1]) - 0. * r
+            r = np.abs(P[:, 0]); front = P[:, 1] < ny; fk = ss(ny + .045, ny - .035, P[:, 1])
+            line = nz + .012 - neck[0] * fk + .10 * np.maximum(0, r - .055 - neck[1]) - 0. * r
             line = np.where(front & (r < .10), np.minimum(line, nz + .01 - vneck + r * (vneck / .075 if vneck else 0) + (0 if vneck else 9)), line)
             neckv = np.where(r < .115, line - P[:, 2], 1.)
             return np.minimum(np.minimum(neckv, P[:, 2] - hip), (sleeve - s._arm_t(P)) * .2)
-        top = T.offset(.0035).clip(f)
+        top = T.offset(.0035).clip(f); w = 1 - ss(.004, .050, f(top.P)); w *= (np.abs(top.P[:, 0]) < .20) * (top.P[:, 2] > nz - .25)          # the neckline lies on the skin
+        for i in np.where(w > 0)[0]: h = s.skin.bvh.find_nearest(Vector(top.P[i])); q = np.array(h[0]); n_ = np.array(h[1]); top.P[i] = top.P[i] * (1 - w[i]) + (q + n_ * .0022) * w[i]
         K = Surf.from_base(s.c, SKIRT).offset(.002); z = K.P[:, 2]; k = ss(s.crotch, hem, z) * flare; cx = 0
         K.P[:, 0] *= 1 + k; K.P[:, 1] = K.P[:, 1].mean() + (K.P[:, 1] - K.P[:, 1].mean()) * (1 + k)
         a = np.arctan2(K.P[:, 1] - K.P[:, 1].mean(), K.P[:, 0]); gore = .004 * np.sin(a * 9) * ss(s.crotch + .1, hem, z)   # soft gores
@@ -221,14 +258,15 @@ class Human:
         J = T.clip(lambda P: np.minimum(np.where(np.abs(P[:, 0]) < .3, P[:, 2] - cr - .010, 1), (.965 - s._arm_t(P)) * .2)); P = J.P; z = P[:, 2]
         tor = np.abs(P[:, 0]) < np.interp(z, [cr, nz], [.30, .17]); yc = np.interp(z, [cr, s.waist, nz], [np.median(P[(np.abs(z - v) < .03) & tor, 1]) for v in (cr + .05, s.waist, nz - .05)])
         armw = np.clip(s._arm_t(P) + 1, 0, 1); d = np.where(tor, loose + .010 * ss(s.waist + .02, cr, z), loose * .75)
-        J = J.offset(d); P = J.P
+        J = J.offset(d); P = J.P; w = ss(.70, .93, s._arm_t(P)) * (np.abs(P[:, 0]) > .3)            # the sleeve ends close to the cuff
+        for i in np.where(w > 0)[0]: h = s.skin.bvh.find_nearest(Vector(P[i])); P[i] = P[i] * (1 - w[i]) + (np.array(h[0]) + np.array(h[1]) * .0105) * w[i]
         for z0 in np.linspace(cr, s.waist, 12):                                            # drape over the seat, not into it
             m = tor & (np.abs(P[:, 2] - z0) < .02)
             if m.sum() < 8: continue
             a, b = np.abs(P[m, 0]).max(), (P[m, 1].max() - P[m, 1].min()) / 2; cy = (P[m, 1].max() + P[m, 1].min()) / 2
             e = np.sqrt((P[m, 0] / a) ** 2 + ((P[m, 1] - cy) / b) ** 2); k = np.maximum(1, (.97 / np.maximum(e, .3))); k = 1 + (np.minimum(k, 1.3) - 1) * .5
             P[m, 0] *= k; P[m, 1] = cy + (P[m, 1] - cy) * k
-        sh = s.J("upperarm01.L"); q = P.copy(); q[:, 0] = np.abs(q[:, 0]); P[:, 2] += .010 * gauss(q, sh + (0, 0, .05), (.05, .07, .05))   # shoulder padding
+        sh = s.J("upperarm01.L"); q = P.copy(); q[:, 0] = np.abs(q[:, 0]); P[:, 2] += .006 * gauss(q, sh + (0, 0, .05), (.05, .07, .05))   # shoulder padding
         J = Surf(P, J.F, J.W).smooth(4, .4)
         xe = lambda z: np.interp(z, [zb, zc], [.0, .082]); 
         def opening(P):
@@ -240,35 +278,42 @@ class Human:
         # ---- shirt, collar with long points, tie
         Sh = T.offset(.004).clip(lambda P: np.minimum(np.minimum(P[:, 2] - zb + .06, nz + .020 + .25 * (P[:, 1] - ny) - P[:, 2]), .20 - np.abs(P[:, 0])))
         s.ob["shirt"] = Sh.build(s.name + ".shirt", s.arm, shirt, 1)
-        Cf = T.offset(.0055).clip(lambda P: np.minimum(s._arm_t(P) - .85, 1.03 - s._arm_t(P)) * .2); s.ob["cuffs"] = Cf.build(s.name + ".cuffs", s.arm, shirt, 1, .0012)
-        hd = s.skin; n = 41; th = np.linspace(-1, 1, n) * np.pi * .985; tp = nz + .024; rows = []
-        def ringr(zv):
-            m = np.abs(hd.P[:, 2] - zv) < .008; q = hd.P[m]; q = q[np.abs(q[:, 0]) < .1]; return np.abs(q[:, 0]).max(), q[:, 1].min(), q[:, 1].max()
-        ax, yf, yb = ringr(nz + .030); cy, ay = (yf + yb) / 2, (yb - yf) / 2
-        def neck_r(th, z):                                       # distance from the neck axis to the skin
+        Cf = s.skin.clip(lambda P: np.where(np.abs(P[:, 0]) > .3, np.minimum(s._arm_t(P) - .74, 1.035 - s._arm_t(P)), -1.) * .2).offset(.0042).smooth(8, .5); Cf.X = {}; s.ob["cuffs"] = Cf.build(s.name + ".cuffs", s.arm, shirt, 1, .0014)
+        hd = s.skin; n = 61; th = np.linspace(-1, 1, n) * np.pi * .994; pt = np.abs(th) / np.pi; tp = nz + .024                       # 0 back .. 1 front
+        m = (np.abs(hd.P[:, 2] - nz - .022) < .008) & (np.abs(hd.P[:, 0]) < .1); cy = (hd.P[m, 1].min() + hd.P[m, 1].max()) / 2
+        def neck_r(th, z, sm=5):                                 # distance from the neck axis to the skin, eased round the neck
             out = []
             for a, zz in zip(th, np.broadcast_to(z, th.shape)):
-                hit = hd.bvh.ray_cast(Vector((0, cy, float(np.clip(zz, nz + .012, nz + .05)))), Vector((np.sin(a), np.cos(a), 0)), .2); out.append(min(hit[3], .085) if hit[0] else .06)
-            k = np.array([.25, .5, .25]); o = np.array(out); return np.convolve(np.pad(o, 1, "edge"), k, "valid")
-        pt = np.abs(th) / np.pi                     # 0 back .. 1 front
-        for o, h, g in ((.0035, 0, 0), (.0065, .001, 0), (.0090, -.010, .10), (.0125, -.022, .5), (.0155, -.030, 1.0)):
-            z = tp - .020 * pt ** 1.5 + h - g * .040 * ss(.72, .97, pt); lat = g * .016 * ss(.75, .97, pt)
-            rr = neck_r(th, tp - .020 * pt ** 1.5) + o; rows.append(np.stack([np.sin(th) * rr + np.sign(th) * lat, cy + np.cos(th) * rr - .010 * g * ss(.7, 1, pt), z], -1))
-        s.ob["collar"] = Sh.child(np.concatenate(rows), grid_faces(5, n)).build(s.name + ".collar", s.arm, shirt, 1, .0012)
+                hit = hd.bvh.ray_cast(Vector((0, cy, float(zz))), Vector((np.sin(a), np.cos(a), 0)), .2); out.append(min(hit[3], .080) if hit[0] else .06)
+            o = np.array(out); k = np.exp(-np.linspace(-2, 2, 2 * sm + 1) ** 2); k /= k.sum(); return np.maximum(np.convolve(np.pad(o, sm, "edge"), k, "valid"), o - .0015)
+        def rest_on(surf, R, w, gap):                              # let the points of a collar lie on the cloth beneath
+            gap = np.broadcast_to(gap, len(R))
+            for i in range(len(R)):
+                if w[i] <= 0: continue
+                o = (Vector((R[i, 0], cy - .16, R[i, 2])), Vector((0, 1, 0)), .30); hit, sk = surf.bvh.ray_cast(*o), hd.bvh.ray_cast(*o); y = min([q[0].y - e for q, e in ((hit, 0.), (sk, .0065)) if q[0]] or [R[i, 1] + gap[i]]); R[i, 1] = R[i, 1] * (1 - w[i]) + (y - gap[i]) * w[i]
+            k = np.exp(-np.linspace(-1.6, 1.6, 7) ** 2); k /= k.sum(); y = np.convolve(np.pad(R[:, 1], 3, "reflect", reflect_type="odd"), k, "valid"); R[:, 1] = np.where(w > .02, np.minimum(y, R[:, 1] + .002), R[:, 1]); return R
+        zt = nz + .034 - .026 * ss(.15, 1., pt); r_ = neck_r(th, zt) + .0045; ring = lambda o, dz=0.: np.stack([np.sin(th) * (r_ + o), cy + np.cos(th) * (r_ + o), zt + dz], -1); base_ = np.stack([np.sin(th) * (neck_r(th, zt - .022) + .0040), cy + np.cos(th) * (neck_r(th, zt - .022) + .0040), zt - .024], -1)
+        g = ss(.60, .985, pt); fall = .038 + .036 * ss(.50, .93, pt); edge = ring(.0125); edge[:, 2] = zt - fall; edge[:, 0] += np.sign(th) * (.052 * ss(.62, .975, pt)); f_ = ss(.55, .80, pt); edge = rest_on(Sh, edge, f_, .0045); rows = [base_, ring(0., -.004), ring(.0016, .0015)]; top_ = ring(.0040, .0)
+        for v in (.0, .12, .35, .62, .85, 1.0): q = top_ * (1 - v) + edge * v; q = q + np.stack([np.sin(th), np.cos(th), 0 * th], -1) * (.0045 * np.sin(np.pi * v ** .7))[..., None]; rows.append(rest_on(Sh, q, f_ * ss(.15, .8, v), .0050 + .0035 * np.sin(np.pi * v)))
+        s.ob["collar"] = Sh.child(np.concatenate(rows), grid_faces(9, n)).build(s.name + ".collar", s.arm, shirt, 1, .0010)
         if tie_mat:
-            kz = tp - .034; u = np.linspace(0, 1, 16)[:, None]; v = np.linspace(-1, 1, 7)[None]; w = np.interp(u, [0, .1, 1], [.012, .017, .046])
+            kz = nz - .004; u = np.linspace(0, 1, 16)[:, None]; v = np.linspace(-1, 1, 7)[None]; w = np.interp(u, [0, .1, 1], [.014, .020, .048])
             G = np.stack([v * w, kz - .012 - u * (kz - .012 - zb + .02) + 0 * v], -1); s.ob["tie"] = project(Sh, G, .007 + .004 * (1 - np.abs(v) ** 2) + 0 * u).build(s.name + ".tie", s.arm, tie, 1, .002)
-            u2 = np.linspace(0, 1, 6)[:, None]; G = np.stack([v * np.interp(u2, [0, 1], [.021, .013]), kz + .012 - u2 * .034 + 0 * v], -1)
-            s.ob["knot"] = project(Sh, G, .009 + .010 * (1 - np.abs(v) ** 2.5) + 0 * u2).build(s.name + ".knot", s.arm, tie, 1, .004)
+            nu, nv = 9, 11; u2, v2 = np.linspace(0, 1, nu)[:, None], np.linspace(-1, 1, nv)[None]; hw = np.interp(u2, [0, .15, .55, 1], [.0165, .0225, .0205, .0135]); X, Z = v2 * hw * .92, kz + .013 - u2 * .043 + 0 * v2; Y = np.full(X.shape, 9.)      # four-in-hand, wide as in 1974
+            for a in range(nu):
+                for b in range(nv): Y[a, b] = min([q[0].y for q in (Sh.bvh.ray_cast(Vector((X[a, b], cy - .16, Z[a, b])), Vector((0, 1, 0)), .3), hd.bvh.ray_cast(Vector((X[a, b], cy - .16, Z[a, b])), Vector((0, 1, 0)), .3)) if q[0]] or [cy - .05])
+            y0 = Y.min(1, keepdims=True); y0 = np.minimum(y0, np.interp(u2, [0, 1], [y0[1:-1].min(), y0[-1, 0]])); Y = y0 - .0045 - .0095 * np.maximum(0, 1 - np.abs(v2) ** 2.4) ** .6 * np.interp(u2, [0, .2, .8, 1], [.55, 1., .95, .6]) + .006 * np.abs(v2) ** 4
+            s.ob["knot"] = Sh.child(np.stack([X, Y, Z], -1).reshape(-1, 3), [f[::-1] for f in grid_faces(nu, nv)]).build(s.name + ".knot", s.arm, tie, 1, .003)
         # ---- wide lapels and jacket collar
         for sg, tag in ((1, "L"), (-1, "R")):
             u = np.linspace(0, 1, 18)[:, None]; v = np.linspace(0, 1, 7)[None]; zz = zb + u * (zc - .045 - zb); wd = lapel * (u ** .85) * np.where(u > .97, .97, 1)
             G = np.stack([sg * (xe(zz) - .002 + v * wd), zz - .012 * v * u + .0 * v], -1); L = project(full, G, .0035 + .0045 * np.clip(v * 1.6, 0, 1) + 0 * u)
             if sg < 0: L.F = [f[::-1] for f in L.F]
             s.ob["lapel" + tag] = L.build(f"{s.name}.lapel{tag}", s.arm, cloth, 1, .0012)
-        th = np.linspace(-1, 1, 33) * np.pi * .80; pt = np.abs(th) / np.pi; rows = []
-        for o, h, g in ((.010, .0, 0), (.014, .003, .1), (.020, -.012, .5), (.027, -.034, 1.0)):
-            z = nz + .012 - .050 * ss(.25, .8, pt) + h - .012 * g * ss(.5, .8, pt); rr = neck_r(th, nz + .02) + o + .003; rows.append(np.stack([np.sin(th) * (rr + .026 * ss(.3, .8, pt)), cy + np.cos(th) * rr - .016 * ss(.45, .8, pt), z], -1))
+        th = np.linspace(-1, 1, 33) * np.pi * .53; pt = np.abs(th) / np.pi; rows = []
+        for o, h, g in ((.010, .0, 0), (.014, .003, .1), (.020, -.012, .5), (.026, -.022, 1.0)):
+            z = nz + .012 - .050 * ss(.20, .60, pt) + h - .010 * g * ss(.4, .6, pt); rr = neck_r(th, nz + .02) + o + .003; rows.append(np.stack([np.sin(th) * (rr + .024 * ss(.25, .6, pt)), cy + np.cos(th) * rr - .010 * ss(.35, .6, pt), z], -1)); q = rows[-1]; q[:, 0] = np.sign(th) * np.maximum(np.abs(q[:, 0]), .082 * ss(.28, .46, pt)); rows[-1] = rest_on(full, rows[-1], ss(.40, .60, pt), .004 + .5 * o * .4)
+
         s.ob["jcollar"] = full.child(np.concatenate(rows), grid_faces(4, 33)).build(s.name + ".jcollar", s.arm, cloth, 1, .002)
         bt = mt.simple("LC.button", "2c1a0e", .3, coat=.4)
         for k, z in enumerate((zb - .012, zb - .105)):
@@ -316,3 +361,26 @@ def earrings(h, mat, r=.0042):
         P = h.skin.P; m = (P[:, 0] * sg > .055) & (P[:, 2] < h.nose[2] + .012) & (P[:, 2] > h.mouth[2] - .02) & (P[:, 1] > h.eyec[1] + .03)
         q = P[m]; k = q[np.argmin(q[:, 2] - .25 * q[:, 0] * sg)]; a = np.linspace(-np.pi / 2, np.pi / 2, 10)
         o = lathe(f"{h.name}.pearl{sg}", np.c_[np.maximum(np.cos(a), .001) * r, np.sin(a) * r], mat); o.location = k + np.array([sg * .0015, -.002, -.004]); bpy.context.view_layer.update(); bone_parent(o, h.arm, "head")
+
+def headscarf(h, mat):
+    """Black kerchief: the skull enlarged, relaxed, with an opening for the face and knotted under the chin."""
+    S = Surf(h.skin.P, h.skin.F, h.skin.W); e, m = h.eyec, h.mouth; zc = (e[2] + .012 + m[2]) / 2
+    def f(P):
+        front = P[:, 1] < h.groom.C[1] + .02; ell = (np.abs(P[:, 0]) / .063) ** 2 + ((P[:, 2] - zc) / .083) ** 2 - 1
+        return np.where(front, np.minimum(ell * .05, 9), 9) + 0 * ell
+    S = S.clip(lambda P: np.minimum(P[:, 2] - h.neckz - .005, .14 - np.abs(P[:, 0]))).offset(.013).smooth(14, .5).clip(f).offset(.004)
+    P = S.P; back = ss(h.groom.C[1], h.groom.C[1] + .09, P[:, 1]) * ss(e[2] + .01, h.neckz + .01, P[:, 2]); P[:, 1] += .030 * back; P[:, 0] *= 1 + .16 * back
+    h.ob["scarf"] = S.build(h.name + ".scarf", h.arm, mat, 1, .0018, {"crease": np.full(len(P), .8)}); return S
+
+def cassock_collar(h, mat):
+    """Roman collar."""
+    z = h.neckz + .030; q = h.skin.P[np.abs(h.skin.P[:, 2] - z) < .010]; q = q[np.abs(q[:, 0]) < .1]; ax, cy, ay = np.abs(q[:, 0]).max() + .004, (q[:, 1].max() + q[:, 1].min()) / 2, (q[:, 1].max() - q[:, 1].min()) / 2 + .004
+    a = np.linspace(0, 2 * np.pi, 40, endpoint=False); P = np.concatenate([np.stack([(ax + o) * np.cos(a), cy + (ay + o) * np.sin(a), np.full(40, z + d) - .014 * (np.sin(a) < 0) * -np.sin(a)], 1) for d, o in ((-.022, .003), (-.02, .004), (.016, .002), (.017, 0))])
+    h.ob["roman"] = h.skin.child(P, [f[::-1] for f in grid_faces(4, 40, close=True)]).build(h.name + ".roman", h.arm, mat, 1)
+
+def stole(h, mat, surf):
+    """Violet stole hanging over the cassock."""
+    for sg, tag in ((1, "L"), (-1, "R")):
+        u = np.linspace(0, 1, 26)[:, None]; v = np.linspace(-1, 1, 5)[None]; z = h.neckz + .01 - u * .78; x = sg * np.interp(u, [0, .12, 1], [.070, .085, .080]) + v * np.interp(u, [0, 1], [.032, .050])
+        G = np.stack([x, z + 0 * v], -1); o = project(surf, G, .010)
+        o.P[:, 1] = np.minimum(o.P[:, 1], np.repeat(np.minimum.accumulate(o.P.reshape(26, 5, 3)[:, :, 1], 0)[:, :], 1, 0).ravel() + .0); h.ob["stole" + tag] = o.build(f"{h.name}.stole{tag}", h.arm, mat, 1, .002)
