@@ -33,7 +33,7 @@ def flutter(t0, p0, vel, yaw0, ground, amp=.14, freq=1.55, tilt=48, fall=.92, se
     H = p0[2] - ground; T = H / fall; w = 2 * np.pi * freq
     def f(t):
         u = np.clip(t - t0, 0, T + .22); k = min(1, u / .25); e = np.clip((T - u) / .28, 0, 1); a = amp * k * np.sin(w * u) * (.35 + .65 * e); z = p0[2] - fall * u + .030 * k * np.cos(2 * w * u) * e - .03 * k * e; land = np.clip((u - T) / .22, 0, 1)
-        z = max(ground + .0012, z); x, y = p0[0] + vel[0] * u + a, p0[1] + vel[1] * u + .4 * amp * k * np.cos(w * u * .7) * e; rx_ = np.radians(tilt * .45) * k * np.sin(w * u * .7 + .6) * e; ry_ = np.radians(-tilt) * k * np.cos(w * u) * e + (np.pi if flip else 0) * (1 if u > 0 else 1); return np.array([x, y, z]), np.array([rx_, ry_, yaw0 + 1.1 * u / T * (1 - .3 * land)])
+        z = max(ground + (.0064 if flip else .0012), z); x, y = p0[0] + vel[0] * u + a, p0[1] + vel[1] * u + .4 * amp * k * np.cos(w * u * .7) * e; rx_ = np.radians(tilt * .45) * k * np.sin(w * u * .7 + .6) * e; ry_ = np.radians(-tilt) * k * np.cos(w * u) * e + (np.pi if flip else 0) * (1 if u > 0 else 1); return np.array([x, y, z]), np.array([rx_, ry_, yaw0 + 1.1 * u / T * (1 - .3 * land)])
     return f, t0 + T + .22
 
 def key_object(ob, frames, fn):
