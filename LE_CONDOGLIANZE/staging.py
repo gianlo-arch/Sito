@@ -108,14 +108,21 @@ def sob(t, _e=[]):
     """How hard she is crying (0..1), read from the recorded performance: her lids shake with her own voice. At 3.62 s it stops, as if somebody had switched off a radio."""
     if not _e: import sound_design as sd; y = sd.crying(); n = sd.SR // 24; e = 20 * np.log10(np.sqrt(np.mean(y[:len(y) // n * n].reshape(-1, n) ** 2, 1)) + 1e-5); _e.append(gaussian_filter1d(np.clip((e + 42) / 32, 0, 1), 1.1))
     return 0. if t >= 3.62 else float(.35 + .65 * np.interp(t * 24, np.arange(len(_e[0])) + .5, _e[0]))
+def outward(o):
+    import bmesh; b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free()
 def water(name):
+    """A drop the way a painter sees it: the lit skin straight through, a darker rim, a paler belly, one white window. Real glass would only cast its own shadow on the cheek."""
     g = mt.G(name)
-    if g.fresh: e = g.math("POWER", g.new("ShaderNodeLayerWeight", 1, Blend=.42), 1.6); g.done(g.bsdf(Base_Color=g.mix(e, (1, 1, 1, 1), (.66, .60, .57, 1)), Roughness=.02, IOR=1.42, Transmission_Weight=1., Specular_IOR_Level=1.))      # a drop is drawn by its dark edge and its one white light
+    if g.fresh:
+        e = g.new("ShaderNodeLayerWeight", 1, Blend=.5); nz_ = g.new("ShaderNodeSeparateXYZ", 2, Vector=g.new("ShaderNodeNewGeometry", 1)); back = g.new("ShaderNodeNewGeometry", 6); up_ = g.step(nz_, -.25, .85); low = g.math("MULTIPLY", g.step(nz_, .05, -.75), g.math("SUBTRACT", 1., back))
+        body = g.new("ShaderNodeBsdfTransparent", 0, Color=g.mix(back, g.mix(up_, g.ramp(e, [(0., (1., 1., 1., 1)), (.45, (.96, .93, .92, 1)), (.78, (.62, .52, .48, 1)), (1., (.36, .28, .25, 1))]), (.52, .42, .38, 1)), (1, 1, 1, 1)))
+        body = g.new("ShaderNodeMixShader", 0, i0=g.math("MULTIPLY", low, .42), i1=body, i2=g.new("ShaderNodeEmission", 0, Color=(1., .84, .70, 1), Strength=.62))      # light gathers in its belly
+        g.done(g.new("ShaderNodeMixShader", 0, i0=g.math("MULTIPLY", g.math("ADD", .06, g.math("MULTIPLY", g.math("POWER", e, 3.), .30)), g.math("SUBTRACT", 1., back)), i1=body, i2=g.new("ShaderNodeBsdfGlossy", 0, Color=(1, 1, 1, 1), Roughness=.03)))
     return g.m
 def wet(name):
     """The line a tear leaves: skin seen through a breath of dissolved mascara, and a gleam."""
     g = mt.G(name)
-    if g.fresh: g.done(g.new("ShaderNodeMixShader", 0, i0=g.math("ADD", .05, g.math("MULTIPLY", g.new("ShaderNodeLayerWeight", 0, Blend=.5), .5)), i1=g.new("ShaderNodeBsdfTransparent", 0, Color=(.74, .69, .67, 1)), i2=g.new("ShaderNodeBsdfGlossy", 0, Color=(1, 1, 1, 1), Roughness=.08)))
+    if g.fresh: g.done(g.new("ShaderNodeMixShader", 0, i0=g.math("ADD", .05, g.math("MULTIPLY", g.new("ShaderNodeLayerWeight", 0, Blend=.5), .5)), i1=g.new("ShaderNodeBsdfTransparent", 0, Color=(.90, .865, .85, 1)), i2=g.new("ShaderNodeBsdfGlossy", 0, Color=(1, 1, 1, 1), Roughness=.08)))
     return g.m
 def tears(st, L, eye, fwd):
     """One tear: it gathers along the lower lid, breaks, hesitates on the cheek and leaves a wet line. Shapes are laid on the skin of every drawing."""
@@ -140,7 +147,7 @@ def tears(st, L, eye, fwd):
         pp = np.array([p for p, _ in path]); nn = np.array([n for _, n in path]); nn = gaussian_filter1d(nn, 2, axis=0, mode="nearest"); wd = .00085 * ease(s, .0008, .004) * (.55 + .45 * np.linspace(0, 1, 40)); cr = np.array([-1, -.5, 0, .5, 1.]); T.append((pp[:, None] + right[None, None] * (cr[None, :, None] * wd[:, None, None]) + nn[:, None] * (.00034 * (1 - cr ** 2) * ease(s, .0008, .004) - .00002)[None, :, None]).reshape(-1, 3))
         c, n = pp[-1], nn[-1]; big = ease(s, .0002, .0022) * (1 - .25 * ease(s, .015, .03)); U = nz(np.array([0, 0, 1.]) - n * n[2]); V = np.cross(n, U); th, ph_ = np.meshgrid(np.linspace(0, np.pi, 13), np.linspace(0, 2 * np.pi, 20, endpoint=False), indexing="ij"); v = np.cos(th); wv = np.sin(th) * (1 - .42 * np.clip(v, 0, 1)) ; B.append((c + big * (V * (.00195 * wv * np.cos(ph_))[..., None] + U * (.0033 * v + .0008)[..., None] + n * (.00150 * np.maximum(wv * np.sin(ph_), -.25))[..., None])).reshape(-1, 3))
     grid = lambda n, m, wrap: [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m if wrap else m - 1)]; wm = water("LC.drop")
-    for nme, P, F in (("tear.rim", R, grid(nu, nv, True)), ("tear.line", T, grid(40, 5, False)), ("tear.drop", B, grid(13, 20, True))): o = Surf(P[0], F).build(nme, None, wet("LC.wet") if nme == "tear.line" else wm, 0); o.pass_index = 2; ph.bake_points(o, fr, np.array(P))
+    for nme, P, F in (("tear.rim", R, grid(nu, nv, True)), ("tear.line", T, grid(40, 5, False)), ("tear.drop", B, grid(13, 20, True))): o = Surf(P[0], F).build(nme, None, wet("LC.wet") if nme == "tear.line" else wm, 0); o.pass_index = 2; outward(o); ph.bake_points(o, fr, np.array(P))
 
 @shot("S01")
 def s01(st):
