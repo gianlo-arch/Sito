@@ -421,9 +421,10 @@ def s13e(st):
 # ===================================================================== the faint
 T_OFF = 72.66                                                          # the shoe leaves the foot
 LG = np.array([BX - .72, PY - 1.30, 0.])                               # where her pelvis comes to rest
+LIE = .056                                                             # height of the pelvis when her back is really on the stone
 def lying(r, t, deep=1.):
     """The perfect faint: on her back along the coffin, one arm thrown above the head, face offered to the lens."""
-    up, front = np.array([-1., 0, 0]), nz([0, -.38, .93]); left = np.cross(up, front); M = np.stack([left, -front, up], 1); W = rz(180); root = LG + [0, 0, .118]; q = lambda a, b, c: root + left * a + front * b + up * c; P = Pose(pos=LG.copy(), yaw=180.); P.pelvis = W.T @ M; P.hip = W.T @ np.array([0, 0, .118]) - r.H["root"]; P.spine = (2, 0, -3); P.breath = .55 * breath(t, .22, 1, 3)
+    up, front = np.array([-1., 0, 0]), nz([0, -.38, .93]); left = np.cross(up, front); M = np.stack([left, -front, up], 1); W = rz(180); root = LG + [0, 0, LIE]; q = lambda a, b, c: root + left * a + front * b + up * c; P = Pose(pos=LG.copy(), yaw=180.); P.pelvis = W.T @ M; P.hip = W.T @ np.array([0, 0, LIE]) - r.H["root"]; P.spine = (2, 0, -3); P.breath = .55 * breath(t, .22, 1, 3)
     P.neck = (-2, 0, -20); P.head = (4, 3, -30); L_ = r.H["root"][2] - r.H["foot.L"][2]; kf = W.T @ nz(front * .8 + np.array([0, -.6, 0]))
     P.foot = dict(L=dict(p=q(.05, .0, -L_ * .975) * [1, 1, 0] + [0, 0, .085], R=M @ rz(14) @ rx(42), pole=kf), R=dict(p=q(-.16, .0, -L_ * .87) * [1, 1, 0] + [0, 0, .075], R=M @ rz(-24) @ rx(40), pole=kf))
     P.hand = dict(R=dict(p=q(-.30, 0, .66) * [1, 1, 0] + [0, 0, .040], f=nz(up * .9 - left * [.5, .5, 0]), n=(0, 0, 1.), pole=W.T @ np.array([.3, -1., .1])), L=dict(p=q(-.02, .190, .20), f=nz(-left * .85 - up * .45), n=-front, pole=W.T @ nz(left + front * .3))); P.fingers = dict(R="relax", L="relax"); return P
