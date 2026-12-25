@@ -143,7 +143,7 @@ def s03(st):
     L.play(lp, expr={fa.PU: lambda t: .42 * puff(t) * (1 - ease(t, 10.7, 10.9)) + .30 * out(t), fa.O: lambda t: .04 * puff(t) + .13 * out(t), fa.C: lambda t: .10 + .28 * ease(t, 14.9, 15.4), "eyebrows-*-up": lambda t: .35 * ease(t, 13.7, 14.0) * (1 - ease(t, 15.2, 15.8))}, blink=(9.2, 11.25, 13.5, 15.45), lid=.20)
     def bp(t):
         P = seat(rb, K, BSEAT, -5); P.breath = .5 * breath(t, .2, 1, 2); P = aim(rb, P, gB, t, .72, seed=5, micro=.5); lap = K.p((.385, -.30, .78)); P.hand = dict(L=dict(p=lap + K.d((.07, .02, 0)), f=K.d((-.75, -.6, .05)), n=(0, 0, -1), pole=(.8, .4, -1)), R=dict(p=lap + K.d((-.07, .04, .012)), f=K.d((.75, -.6, .05)), n=(0, 0, -1), pole=(-.8, .4, -1))); return P
-    B.play(bp, expr={"eyebrows-*-down": .12, fa.B: .10}, blink=(10.9, 12.4, 15.0), lid=.16); L.bake(st.fr); B.bake(st.fr); C = props.cigarette("cig", L=.066); L.hold(C, st.fr, "finger2-1.R", cig_offset(rl, "R", .034)); bag = props.handbag("bag"); bag.location = K.p((.385, -.30, .585)); bag.rotation_euler = (0, 0, math.radians(K.yaw))
+    B.play(bp, expr={"eyebrows-*-down": .12, fa.B: .10}, blink=(10.9, 12.4, 15.0), lid=.52); L.bake(st.fr); B.bake(st.fr); C = props.cigarette("cig", L=.066); L.hold(C, st.fr, "finger2-1.R", cig_offset(rl, "R", .034)); bag = props.handbag("bag"); bag.location = K.p((.385, -.30, .585)); bag.rotation_euler = (0, 0, math.radians(K.yaw))
     c = K.p((-2.55, -1.42, 1.17)); st.cam = create_anamorphic_camera("CAM", c, K.p((-.13, -.10, 1.135)), 82, 2.6); animate_dolly(st.cam, c, c + K.d((.10, .05, 0)), 9, 16); dB = float((eB - c) @ nz(K.p((-.09, -.12, 1.115)) - c)); animate_rack_focus(st.cam, [(9.0, eB), (11.15, eB), (11.75, eL), (16, eL)])
     st.track = dict(ember=lambda t: at(bone_mat(rl, lp(t), "finger2-1.R") @ cig_offset(rl, "R", .034), (0, .068, 0)), mouth=lambda t: at(bone_mat(rl, lp(t), "head"), L.h.lips)); st.smoke = dict(ember=(8, 17), breath=(11.0, 11.7)); lighting.area("fill", K.p((-1.7, -1.9, 1.6)), eL, 1.2, 9, (1., .93, .84)); st.spp = 1.3; sway(L.h, .002, frames=st.fr)
 
@@ -157,21 +157,24 @@ def s04(st):
 @shot("S05")
 def s05(st):
     """Macro: three banknotes change hands, and a clause is added."""
-    K = Car(glazing=False); exterior(); L, B = Actor(cast.lidia()), Actor(cast.bianca()); rl, rb = L.rig, B.rig; Z = np.array([0, 0, 1.]); O = K.p((-.02, -.30, .80)); come = Curve((21.6, 0), (22.75, .92), (23.05, 1), (30, 1)); give = Curve((23.0, 0), (23.35, 1))
-    def lp(t): P = seat(rl, K, LSEAT, -4, twist=10); P.hand["L"] = dict(p=O, f=nz(K.d((.72, -.62, .10))), n=nz(np.array([0, 0, 1.]) + K.d((0, .25, 0))), pole=(.7, .3, -1), grip=(.085, .0, 0)); P.fingers["L"] = blend_hand("flat", "grip", .30 + .42 * ease(t, 24.15, 24.7)); P.hand["L"]["p"] = O + np.array([0, 0, -.004 * ease(t, 22.95, 23.1) + .0015 * drift(t, 3, .7)]); return aim(rl, P, lambda t: O, t, .8)
-    nt = [props.banknote(f"lira{i}", i, .008 + .003 * i) for i in range(3)]
-    def bp(t):
-        k = come(t); P = seat(rb, K, BSEAT, 2, twist=-14); f = nz(K.d((-.80, -.42, -.36))); P.hand["R"] = dict(p=lerp(O + K.d((.26, .02, .10)), O + K.d((.055, .012, .040)), k) + .0012 * np.array([drift(t, 5, .9), drift(t, 6, .8), 0]), f=f, n=nz(K.d((-.25, .25, -1))), pole=(-.6, .5, -1), grip=(.145, .012, -.010)); P.fingers["R"] = blend_hand("pinch", "relax", .55 * ease(t, 24.35, 24.75)); P.hand["R"]["p"] = P.hand["R"]["p"] + K.d((.07, .0, .035)) * ease(t, 24.45, 25.1); return aim(rb, P, lambda t: O, t, .7)
-    B.play(bp, speech=False); L.play(lp, speech=False); L.bake(st.fr); B.bake(st.fr); PB = dict(zip(st.fr, B.P)); hp = {}
+    K = Car(glazing=False); exterior(); L, B = Actor(cast.lidia()), Actor(cast.bianca()); rl, rb = L.rig, B.rig; Z = np.array([0, 0, 1.]); O = K.p((-.02, -.30, .80)); come = Curve((21.7, 0), (22.6, .93), (22.95, 1), (30, 1)); give = Curve((23.0, 0), (23.35, 1)); LET = 24.35
+    def lp(t):                                                                     # an open palm that does not beg: it receives
+        P = seat(rl, K, LSEAT, -4, twist=10); P.hand["L"] = dict(p=O + np.array([0, 0, -.004 * ease(t, 22.85, 23.0) + .0015 * drift(t, 3, .7)]) + K.d((-.022, .010, .012)) * ease(t, 24.5, 25.05), f=nz(K.d((.72, -.62, .10))), n=nz(Z + K.d((0, .25, 0))), pole=(.7, .3, -1), grip=(.085, .0, 0)); P.fingers["L"] = blend_hand("flat", "grip", -.14); return aim(rl, P, lambda t: O, t, .8)
+    def lay(t, i):
+        """Where note i lies on her palm: centre and axes (x towards Bianca, z out of the palm)."""
+        q = bone_mat(rl, lp(t), "wrist.L") @ hand_frame(rl, "L", .030, .0288 + .0016 * i); z = nz(q[:3, 2] - .24 * q[:3, 1]); x = K.d((.985, .17, 0)); x = nz(x - z * (x @ z)); return q[:3, 3] + x * (.034 + .004 * i), x, z
+    away = lambda t: K.d((.25, .04, .115)) * (1 - come(t)) + Z * .010 * math.sin(math.pi * come(t))
+    nt = [props.banknote(f"lira{i}", i, .006 + .002 * i) for i in range(3)]
+    def bp(t):                                                                     # thumb and forefinger hold the far end until the clause is spoken
+        c, x, z = lay(min(t, LET), 1); goal = c + x * .062 + away(t) + K.d((.085, .02, .045)) * ease(t, LET + .06, 25.05); P = seat(rb, K, BSEAT, 2, twist=-14); P.hand["R"] = dict(p=goal + K.d((.06, .03, .03)), f=nz(K.d((-.84, -.36, -.30))), n=nz(K.d((-.20, .30, -1))), pole=(-.6, .5, -1), grip=(.10, .02, 0)); P.fingers["R"] = blend_hand("pinch", "relax", .6 * ease(t, LET - .02, LET + .20))
+        tipf = lambda s_: rz(P.yaw) @ ((s_[2]["finger1-3.R"] + s_[2]["finger2-3.R"]) / 2 + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"]) * .7) + P.pos; return aim(rb, reach(rb, P, "R", tipf, goal, 4), lambda t: O, t, .7)
+    B.play(bp, speech=False); L.play(lp, speech=False); L.bake(st.fr); B.bake(st.fr)
     def note(i):
         def f(t):
-            F = PB[round(t * FPS)]; M = bone_mat(rb, F, "wrist.R"); g = hand_frame(rb, "R", .062, .030, .012); a = 1 - ease(t, 24.35, 24.42); th = math.radians(-8 + i * 9 * (.35 + .65 * give(t))); q = M @ g; R0 = np.stack([nz(K.d((.92, .38, -.02))), nz(np.cross([0, 0, 1.], K.d((.92, .38, -.02)))), [0, 0, 1.]], 1); R0[:, 2] = np.cross(R0[:, 0], R0[:, 1]); R0 = Ro.from_rotvec(nz(R0[:, 2]) * th).as_matrix() @ R0; p = q[:3, 3] - R0[:, 0] * (.058 + .004 * i) + R0[:, 1] * (.006 * (i - 1)) + Z * (.0022 * i - .002); r = O - R0[:, 0] * (.016 + .004 * i) + R0[:, 1] * (.006 * (i - 1)) + Z * (.022 + .0022 * i)
-            if t > 24.35: p = r if i not in hp else lerp(hp[i], r, ease(t, 24.35, 24.6))
-            else: hp[i] = p
-            return mat(R0, p)
+            c, x, z = lay(t, i); th = math.radians((i - 1) * 8 * give(t)); y = np.cross(z, x); X = x * math.cos(th) + y * math.sin(th); piv = c + x * .062; return mat(np.stack([X, np.cross(z, X), z], 1), piv - X * .062 + away(t))
         return f
     for i, n in enumerate(nt): ph.key_object(n, st.fr, note(i))
-    bag = props.handbag("bag"); bag.location = K.p((.34, -.26, .60)); bag.rotation_euler = (0, 0, math.radians(K.yaw + 14)); c = O + K.d((-.12, -.42, .36)); st.cam = create_anamorphic_camera("CAM", c, O + K.d((.045, .01, .012)), 56, 7); animate_dolly(st.cam, c, c + K.d((.02, .035, -.025)), 22, 25); st.cam.focus = O + K.d((.03, 0, .03)); lighting.area("fill", K.p((-.6, -1.5, 1.8)), O, .9, 7, (1., .92, .80)); st.spp = 1.2
+    bag = props.handbag("bag"); bag.location = K.p((.34, -.26, .60)); bag.rotation_euler = (0, 0, math.radians(K.yaw + 14)); c = O + K.d((-.10, -.36, .45)); st.cam = create_anamorphic_camera("CAM", c, O + K.d((.055, .01, .022)), 55, 7); animate_dolly(st.cam, c, c + K.d((.02, .035, -.025)), 22, 25); st.cam.focus = O + K.d((.04, 0, .03)); lighting.area("fill", K.p((-.6, -1.5, 1.8)), O, .9, 7, (1., .92, .80)); lighting.area("glove", O + K.d((.50, -.30, .55)), O + K.d((.14, .02, .05)), .34, 9, (1., .93, .84)); st.spp = 1.2                 # a cool sheen, or black leather vanishes against black silk
 
 # ===================================================================== SCENA II
 @shot("S07")
@@ -184,7 +187,7 @@ def s07(st):
     ln = Curve((27, 0), (27.9, 1), (33, 1))
     def lp(t): P = seat(rl, K, LSEAT, 4 + 10 * ln(t), yaw=-6, twist=26); P.spine = (24 + 5 * ln(t), 13 + 6 * ln(t), 14); P.hip = np.array([.03, 0, 0]); P.breath = .4 * breath(t, .24); P.arm["L"] = (70, 20, 40); return aim(rl, P, gL, t, .85, roll=-9, seed=3)
     def bp(t):
-        P = seat(rb, K, BSEAT, 2); P.spine = (26, 1, -10); P.breath = .4 * breath(t, .2, 1, 2); P = aim(rb, P, gB, t, .88, roll=-3, seed=5, micro=.6); k = dip(t); a = K.d((1, 0, 0)); P.hand["R"] = dict(p=o + a * (.085 + .040 * sx(t)) - T_[:, 1] * .012 + up * (.42 - .245 * k), f=nz(-up + a * -.18), n=nz(a * -.9 + T_[:, 1] * .3), pole=(-.8, .7, .2), grip=(.10, .0, 0)); P.fingers["R"] = blend_hand("relax", "pinch", ease(t, 29.3, 29.8)); P.hand["L"] = dict(p=o + a * .215 + up * .13, f=nz(K.d((-.25, -.95, .1))), n=K.d((-1, .2, 0)), pole=(.9, .3, -1)); P.fingers["L"] = "grip"; return P
+        P = seat(rb, K, BSEAT, 2); P.hip = np.array([0, -.013, .008]); P.spine = (43.3, 1, -10); P.breath = .4 * breath(t, .2, 1, 2); P = aim(rb, P, gB, t, .88, roll=-3, seed=5, micro=.6); k = dip(t); a = K.d((1, 0, 0)); P.hand["R"] = dict(p=o + a * (.085 + .040 * sx(t)) - T_[:, 1] * .012 + up * (.42 - .245 * k), f=nz(-up + a * -.18), n=nz(a * -.9 + T_[:, 1] * .3), pole=(-.8, .7, .2), grip=(.10, .0, 0)); P.fingers["R"] = blend_hand("relax", "pinch", ease(t, 29.3, 29.8)); P.hand["L"] = dict(p=o + a * .215 + up * .13, f=nz(K.d((-.25, -.95, .1))), n=K.d((-1, .2, 0)), pole=(.9, .3, -1)); P.fingers["L"] = "grip"; return P
     L.play(lp, expr={"eyebrows-*-up": lambda t: .30 * ease(t, 28.6, 29.1), fa.C: .12}, blink=(27.6, 29.2, 31.2), lid=.05); B.play(bp, expr={"eyebrows-*-down": .15}, blink=(28.1, 30.8), lid=.05); L.bake(st.fr); B.bake(st.fr); f = props.photo("foto", True); PB = dict(zip(st.fr, B.P)); side = mat(np.stack([up, K.d((1, 0, 0)), np.cross(up, K.d((1, 0, 0)))], 1), o + K.d((.06, 0, 0)) + T_[:, 1] * .050 + up * .062)
     def fm(t):
         M = bone_mat(rb, PB[round(t * FPS)], "wrist.R") @ hand_frame(rb, "R", .105, .022, .015, np.array([[0, 1, 0], [1, 0, 0], [0, 0, -1.]]).T); return M if t > 29.75 else side if t < 29.6 else lerp(side, M, ease(t, 29.6, 29.75))
@@ -257,7 +260,7 @@ def s10(st):
         two_hands(rb, P, Gm(t), dict(L=1, R=1))
         for S, sg in (("L", 1), ("R", -1)): h = P.hand[S]; h["p"] = lerp(h["p"], lap[S], k) + K.d((sg * .05, -.09, 0)) * np.sin(np.pi * k); h["f"] = nz(lerp(h["f"], K.d((-sg * .7, -.7, 0)), k)); h["n"] = nz(lerp(h["n"], (0, 0, -1), k)); P.fingers[S] = blend_hand("pinch", "relax", k)
         return P
-    B.play(bp, expr={"eyebrows-*-down": lambda t: .15 + .1 * ease(t, 48.4, 48.7), fa.B: lambda t: .18 * ease(t, 48.5, 48.8)}, blink=(46.35,), lid=.16); L.play(lambda t: aim(rl, seat(rl, K, LSEAT, -10), lambda t: K.p((.34, -.1, 1.2)), t, .85, seed=3), expr={"eyebrows-*-up": .25}, blink=(47.9,), speech=False); L.bake(st.fr); B.bake(st.fr)
+    B.play(bp, expr={"eyebrows-*-down": lambda t: .15 + .1 * ease(t, 48.4, 48.7), fa.B: lambda t: .18 * ease(t, 48.5, 48.8), "eye-*-closure": lambda t: .66 * (1 - ease(t, 46.7, 47.0))}, blink=(), lid=.16); L.play(lambda t: aim(rl, seat(rl, K, LSEAT, -10), lambda t: K.p((.34, -.1, 1.2)), t, .85, seed=3), expr={"eyebrows-*-up": .25}, blink=(47.9,), speech=False); L.bake(st.fr); B.bake(st.fr)
     e = at(bone_mat(rb, body(47.5), "head"), B.h.eyec); c = K.p((.70, -1.45, 1.225)); st.cam = create_anamorphic_camera("CAM", c, e + K.d((-.05, 0, -.052)), 74, 2.6, focus=e + K.d((0, -.03, 0))); lighting.area("fill", K.p((1.3, -1.3, 1.7)), e, .9, 6, (1., .94, .86)); st.spp = 1.2
 
 # ===================================================================== the cemetery set-ups
