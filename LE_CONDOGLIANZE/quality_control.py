@@ -12,7 +12,7 @@ def loudness(p):
 def picture(p):
     """Every frame decoded once: no unexpected black, no accidental freeze longer than a held drawing, cuts where the cutting list says."""
     w, h = 256, 107; b = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(p), "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout; F = np.frombuffer(b, np.uint8).reshape(-1, h, w).astype(np.float32); m = F.mean((1, 2)); d = np.r_[0, np.abs(np.diff(F, axis=0)).mean((1, 2))]; black = [s for s in SHOTS if s.kind == "black"]; isb = np.zeros(len(F), bool); [isb.__setitem__(slice(s.start, s.end), True) for s in black]
-    night = np.zeros(len(F), bool); s2 = next(s for s in SHOTS if s.id == "S02"); night[s2.start:s2.end] = True; wrong = np.where((m < 9) & ~isb & ~night)[0]      # the match scene is dark on purpose; cuts = {s.start for s in SHOTS[1:]}; low = [c for c in cuts if d[c] < 3]; frozen = max((len(q) for q in "".join("1" if x < .02 else "0" for x in d[~isb]).split("0")), default=0)
+    night = np.zeros(len(F), bool); s2 = next(s for s in SHOTS if s.id == "S02"); night[s2.start:s2.end] = True; wrong = np.where((m < 9) & ~isb & ~night)[0]; cuts = {s.start for s in SHOTS[1:]}; low = [c for c in cuts if d[c] < 3]; frozen = max((len(q) for q in "".join("1" if x < .02 else "0" for x in d[~isb]).split("0")), default=0)
     return all([check("decoded frames", len(F) == TOTAL_FRAMES, len(F)), check("no stray black", len(wrong) == 0, wrong[:10].tolist()), check("all cuts present", not low, low), check("longest identical run", frozen < 6, frozen)])
 def subtitles():
     from screenplay import LINES; R = []

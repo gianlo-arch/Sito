@@ -1,6 +1,6 @@
 # LE CONDOGLIANZE — production report
 
-> Working document. Figures marked *to be measured* are filled in only after the final export has been checked.
+> Figures under *Delivery check* were measured on the exported files.
 
 ## What it is
 A 120-second Italian black comedy, September 1974. 24 fps, 2880 frames, 2.39:1, 48 kHz stereo, Italian dialogue.
@@ -51,4 +51,14 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 "Infinite, 3D Head Scan" by Lee Perry-Smith, licensed under a Creative Commons Attribution 3.0 Unported License. Based on a work at www.triplegangers.com.
 
 ## Delivery check
-*To be measured on the final files by `python main.py qc`.*
+Measured with `quality_control.py` on the exported files. The picture and subtitle checks were run separately from the container and loudness checks, to stay within a time limit.
+
+| Check | Result |
+|---|---|
+| Master | ProRes, 2048 × 858 (2.387:1), 24 fps, 2880 frames, 120.000 s, Rec.709, 24-bit 48 kHz stereo |
+| H.264 | 2048 × 858, 24 fps, 2880 frames, 120.000 s, Rec.709, AAC 48 kHz stereo, two subtitle tracks |
+| Loudness | -16.04 LUFS integrated, -1.54 dBTP true peak |
+| Picture | 2880 frames decoded, no unintended black, every cut where the cutting list says, no repeated frames |
+| Subtitles | 24 lines in Italian, 24 in English |
+
+`final/LE_CONDOGLIANZE_WEB.mp4` is the viewing copy (97 MB, two-pass from the master). The master and the full-quality MP4 are larger than GitHub accepts and are not in the repository; `main.py` rebuilds them.

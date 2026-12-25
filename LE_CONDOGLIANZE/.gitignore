@@ -17,3 +17,5 @@ scenes/*.json
 previews/PRIMI*.mp4
 previews/PROVINO*
 previews/*voci_nuove.mp4
+# full quality H.264: larger than GitHub accepts, rebuilt by main.py join
+final/LE_CONDOGLIANZE.mp4
