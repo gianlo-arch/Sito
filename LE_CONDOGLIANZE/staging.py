@@ -416,7 +416,7 @@ def s13e(st):
     e0 = spot("BIANCA") + [0, 0, 1.6]; scan = Gaze((0, e0 + [-2.4, -1.9, -.2]), (69.72, e0 + [-2.6, -.6, -.1]), (70.05, e0 + [-2.6, .5, -.05]), (70.45, e0 + [-2.2, 1.7, -.1])); hold = e0 + [-3, -.35, -.18]
     class S: eye = staticmethod(scan.eye); head = staticmethod(lambda t: lerp(hold, scan.head(t), .10))
     A = {}; make_ = make
-    insert(st, "BIANCA", (-.56, .34, -.01), (0, 0, -.012), 100, 3.2, bg=["ANZIANA"], look=type("G", (Gaze,), dict(eye=lambda s, t: scan.eye(t), head=lambda s, t: S.head(t)))((0, hold)), glasses=.42, expr={"eyebrows-*-down": .2}, lid=.06)
+    insert(st, "BIANCA", (-.47, .455, -.015), (0, 0, -.012), 100, 3.2, bg=["ANZIANA"], look=type("G", (Gaze,), dict(eye=lambda s, t: scan.eye(t), head=lambda s, t: S.head(t)))((0, hold)), glasses=.17, expr={"eyebrows-*-down": .2}, lid=.06)
 
 # ===================================================================== the faint
 T_OFF = 72.66                                                          # the shoe leaves the foot
