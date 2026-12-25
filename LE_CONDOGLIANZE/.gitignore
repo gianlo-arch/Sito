@@ -14,3 +14,4 @@ final/*.mov
 audio/_*
 # written next to the exposures on every render
 scenes/*.json
+previews/PRIMI*.mp4
