@@ -8,7 +8,7 @@ import os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from config import *
 from timeline import SHOTS
-JOBS = int(os.environ.get("LC_JOBS", os.cpu_count() or 4)); PCT = os.environ.get("LC_PCT", "50"); SPP = os.environ.get("LC_SPP", "4"); WIDE = {"S04", "S11", "S12A", "S14", "S19A", "S21B"}                        # tiny figures: exposed larger
+JOBS = int(os.environ.get("LC_JOBS", os.cpu_count() or 4)); PCT = os.environ.get("LC_PCT", "44"); SPP = os.environ.get("LC_SPP", "4"); WIDE = {"S04", "S11", "S12A", "S14", "S19A", "S21B"}                        # tiny figures: exposed larger
 def py(*a, env=None): subprocess.run([sys.executable, "-W", "ignore", *map(str, a)], check=True, cwd=ROOT)
 def pool(cmds):
     with ThreadPoolExecutor(JOBS) as p: list(p.map(lambda c: py(*c), cmds))
@@ -16,6 +16,7 @@ S3D = [s.id for s in SHOTS if s.kind == "3d"]
 def photo(*_): py("photoset.py", ".62", "24")
 def dialogue(*_): py("dialogue.py")
 def sound(*_): pool([("soundtrack.py",), ("sound_design.py",)]); py("mixing.py")
+CLOSE = {"S20", "S22", "S02", "S13E", "S10", "S08"}                                                        # eyes, lips, a small print: exposed larger too
 MEM = {"S12A": 4.6, "S12B": 4.6, "S14": 4.2, "S11": 3.8}                                                              # gigabytes a set needs; the others take 3.4
 def render(*ids):
     """Small render farm: coarse pass over the whole film, then the in-betweens. Interrupt and restart at will: finished frames are never redone."""
@@ -34,7 +35,7 @@ def render(*ids):
         used = sum(MEM.get(x[1], 3.4) for x in live)
         for j in J[:6]:
             if len(live) < JOBS and used + MEM.get(j[0], 3.4) <= budget:
-                J.remove(j); s, c = j; pct = int(PCT) * 13 // 10 if s in WIDE else int(PCT); f = open(LOG / f"{s}.txt", "a"); live.append((subprocess.Popen([sys.executable, "-W", "ignore", "rendering.py", s, "--frames", ",".join(map(str, c)), "--full", "--pct", str(pct), "--spp", SPP, "--threads", str(max(1, round((os.cpu_count() or 4) * 1.4 / max(1, min(JOBS, budget // 3.4))))) ], cwd=ROOT, stdout=f, stderr=f), s, c)); break
+                J.remove(j); s, c = j; pct = int(PCT) * 13 // 10 if s in WIDE | CLOSE else int(PCT); f = open(LOG / f"{s}.txt", "a"); live.append((subprocess.Popen([sys.executable, "-W", "ignore", "rendering.py", s, "--frames", ",".join(map(str, c)), "--full", "--pct", str(pct), "--spp", SPP, "--threads", str(max(1, round((os.cpu_count() or 4) * 1.4 / max(1, min(JOBS, budget // 3.4))))) ], cwd=ROOT, stdout=f, stderr=f), s, c)); break
         time.sleep(1.5)
 def print_(*ids): pool([("editing.py", "print", s) for s in (ids or [x.id for x in SHOTS])])
 def join(*_): py("editing.py", "join")

@@ -8,7 +8,7 @@ import sound_design as sd, soundtrack
 from sound_design import filt, room, eq
 
 N = SR * DURATION
-PLACE = {"car": (-19.5, .55), "bag": (-20.0, 1.), "car_far": (-24.5, 1.), "far": (-17.5, 1.5), "wall": (-19.0, .75), "ground": (-20.0, .5)}          # programme level of a line, wetness of the room
+PLACE = {"car": (-19.5, .55), "bag": (-20.0, 1.), "car_far": (-19.5, .45), "far": (-17.0, .95), "wall": (-19.0, .75), "ground": (-20.0, .5)}          # programme level of a line, wetness of the room
 PAN = {"BIANCA": .12, "LIDIA": -.14, "ALBERTO": .16}; WALL = {"BIANCA": -.16, "ALBERTO": .18}
 def comp(x, thr=-24., ratio=2.6, a=.006, r=.12):
     e = np.sqrt(uniform_filter1d(x ** 2, int(.010 * SR)) + 1e-12); g = np.minimum(0, (thr - 20 * np.log10(e)) * (1 - 1 / ratio)); return x * 10 ** (uniform_filter1d(g, int(.03 * SR)) / 20)
@@ -20,7 +20,7 @@ def dialogue_stem():
         if sp in ("car", "wall", "ground"): x = x + .16 * filt(x, "band", [110, 240], 1)                                   # proximity of a 1974 post-synch booth
         if sp == "far": x = filt(x, "high", 170)
         x = eq(x, sp); p = (WALL if sp == "wall" else PAN).get(l["who"], 0.) * (.4 if sp in ("car_far", "bag") else 1.); a = (p + 1) * np.pi / 4; y = np.stack([x * np.cos(a), x * np.sin(a)], 1) * 1.414
-        y = room(y, {"car": "car", "bag": "car", "car_far": "square", "far": "square", "wall": "wall", "ground": "ground"}[sp], wet); i = int(l["t"] * SR); n = min(len(y), len(o) - i); o[i:i + n] += y[:n]; env[i:i + len(x)] = 1.
+        y = room(y, {"car": "car", "bag": "car", "car_far": "square", "far": "square", "wall": "wall", "ground": "ground"}[sp], wet); i = int(l["t"] * SR); n = min(len(y), len(o) - i); o[i:i + n] += y[:n]; env[i:i + len(x)] = 1.9 if sp == "car_far" else 1.                 # the cicadas step back when the car speaks across the square
     return o[:N], uniform_filter1d(env[:N], int(.18 * SR))
 def limit(x, ceil=10 ** (-1.6 / 20)):
     """Look-ahead limiter on the 4x oversampled peak."""
@@ -28,7 +28,7 @@ def limit(x, ceil=10 ** (-1.6 / 20)):
 def true_peak(x): return 20 * np.log10(np.abs(resample_poly(x, 4, 1, axis=0)).max() + 1e-12)
 def make():
     d, busy = dialogue_stem(); fx, _ = sf.read(AUDIO / "foley.wav"); air, _ = sf.read(AUDIO / "ambience.wav"); mu, _ = sf.read(AUDIO / "score.wav")
-    t = np.arange(N) / SR; lev = np.interp(t, [0, 24.9, 25, 26.98, 27.02, 49.6, 49.8, 56.5, 118, 120], [-3.5, -3.5, -3.5, -3.5, -12.5, -12.5, -9.5, -9.5, -4., -4.]); mu = mu * 10 ** ((lev - 5.0 * busy) / 20)[:, None]; m = d + fx * .95 + air + mu
+    t = np.arange(N) / SR; lev = np.interp(t, [0, 24.9, 25, 26.98, 27.02, 49.6, 49.8, 56.5, 118, 120], [-3.5, -3.5, -3.5, -3.5, -12.5, -12.5, -9.5, -9.5, -4., -4.]); mu = mu * 10 ** ((lev - 5.0 * busy) / 20)[:, None]; m = d + (fx * .95 + air) * 10 ** (-4.5 * busy / 20)[:, None] + mu
     m = np.tanh(m * 1.15) / 1.15; m = filt(m, "low", 15500, 2); m = filt(m, "high", 28, 2); meter = pyloudnorm.Meter(SR)
     for _ in range(4): m = m * 10 ** ((-16.0 - meter.integrated_loudness(m)) / 20); m = limit(m)
     k = int(.006 * SR); m[:k] *= np.linspace(0, 1, k)[:, None]; m[-k:] *= np.linspace(1, 0, k)[:, None]; sf.write(AUDIO / "mix.wav", m, SR, "PCM_24"); sf.write(AUDIO / "stem_dialogue.wav", d, SR, "PCM_24")

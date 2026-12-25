@@ -48,13 +48,14 @@ def develop(lin, frame, exposure=0., warm=1., contrast=1.12, sat=1.12, halation=
 
 def read_layers(p, cam=None):
     """Picture plus the mattes and the form field the painter needs."""
-    import OpenEXR; c = OpenEXR.File(str(p)).channels(); g = lambda k: next((np.ascontiguousarray(v.pixels, np.float32) for n, v in c.items() if k in n), None)
+    import OpenEXR; c = {k: v for part in OpenEXR.File(str(p)).parts for k, v in part.channels.items()}; g = lambda k: next((np.ascontiguousarray(v.pixels, np.float32) for n, v in c.items() if k in n), None)
     def vec(k, ax):
         a = g(k)
         if a is not None and a.ndim == 3: return a[..., :3]
         L = [next((np.ascontiguousarray(v.pixels, np.float32) for n, v in c.items() if k in n and n.endswith("." + x)), None) for x in ax]; return None if L[0] is None else np.dstack(L)
     n = vec("Normal", "XYZ"); i = g("IndexOB") if g("IndexOB") is not None else g("Object Index"); i = i[..., 0] if i is not None and i.ndim == 3 else i
     if n is not None and cam is not None: n = n @ np.asarray(cam, np.float32)                       # world -> camera
+    assert n is not None and i is not None, f"{p}: mattes missing"
     return dict(rgb=vec("Combined", "RGB"), normal=n, index=i)
 def read_exr(p):
     import OpenEXR; c = OpenEXR.File(str(p)).channels(); k = next((k for k in ("RGB", "RGBA") if k in c), None)

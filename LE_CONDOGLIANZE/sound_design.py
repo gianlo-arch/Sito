@@ -81,7 +81,7 @@ def room(x, kind, wet=1.):
     h = _IR[kind].copy(); h[1:] *= wet; x = x if x.ndim == 2 else np.stack([x, x], 1); return np.stack([fftconvolve(x[:, c], h[:, c]) for c in (0, 1)], 1)
 def eq(x, space):
     if space == "bag": return filt(filt(x, "low", 1500, 2), "high", 90) * 1.25
-    if space == "car_far": return filt(filt(x, "band", [260, 2300], 2), "low", 2600) * 1.2
+    if space == "car_far": return filt(filt(x, "band", [240, 3600], 2), "low", 4200) * 1.2
     return x
 
 # ------------------------------------------------------------------ the film

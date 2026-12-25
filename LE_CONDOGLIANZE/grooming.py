@@ -21,11 +21,11 @@ def vnoise(p, f, seed=0):
         k = r.normal(size=(3, 3)) * f; ph = r.uniform(0, 6.28, 3); o += np.sin(p @ k.T + ph)
     return o / 3.2
 
-def hairline(P, eye, h0=.058, recede=0.):
+def hairline(P, eye, h0=.058, recede=0., temple=0.):
     """> 0 where hair grows: a rounded line over the forehead with a hint of widow's peak and recessed temples, then down in front of the ears."""
     x = np.abs(P[:, 0]); jag = .0022 * np.sin(P[:, 0] * 310 + 1.3) * np.sin(P[:, 0] * 97) + .0012 * np.sin(P[:, 0] * 900) + .0015 * np.sin(P[:, 2] * 700)
-    line = eye[2] + h0 + recede * (.7 + 1.1 * np.exp(-((x - .040) / .014) ** 2)) - .0045 * np.exp(-(x / .011) ** 2) + .0035 * np.exp(-((x - .038) / .013) ** 2) - .55 * np.maximum(0, x - .050)
-    side = eye[1] + .058 + .35 * np.clip(eye[2] + .03 - P[:, 2], -.012, .03) + recede * .4; a, b = P[:, 2] - line + jag, P[:, 1] - side + jag; k = .008; m = np.clip(.5 + .5 * (a - b) / k, 0, 1); return b * (1 - m) + a * m + k * m * (1 - m)
+    line = eye[2] + h0 + recede * (.7 + 1.1 * np.exp(-((x - .040) / .014) ** 2)) - .0045 * np.exp(-(x / .011) ** 2) + .0035 * np.exp(-((x - .038) / .013) ** 2) - .55 * np.maximum(0, x - .050) - 42 * temple * np.maximum(0, x - .043)
+    side = eye[1] + .058 + .35 * np.clip(eye[2] + .03 - P[:, 2], -.012, .03) + recede * .4 - temple * smoothstep(.026, .044, P[:, 2] - eye[2]); a, b = P[:, 2] - line + jag, P[:, 1] - side + jag; k = .008; m = np.clip(.5 + .5 * (a - b) / k, 0, 1); return b * (1 - m) + a * m + k * m * (1 - m)
 
 DENSITY = 1.0                              # < 1 for figures far from the lens
 class Groom:
@@ -84,14 +84,14 @@ class Groom:
 # ------------------------------------------------------------------ styles
 def low_bun(g, n=11000, h0=.058, kids=5):
     """Bianca: side parting, hair drawn over the skull into a controlled low chignon."""
-    B = np.array([0, g.back - .004, g.eye[2] - .052]); part = .020; p, nr = g.roots(n, lambda p, s: s.rng.random(len(p)) < smoothstep(-.0004, .0014, hairline(p, g.eye, h0) + .0009 * vnoise(p, 90, 9)[:, 0]))
-    side = np.where(p[:, 0] > part - .25 * np.maximum(0, p[:, 1] - g.C[1]), 1., -1.); ang = np.arccos(np.clip((unit(p - g.C) * unit(B - g.C)).sum(1), -1, 1)); L = .108 * ang + .016; lay = g.rng.random(len(p)); fr = smoothstep(.0, -.07, p[:, 1] - g.C[1]) * smoothstep(.03, .07, p[:, 2] - g.eye[2]) * (.12 + .88 * smoothstep(.006, .030, hairline(p, g.eye, h0)))      # at the hairline everything is combed straight back
+    B = np.array([0, g.back - .004, g.eye[2] - .052]); part = .020; p, nr = g.roots(n, lambda p, s: s.rng.random(len(p)) < smoothstep(-.0004, .0014, hairline(p, g.eye, h0, 0., .015) + .0009 * vnoise(p, 90, 9)[:, 0]))
+    side = np.where(p[:, 0] > part - .25 * np.maximum(0, p[:, 1] - g.C[1]), 1., -1.); ang = np.arccos(np.clip((unit(p - g.C) * unit(B - g.C)).sum(1), -1, 1)); L = .108 * ang + .016; lay = g.rng.random(len(p)); fr = smoothstep(.0, -.07, p[:, 1] - g.C[1]) * smoothstep(.03, .07, p[:, 2] - g.eye[2]) * (.12 + .88 * smoothstep(.006, .030, hairline(p, g.eye, h0, 0., .015)))      # at the hairline everything is combed straight back
     def field(P, t, r, nn):
         tan = lambda v: (lambda q: unit(q - nn * (q * nn).sum(1, keepdims=True)))(np.broadcast_to(v, P.shape)); f = smoothstep(.030, -.030, P[:, 1] - g.C[1])[:, None]; d = unit(tan(unit(B - P)) * (1 - f) + tan(np.array([0, 1., .12])) * f); k = fr * (1 - smoothstep(.05, .50, t)); d[:, 0] += side * .95 * k; d[:, 2] -= .08 * k * smoothstep(.02, .06, np.abs(P[:, 0])); return d + nn * .10 * (1 - t) ** 4
     H = g.grow(p, nr, L, field, lambda t, r: .0012 + (.0022 + .0065 * lay) * np.sin(np.pi * min(1., t * 1.05 + .01)) ** .6, 17, .45, hug=.8); m = H.shape[1]
     w = smoothstep(.50, 1., np.linspace(0, 1, m))[None, :, None]; H = H + (B + unit(H[:, -1:] - B) * .010 - H[:, -1:]) * w
     H = g.children(g.clump(H, 700, .35, .9), kids); H = g.frizz(H, .0011, 90)
-    q, qn = g.roots(5200, lambda p, s: (lambda d: (d > -.0045) & (d < .006))(hairline(p, g.eye, h0))); dq = unit(q - g.C) * np.array([.9, 0, .9]) + np.array([0, .75, .1]); baby = g.grow(q, qn, g.rng.uniform(.006, .022, len(q)), lambda P, t, r, nn: unit(dq + .5 * vnoise(q, 160, 4)) + nn * .25 * (1 - t), .0004, 6, .7, hug=.4)
+    q, qn = g.roots(5200, lambda p, s: (lambda d: (d > -.0045) & (d < .006))(hairline(p, g.eye, h0, 0., .015))); dq = unit(q - g.C) * np.array([.9, 0, .9]) + np.array([0, .75, .1]); baby = g.grow(q, qn, g.rng.uniform(.006, .022, len(q)), lambda P, t, r, nn: unit(dq + .5 * vnoise(q, 160, 4)) + nn * .25 * (1 - t), .0004, 6, .7, hug=.4)
     # chignon: strands wound on a flattened torus
     k = int(3000 * DENSITY); a0 = g.rng.uniform(0, 6.283, k); rr = np.sqrt(g.rng.random(k)); ph = g.rng.uniform(0, 6.283, k); M = 22; T = np.linspace(0, 1, M)
     A = a0[:, None] + T * 3.4; tw = ph[:, None] + T * 2.6; R = .024 + .0145 * rr[:, None] * np.cos(tw); Z = .0145 * rr[:, None] * np.sin(tw)

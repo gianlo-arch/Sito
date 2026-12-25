@@ -12,7 +12,7 @@ from timeline import SHOTS, BY_ID
 SPP = 24
 def settings(pct=100, spp=SPP, threads=0, gpu=False, blur=True, w=MASTER_W, h=MASTER_H):
     S = bpy.context.scene; R, C = S.render, S.cycles; R.engine = "CYCLES"; R.fps = FPS; R.resolution_x, R.resolution_y, R.resolution_percentage = w, h, pct; C.samples = spp; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = "OPENIMAGEDENOISE"; C.denoising_input_passes = "RGB_ALBEDO_NORMAL"; C.denoising_prefilter = "FAST"
-    C.max_bounces = 6; C.diffuse_bounces = 3; C.glossy_bounces = 4; C.transmission_bounces = 4; C.transparent_max_bounces = 12; C.caustics_reflective = C.caustics_refractive = False; C.sample_clamp_indirect = 6.; C.blur_glossy = .5; C.use_light_tree = True; S.cycles_curves.shape = "RIBBONS"; C.use_fast_gi = False
+    C.max_bounces = 4; C.diffuse_bounces = 2; C.glossy_bounces = 4; C.transmission_bounces = 4; C.transparent_max_bounces = 12; C.caustics_reflective = C.caustics_refractive = False; C.sample_clamp_indirect = 6.; C.blur_glossy = .5; C.use_light_tree = True; S.cycles_curves.shape = "RIBBONS"; C.use_fast_gi = False
     R.use_motion_blur = blur; R.motion_blur_shutter = SHUTTER; R.motion_blur_position = "CENTER"; R.use_persistent_data = True; R.film_transparent = False; I = R.image_settings; I.media_type = "MULTI_LAYER_IMAGE"; I.file_format = "OPEN_EXR_MULTILAYER"; I.color_depth = "16"; I.exr_codec = "ZIP"; V = bpy.context.view_layer; V.use_pass_normal = V.use_pass_object_index = V.use_pass_z = True; S.view_settings.view_transform = "Raw"; R.use_overwrite = True
     if threads: R.threads_mode = "FIXED"; R.threads = threads
     if gpu:
@@ -64,6 +64,6 @@ def expose(st, frames, out, develop=False, bits=8):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("shot"); a.add_argument("--frames"); a.add_argument("--pct", type=int, default=100); a.add_argument("--spp", type=int, default=SPP); a.add_argument("--threads", type=int, default=0); a.add_argument("--out"); a.add_argument("--develop", action="store_true"); a.add_argument("--gpu", action="store_true"); a.add_argument("--noblur", action="store_true"); a.add_argument("--blend"); a.add_argument("--part", default="0/1"); a.add_argument("--full", action="store_true", help="bake the whole shot even when only some frames are exposed"); a.add_argument("--pass", dest="pas", type=int, default=-1, help="0 = every fourth drawing, 1 = the others"); q = a.parse_args(); sh = BY_ID[q.shot]
-    st = stage(q.shot, [int(x) for x in q.frames.split(",")] if q.frames and not q.full else None); print(q.shot, "built", round(st.build_s, 1), "s", flush=True); S = settings(q.pct, max(3, round(q.spp * st.spp)), q.threads, q.gpu, not q.noblur)
+    st = stage(q.shot, [int(x) for x in q.frames.split(",")] if q.frames and not q.full else None); print(q.shot, "built", round(st.build_s, 1), "s", flush=True); S = settings(q.pct, max(3, round(q.spp * st.spp)), q.threads, q.gpu, not q.noblur and q.shot in __import__("staging").ONES)            # a pose that is held cannot blur
     if q.blend: bpy.ops.wm.save_as_mainfile(filepath=str(Path(q.blend).resolve()), compress=True)
     i, n = map(int, q.part.split("/")); fr = [int(x) for x in q.frames.split(",")] if q.frames else schedule(q.shot, q.pas)[i::n]; expose(st, fr, q.out or FRAMES / q.shot, q.develop)
