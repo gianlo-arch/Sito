@@ -45,7 +45,7 @@ def smoke_for(meta, frame, shape, start):
     from compositing import smoke_layer; sm = meta.get("smoke"); 
     if not sm: return None
     t = frame / FPS; src = []; i = min(max(frame - start, 0), len(next(iter(meta["track"].values()))) - 1)
-    if "ember" in sm and sm["ember"][0] <= t <= sm["ember"][1]: src.append(("ember", meta["track"]["ember"][i], .34 * sm.get("gain", 1.) * min(1, (t - sm["ember"][0]) / .5)))
+    if "ember" in sm and sm["ember"][0] <= t <= sm["ember"][1]: src.append(("ember", meta["track"]["ember"][i], .34 * sm.get("gain", .5) * min(1, (t - sm["ember"][0]) / .5)))
     if "breath" in sm and t >= sm["breath"][0]: a = t - sm["breath"][0]; d = 1 if meta["track"]["ember"][0][0] >= meta["track"]["mouth"][0][0] else -1; src.append(("breath", meta["track"]["mouth"][min(int((sm["breath"][0]) * FPS) - start, i)], (.36 * min(1, a / .25) * np.exp(-a / 1.1), 0, a, d)))
     return smoke_layer(shape, frame, src) if src else None
 
