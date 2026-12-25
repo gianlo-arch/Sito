@@ -133,7 +133,8 @@ def s02(st):
 def s03(st):
     """Two profiles, two planes. The question on the far one, the price on the near one."""
     K = Car(glazing=False, wild=True); exterior(); L, B = Actor(cast.lidia()), Actor(cast.bianca()); rl, rb = L.rig, B.rig; road = K.p((.2, -8, 1.15)); roadL = K.p((-.5, -8, 1.05)); eB, eL = K.p((.385, .0, 1.2)), K.p((-.385, .0, 1.17))
-    gB = Gaze((0, road), (12.35, K.p((-.30, -.45, 1.08))), (13.6, road)); gL = Gaze((0, roadL), (11.3, K.p((-.2, -3, .85))), (13.55, K.p((.30, -.65, 1.16))), (15.35, roadL))
+    gB = Gaze((0, road), (99, road));                                        # she negotiates without ever looking at her
+    gL = Gaze((0, roadL), (11.3, K.p((-.2, -3, .85))), (13.55, K.p((.30, -.65, 1.16))), (15.35, roadL))
     puff = Curve((9.0, 0), (9.35, 0), (10.05, 1), (10.65, 1), (11.25, 0)); suck = Curve((10.0, 0), (10.2, 1), (10.6, .9), (10.75, 0)); out = Curve((11.0, 0), (11.15, 1), (11.5, .3))
     rest = K.p((-.60, -.33, .94))
     def lp(t):
