@@ -21,3 +21,4 @@ previews/*voci_nuove.mp4
 final/LE_CONDOGLIANZE.mp4
 # larger than GitHub accepts, rebuilt by main.py blend
 project/*.blend
+previews/LE_CONDOGLIANZE_film*.mp4
