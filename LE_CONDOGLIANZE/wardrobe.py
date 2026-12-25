@@ -176,7 +176,7 @@ class Human:
             ex = unit_(np.cross(a1, [0, 1., 0])); ey = unit_(np.cross(a1, ex)); ph = np.arctan2(d @ ey, d @ ex); fr = -(d @ np.array([0, 1., 0])) / np.maximum(np.linalg.norm(d, axis=1), 1e-6)
             arm = (u1 > .012) & (q[:, 0] > sh[0] - .01); pit = sh + np.array([-.035, 0, -.085]); v = q - pit; th = np.arctan2(v[:, 2], -v[:, 0]); r = np.hypot(v[:, 0], v[:, 2]); side = np.where(P[:, 1] < ny + .03, 0., 7.)
             A = np.stack([1.2 * np.cos(ph) + 3 * sg, 1.2 * np.sin(ph), u * 34 + 1.1 * np.cos(ph + .8) + 5 * sg], 1); B = np.stack([th * 3.6 + 9 * sg, r * 5, side + 3 * sg], 1); fq = np.where(arm[:, None], A, B)
-            eA = 1.0 * gauss1(u, L1, .070) * (.62 + .38 * fr) + .55 * gauss1(u, .075, .055) + .55 * gauss1(u, L1 + L2 * .80, .055) + .16; eB = np.exp(-(r / .15) ** 2) * .85 + .10
+            eA = 1.0 * gauss1(u, L1, .070) * (.62 + .38 * fr) + .55 * gauss1(u, .075, .055) + .55 * gauss1(u, L1 + L2 * .80, .055) + .16; eB = (np.exp(-(r / .15) ** 2) * .62 + .08) * ss(.030, .085, r) * ss(.015, .070, q[:, 0])                  # rays start a hand away from the armpit and die before the centre line
             fe[:, 0] = np.where(arm, eA, 0); fe[:, 1] = np.where(arm, 0, eB); fe[:, 2] = np.where(arm, 0, gauss1(z, s.waist + .02, .050)); seam = np.exp(-((u1 - .010) / .007) ** 2) * (np.linalg.norm(q - sh, axis=1) < .12) * (q[:, 0] > sh[0] - .05)
             neck = ss(.03, .10, np.linalg.norm((P - [0, ny, s.neckz]) * [1, 1, .8], axis=1)); fe *= neck[:, None]
             if lapel is not None: fr_ = (P[:, 1] < ny + .03); m = np.where(fr_ & (z > lapel - .12), ss(.115, .165, q[:, 0]), 1.); fe[:, 1:] *= m[:, None]

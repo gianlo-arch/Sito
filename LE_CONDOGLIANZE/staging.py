@@ -122,7 +122,7 @@ def s02(st):
     ph.key_object(Mt, st.fr, mm); lick = lambda t: 1 + .10 * drift(t, 21, 5.) + .05 * drift(t, 22, 11.); pull = lambda t: .55 * suck(t) * ease(t, 6.05, 6.3)
     def fm(t): z = nz(up + -fw * pull(t) + rt * .10 * drift(t, 23, 3.) + fw * .08 * drift(t, 24, 3.4)); x = nz(np.cross([0, 1, 0], z)); k = lick(t) * (.55 + .45 * ease(t, 4.7, 5.0)) * (1 - ease(t, 7.44, 7.5)); return head(t) + up * .001, Matrix(np.stack([x, np.cross(z, x), z], 1).tolist()).to_euler(), (k, k, k * (1 + .25 * drift(t, 25, 4.)))
     ph.key_object(F, st.fr, fm); lt = point("flame.light", (0, 0, 0), 1, (1, .52, .17), .007); ph.key_object(lt, st.fr, lambda t: (head(t) + up * .013, (0, 0, 0))); e = np.array([.40 * lick(f / FPS) ** 2 * (1 - ease(f / FPS, 7.40, 7.5)) * ease(f / FPS, 4.5, 4.7) for f in st.fr]); set_curves(lt.data, "LIGHT", "flick", np.array(st.fr, float), [("energy", 0, e)])
-    em = bpy.data.materials["CIG.ash"].node_tree; es = [n for n in em.nodes if n.type == "BSDF_PRINCIPLED"][0].inputs["Emission Strength"]; mul = [l.from_node for l in em.links if l.to_socket == es][0]; g_ = np.array([.05 + 46 * (suck(f / FPS) * .9 + .16 * ease(f / FPS, 6.2, 6.5)) * ease(f / FPS, 6.05, 6.35) for f in st.fr]); set_curves(em, "NODETREE", "ember", np.array(st.fr, float), [(f'nodes["{mul.name}"].inputs[1].default_value', 0, g_)])
+    em = bpy.data.materials["CIG.ash"].node_tree; es = [n for n in em.nodes if n.type == "BSDF_PRINCIPLED"][0].inputs["Emission Strength"]; mul = [l.from_node for l in em.links if l.to_socket == es][0]; g_ = np.array([.05 * ease(f / FPS, 6.0, 6.2) + 46 * (suck(f / FPS) * .9 + .16 * ease(f / FPS, 6.2, 6.5)) * ease(f / FPS, 6.05, 6.35) for f in st.fr]); set_curves(em, "NODETREE", "ember", np.array(st.fr, float), [(f'nodes["{mul.name}"].inputs[1].default_value', 0, g_)])
     def bp(t):
         P = seat(rb, K, BSEAT, -4, yaw=-22, twist=-18); P.shrug = (0, 6); P.hand["R"] = dict(p=head(t) + mdir * .10, f=nz(-rt * .62 + up * .62 - fw * .30), n=nz(-up * .45 - rt * .45 - fw * .75), pole=(-.3, .5, -1)); P.fingers["R"] = "pinch"; tipf = lambda s_: rz(P.yaw) @ ((s_[2]["finger1-3.R"] + s_[2]["finger2-3.R"]) / 2 + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"]) * .55) + P.pos
         return aim(rb, reach(rb, P, "R", tipf, head(t) + mdir * .034, 3), lambda t: m0, t, .5)
@@ -342,7 +342,7 @@ def footW(rig, P):
 def s12a(st):
     """She does not come from the procession. She comes from beside the camera."""
     exterior(trees=environment.TREES[4:5] + environment.TREES[10:], east=True); keys = ["PRETE", "M1", "M2", "M3", "M4", "BIANCA", "OCCHIALI", "ANZIANA", "ALBERTO", "CIGLIO", "F2", "CALZA", "RISATA", "M5"]; L = make("LIDIA", sway_=True); r = L.rig; t0, t1 = 55.95, 58.02; S0, S1 = np.array([-5.0, -.75]), np.array([bx(58.2) + .02, PY - .80]); d = S1 - S0; dist = float(np.linalg.norm(d)); hd = heading(d); run = lambda t: dist * (1 - (1 - np.clip((t - t0) / (t1 - t0), 0, 1)) ** 1.22)
-    head_at = lambda t: np.r_[lerp(S0, S1, run(t) / dist), 1.45]; look = lambda k, t: lerp(spot(k, t) + [-6, 0, 1.2], head_at(t), ease(t, 56.75 + .05 * (hash(k) % 5), 57.25)); cortege(st, keys, dens=.45, gaze=look)
+    head_at = lambda t: np.r_[lerp(S0, S1, run(t) / dist), 1.45]; look = lambda k, t: lerp(spot(k, t) + [-6, 0, 1.2], head_at(t), ease(t, 56.75 + .05 * (hash(k) % 5), 57.25)); cortege(st, keys, lod=1, dens=.3, gaze=look)
     def running(t):
         P = Pose(); b, c = walk_pose(r, P, t, (S0, hd, run), speed=2.6, step=.72, lift=.13, bounce=2.2, sway=1.3); P.spine = (P.spine[0] + 9, P.spine[1], P.spine[2]); R = rz(P.yaw); a = b["arm"]; k = ease(t, 57.0, 57.8); up = lambda sg: np.asarray(P.pos) + R @ np.array([sg * (.24 + .05 * k), -.30 - .20 * k + .10 * sg * a * (1 - k), 1.12 + .16 * k + .05 * a * sg * (1 - k)])
         P.hand = dict(L=dict(p=up(1), f=R @ nz([-.1, -.8, .55]), n=R @ nz([-.3, -.5, -.8]), pole=(.8, .4, -1)), R=dict(p=up(-1), f=R @ nz([.1, -.8, .55]), n=R @ nz([.3, -.5, -.8]), pole=(-.8, .4, -1))); P.fingers = dict(L="splay", R="splay"); P.breath = .5; return P
@@ -357,7 +357,7 @@ def s12a(st):
 @shot("S12B")
 def s12b(st):
     """The coffin receives a performance. Bianca, behind, is already looking at somebody else."""
-    exterior(trees=environment.TREES[:1], east=False); L = make("LIDIA", sway_=True); r = L.rig; look = lambda k, t: np.array([BX, PY - .3, 1.25]) if k != "BIANCA" else lerp(np.array([BX, PY - .3, 1.25]), spot("CIGLIO") + [0, 0, 1.5], ease(t, 60.6, 61.4)); cortege(st, ["M2", "M4", "BIANCA", "OCCHIALI"], gaze=look); cp = np.array([BX - .55, PY + 1.42, 1.60])
+    exterior(trees=environment.TREES[:1], east=False); L = make("LIDIA", sway_=True); r = L.rig; look = lambda k, t: np.array([BX, PY - .3, 1.25]) if k != "BIANCA" else lerp(np.array([BX, PY - .3, 1.25]), spot("CIGLIO") + [0, 0, 1.5], ease(t, 60.6, 61.4)); cortege(st, ["M2", "M4", "BIANCA", "OCCHIALI"], lod=1, dens=.4, gaze=look); cp = np.array([BX - .55, PY + 1.42, 1.60])
     G = Gaze((0, np.array([BX - .5, PY + .6, 1.18])), (60.3, np.array([BX - .1, PY + .9, 1.05])), (61.2, np.array([BX - .45, PY + 1.3, 1.75])), (62.5, np.array([BX + .2, PY + .8, 1.1])))
     lp = lambda t: aim(r, lidia_at_coffin(r, t), G, t, .9, roll=-12 + 3 * drift(t, 4, .6), seed=3, micro=2.2)
     L.play(lp, expr={"eyebrows-*-inner-up": 1.0, "eyebrows-*-down": .25, fa.LL: .38, "eye-*-slit": lambda t: .35 + .15 * drift(t, 8, .7), "nose-compression": .3, "mouth-depression": .25}, blink=(59.9, 60.9, 62.0), lid=.18); L.bake(st.fr); sway(L.h, .004, frames=st.fr); f = at(bone_mat(r, lp(st.fr[len(st.fr) // 2] / FPS), "head"), L.h.eyec)
@@ -384,8 +384,8 @@ def s13c(st):
     """A stocking seam, straightened with great concentration at somebody else's tragedy."""
     p = spot("CALZA"); A = {}
     def pose(t):
-        r = A["r"]; P = Pose(pos=p.copy(), yaw=-90.); P.shift = np.array([.03, .05, -.10]); P.spine = (44, 6, -8); P.pelvis = (24, 0, 0); feet(r, P, .08, 6, (-.02, .30)); R = rz(-90); k = ease(t, 66.35, 67.35); s = .5 * (1 - math.cos(2 * math.pi * min(1, max(0, (t - 67.3) / .8)))); ankle = P.foot["R"]["p"]; knee = p + R @ np.array([-.09, -.36, .47]); leg = lerp(ankle + [0, 0, .10], knee, k * .86 + .04 * s); out = R @ nz([-.85, .35, .1]); P.foot["R"]["pitch"] = 10; P.foot["R"]["p"] = ankle + [0, 0, .02]
-        P.hand["R"] = dict(p=leg + out * .030, f=nz(np.array([0, 0, -.95]) + R @ np.array([.12, -.38, 0])), n=-out, pole=(-.7, .7, .3), grip=(.085, .005, 0)); P.hand["L"] = dict(p=p + R @ np.array([.10, -.38, .55]), f=nz(R @ np.array([-.5, -.4, -.7])), n=R @ nz([-.3, .9, -.3]), pole=(.8, .5, -.4)); P.fingers = dict(L="relax", R=blend_hand("pinch", "relax", .45)); return P
+        r = A["r"]; P = Pose(pos=p.copy(), yaw=-90.); P.shift = np.array([.03, .05, -.10]); P.spine = (50, 6, -8); P.pelvis = (27, 0, 0); feet(r, P, .08, 6, (-.02, .30)); R = rz(-90); k = ease(t, 66.35, 67.35); s = .5 * (1 - math.cos(2 * math.pi * min(1, max(0, (t - 67.3) / .8)))); ankle = P.foot["R"]["p"]; knee = p + R @ np.array([-.09, -.36, .47]); leg = lerp(ankle + [0, 0, .10], knee, k * .86 + .04 * s); out = R @ nz([-.85, .35, .1]); P.foot["R"]["pitch"] = 10; P.foot["R"]["p"] = ankle + [0, 0, .02]
+        P.hand["R"] = dict(p=leg + out * .012, f=nz(np.array([0, 0, -.95]) + R @ np.array([.12, -.38, 0])), n=-out, pole=(-.7, .7, .3), grip=(.085, .005, 0)); P.hand["L"] = dict(p=p + R @ np.array([.065, -.325, .53]), f=nz(R @ np.array([-.4, -.35, -.8])), n=R @ nz([-.3, .9, -.3]), pole=(.8, .5, -.4)); P.fingers = dict(L="relax", R=blend_hand("pinch", "relax", .45)); return P
     make_ = make
     def mk(k, **q): a = make_(k, **q); A.setdefault("r", a.rig) if k == "CALZA" else None; return a
     globals()["make"] = mk
@@ -418,7 +418,7 @@ def lying(r, t, deep=1.):
     up, front = np.array([-1., 0, 0]), nz([0, -.38, .93]); left = np.cross(up, front); M = np.stack([left, -front, up], 1); W = rz(180); root = LG + [0, 0, .118]; q = lambda a, b, c: root + left * a + front * b + up * c; P = Pose(pos=LG.copy(), yaw=180.); P.pelvis = W.T @ M; P.hip = W.T @ np.array([0, 0, .118]) - r.H["root"]; P.spine = (2, 0, -3); P.breath = .55 * breath(t, .22, 1, 3)
     P.neck = (-2, 0, -20); P.head = (4, 3, -30); L_ = r.H["root"][2] - r.H["foot.L"][2]; kf = W.T @ nz(front * .8 + np.array([0, -.6, 0]))
     P.foot = dict(L=dict(p=q(.05, .0, -L_ * .975) * [1, 1, 0] + [0, 0, .085], R=M @ rz(14) @ rx(42), pole=kf), R=dict(p=q(-.16, .0, -L_ * .87) * [1, 1, 0] + [0, 0, .075], R=M @ rz(-24) @ rx(40), pole=kf))
-    P.hand = dict(R=dict(p=q(-.30, 0, .66) * [1, 1, 0] + [0, 0, .040], f=nz(up * .9 - left * [.5, .5, 0]), n=(0, 0, 1.), pole=W.T @ np.array([.3, -1., .1])), L=dict(p=q(-.02, .155, .20), f=nz(-left * .85 - up * .45), n=-front, pole=W.T @ nz(left + front * .3))); P.fingers = dict(R="relax", L="relax"); return P
+    P.hand = dict(R=dict(p=q(-.30, 0, .66) * [1, 1, 0] + [0, 0, .040], f=nz(up * .9 - left * [.5, .5, 0]), n=(0, 0, 1.), pole=W.T @ np.array([.3, -1., .1])), L=dict(p=q(-.02, .190, .20), f=nz(-left * .85 - up * .45), n=-front, pole=W.T @ nz(left + front * .3))); P.fingers = dict(R="relax", L="relax"); return P
 def swoon(r, t):
     P = stand(r, (BX + .05, PY - .80, 0), 180., t, 4, spine=(-11, 5, 4), pelvis=(-5, 0, 0)); P.neck = (-9, 6, -4); P.head = (-13, 7, -6); P.breath = 1.; M = bone_mat(r, P, "head"); Q = M[:3, :3]
     P.hand = dict(R=dict(p=at(M, r.h.eyec + [.035, -.075, .050]), f=nz(Q @ np.array([.96, -.10, .22])), n=nz(Q @ np.array([.05, -1., .1])), pole=(-.9, -.2, .3)), L=dict(p=np.array([BX - .30, PY - .62, 1.13]), f=nz([-.8, .4, .2]), n=nz([.1, .3, -1]), pole=(.9, .4, -.5))); P.fingers = dict(R="relax", L="relax"); return P
@@ -447,7 +447,7 @@ def loose_shoe(A, S, frames, t0, land, yaw, spin=1.4, dur=.62):
 @shot("S14")
 def s14(st):
     """One take, the lens near the ground. She does it beautifully. Then the shot refuses to end."""
-    exterior(trees=[] if QUICK else environment.TREES[:3], east=True); L = make("LIDIA", sway_=not QUICK); r = L.rig; look = lambda k, t: lerp(np.array([BX, PY - .5, 1.2]), LG + [-.4, 0, .15], ease(t, 72.35 + .04 * (sum(map(ord, k)) % 7), 72.95)); cortege(st, ["M1", "M2", "M3", "M4", "BIANCA", "PRETE", "ANZIANA", "CIGLIO", "ALBERTO", "F2", "RISATA"], lod=0, dens=.5, gaze=look)
+    exterior(trees=[] if QUICK else environment.TREES[:3], east=True); L = make("LIDIA", sway_=not QUICK); r = L.rig; look = lambda k, t: lerp(np.array([BX, PY - .5, 1.2]), LG + [-.4, 0, .15], ease(t, 72.35 + .04 * (sum(map(ord, k)) % 7), 72.95)); cortege(st, ["M1", "M2", "M3", "M4", "PRETE", "ANZIANA", "CIGLIO", "ALBERTO", "F2", "RISATA"], lod=1, dens=.25, gaze=look)
     L.play(lambda t: fainting(r, t), expr={"eye-*-closure": lambda t: ease(t, 71.55, 71.85), "eyebrows-*-inner-up": lambda t: .9 - .8 * ease(t, 72.7, 73.1), fa.O: lambda t: .10 + .16 * ease(t, 71.3, 71.7) - .16 * ease(t, 72.8, 73.4)}, blink=(), speech=False); L.bake(st.fr); QUICK or sway(L.h, .010, lambda t: (.05 * math.sin((t - 71) * 5) * (t < 72.8), 0, .05 * (72.2 < t < 72.75)), st.fr, 1.5, floor=lambda t: bone_mat(r, fainting(r, t), "head")); loose_shoe(L, "R", st.fr, T_OFF, (BX + .20, PY - 2.10), 112.)
     st.cam = create_anamorphic_camera("CAM", np.array([BX - .35, PY - 6.9, .34]), np.array([BX - .30, PY - .9, .74]), 47, 4.0, focus=LG + [0, -.1, .3]); st.static = True; st.look = dict(exposure=-.35, contrast=1.18, sat=1.15); st.spp = .9
 
@@ -522,7 +522,7 @@ def wall_light(e, key=5., both=False):
 def parked(x=14.75, y=-34.): return Car((x, y, -.12), 90., glazing=True)
 def hide_wall():
     for o in bpy.data.objects:
-        if o.name.startswith("alberto.wall"): o.visible_camera = o.visible_diffuse = o.visible_glossy = False                 # its light is rebuilt by wall_light
+        if o.name.startswith("alberto.wall"): o.visible_camera = o.visible_diffuse = o.visible_glossy = o.visible_shadow = False                 # its light is rebuilt by wall_light
 PH0, PH1 = np.array([14.62, 16.18, 1.10]), np.array([14.98, 16.22, 1.10])
 def photo_pass(t): k = ease(t, 105.75, 106.40); return mat(rz(180 + 10 - 20 * k) @ rx(62), lerp(PH0, PH1, k) + [0, 0, .035 * math.sin(math.pi * k)])
 def b_wall(r, t, glasses=False):
@@ -550,7 +550,7 @@ def s19b(st):
         return aim(rb, P, gb, t, .85, seed=5, micro=.6)
     A.play(ap, expr={"eyebrows-*-inner-up": lambda t: .55 + .25 * ease(t, 112.8, 113.4), "eye-*-slit": .18, "mouth-corner-puller": lambda t: .30 * ease(t, 114.2, 114.8)}, blink=(103.9, 105.4, 113.35)); B.play(bp, expr={"eyebrows-*-down": .10, fa.C: lambda t: .22 * ease(t, 114.3, 114.9)}, blink=(104.6, 106.1, 113.1), lid=.10); A.bake(st.fr); B.bake(st.fr)
     if not late: cast.wear_glasses(B.h, cast.black_glasses("BIANCA.gl2", .10)); f = props.photo("foto", False); ph.key_object(f, st.fr, photo_pass)
-    st.cam = create_anamorphic_camera("CAM", np.array([14.96, 18.42, 1.49]), np.array([14.93, 15.9, 1.435]), 51, 2.8, focus=np.array([14.93, 16.0, 1.5])); wall_light(np.array([14.75, 16.0, 1.55]), 66., True); parked(); st.look = dict(exposure=-.42, contrast=1.24, sat=1.18); st.spp = 1.
+    st.cam = create_anamorphic_camera("CAM", np.array([14.96, 18.42, 1.49]), np.array([14.93, 15.9, 1.435]), 51, 2.8, focus=np.array([14.93, 16.0, 1.5])); wall_light(np.array([14.75, 16.0, 1.55]), 42., True); parked(); st.look = dict(exposure=-.52, contrast=1.24, sat=1.18); st.spp = 1.
 @shot("S20")
 def s20(st):
     """For the first time, her eyes."""
@@ -562,7 +562,7 @@ def s20(st):
         for S in "LR": h = P.hand[S]; P.hand[S] = dict(p=lerp(c[S]["p"], h["p"], k), f=nz(lerp(c[S]["f"], h["f"], k)), n=nz(lerp(c[S]["n"], h["n"], k)), pole=h["pole"]); P.fingers[S] = blend_hand("relax", "pinch", k)
         return P
     ph.key_object(gl, st.fr, Gm); B.play(bp, expr={"eyebrows-*-inner-up": lambda t: .10 * ease(t, 108.6, 109.2), "eye-*-slit": lambda t: .12 + .10 * ease(t, 110.8, 111.6), fa.C: lambda t: .20 * ease(t, 111.6, 112.2)}, blink=(107.75, 108.62, 110.95), lid=.17); B.bake(st.fr); A.play(lambda t: aim(A.rig, clasp(A.rig, stand(A.rig, AW, 180., t, 7)), lambda t: FARW(AW[0]), t, .8, seed=8), speech=False); A.bake(st.fr)
-    e = at(bone_mat(r, body(109.5), "head"), B.h.eyec); st.cam = create_anamorphic_camera("CAM", e + [.16, 1.50, .02], e + [.03, 0, -.040], 88, 2.4, focus=e + [0, .03, 0]); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, 108.4, 112.3)))(e + np.array([.16, 1.50, .02]), e + np.array([.13, 1.36, .02])); wall_light(e, 80.); st.look = dict(exposure=-.62, contrast=1.24, sat=1.18); st.spp = 1.3
+    e = at(bone_mat(r, body(109.5), "head"), B.h.eyec); st.cam = create_anamorphic_camera("CAM", e + [.16, 1.50, .02], e + [.03, 0, -.040], 88, 2.4, focus=e + [0, .03, 0]); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, 108.4, 112.3)))(e + np.array([.16, 1.50, .02]), e + np.array([.13, 1.36, .02])); wall_light(e, 34.); st.look = dict(exposure=-.70, contrast=1.24, sat=1.18); st.spp = 1.3
 @shot("S21B")
 def s21b(st):
     """They walk off along the wall, arm in arm, and the wall is much longer than they are."""

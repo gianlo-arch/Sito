@@ -165,7 +165,7 @@ def to_curves(name, bundles, mat, arm, r0=.00007, r1=.00003, sway=False):
     r0, r1 = r0 / DENSITY ** .8, r1 / DENSITY ** .8; cu = bpy.data.hair_curves.new(name)
     for H in bundles: cu.add_curves([H.shape[1]] * H.shape[0])
     P = np.concatenate([H.reshape(-1, 3) for H in bundles]).astype(np.float32)
-    R = np.concatenate([np.tile(np.linspace(r0, r1, H.shape[1]), H.shape[0]) for H in bundles]).astype(np.float32)
+    R = np.concatenate([np.tile(np.linspace(r0, r1, H.shape[1]) * np.clip(.30 + 5 * np.linspace(0, 1, H.shape[1]), 0, 1), H.shape[0]) for H in bundles])                 # a hair is thin where it leaves the skin.astype(np.float32)
     cu.attributes["position"].data.foreach_set("vector", P.ravel())
     ra = cu.attributes.get("radius") or cu.attributes.new("radius", "FLOAT", "POINT"); ra.data.foreach_set("value", R)
     cu.materials.append(mat); ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob)

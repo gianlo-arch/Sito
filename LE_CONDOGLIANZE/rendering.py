@@ -29,25 +29,28 @@ def stage(sid, only=None):
     meta = dict(cam=cam_R, seed=int(sum(map(ord, sid))), id=sid, static=bool(getattr(st, "static", False)), look=st.look, smoke=getattr(st, "smoke", None), spp=st.spp, track={})
     if st.track:
         from bpy_extras.object_utils import world_to_camera_view as wv; from mathutils import Vector; S.render.resolution_x, S.render.resolution_y = MASTER_W, MASTER_H
+        hid = [o for o in bpy.data.objects if o.type != "CAMERA" and not o.hide_viewport]                       # only the camera has to move for this
+        for o in hid: o.hide_viewport = True
         for k, f in st.track.items():
             L = []
             for fr in range(st.sh.start, st.sh.end):
                 if fr not in st.fr: L.append(L[-1] if L else [.5, .5]); continue
                 S.frame_set(fr); q = wv(S, st.cam.ob, Vector(f(fr / FPS))); L.append([round(q.x, 4), round(1 - q.y, 4)])
             meta["track"][k] = L
-    SCENES.mkdir(exist_ok=True); (SCENES / f"{sid}.json").write_text(json.dumps(meta)); st.meta = meta; return st
+        for o in hid: o.hide_viewport = False
+    SCENES.mkdir(exist_ok=True); tmp = SCENES / f"{sid}.{os.getpid()}.tmp"; tmp.write_text(json.dumps(meta)); tmp.replace(SCENES / f"{sid}.json"); st.meta = meta; return st
 
 def smoke_for(meta, frame, shape, start):
     from compositing import smoke_layer; sm = meta.get("smoke"); 
     if not sm: return None
     t = frame / FPS; src = []; i = min(max(frame - start, 0), len(next(iter(meta["track"].values()))) - 1)
     if "ember" in sm and sm["ember"][0] <= t <= sm["ember"][1]: src.append(("ember", meta["track"]["ember"][i], .34 * sm.get("gain", 1.) * min(1, (t - sm["ember"][0]) / .5)))
-    if "breath" in sm and t >= sm["breath"][0]: a = t - sm["breath"][0]; d = 1 if meta["track"]["ember"][0][0] >= meta["track"]["mouth"][0][0] else -1; src.append(("breath", meta["track"]["mouth"][min(int((sm["breath"][0]) * FPS) - start, i)], (.75 * min(1, a / .25) * np.exp(-a / 1.3), 0, a, d)))
+    if "breath" in sm and t >= sm["breath"][0]: a = t - sm["breath"][0]; d = 1 if meta["track"]["ember"][0][0] >= meta["track"]["mouth"][0][0] else -1; src.append(("breath", meta["track"]["mouth"][min(int((sm["breath"][0]) * FPS) - start, i)], (.36 * min(1, a / .25) * np.exp(-a / 1.1), 0, a, d)))
     return smoke_layer(shape, frame, src) if src else None
 
-def schedule(sid):
+def schedule(sid, pas=-1):
     """Drawings of a shot, coarse to fine: after a quarter of the work the whole shot can already be watched."""
-    import staging, body_animation as ba; sh = BY_ID[sid]; ba.STEP[0] = staging.ONES.get(sid, lambda t: 2); D = sorted({max(ba.beat(f), sh.start) for f in range(sh.start, sh.end)}); return D[0::4] + D[2::4] + D[1::4] + D[3::4]
+    import staging, body_animation as ba; sh = BY_ID[sid]; ba.STEP[0] = staging.ONES.get(sid, lambda t: 2); D = sorted({max(ba.beat(f), sh.start) for f in range(sh.start, sh.end)}); return (D[0::4] if pas < 1 else []) + (D[2::4] + D[1::4] + D[3::4] if pas != 0 else [])
 
 def expose(st, frames, out, develop=False, bits=8):
     import body_animation as ba
@@ -60,7 +63,7 @@ def expose(st, frames, out, develop=False, bits=8):
         if develop: import compositing as cp; ly = cp.read_layers(p, st.meta["cam"]); im = ly["rgb"]; h, w = im.shape[:2]; k = 1 if w >= 1000 else 2; cp.write_png(p.with_suffix(".png"), cp.develop(im, f, smoke=smoke_for(st.meta, f, (h * k, w * k), st.sh.start), layers=ly, size=(w * k, h * k), seed=st.meta["seed"], boil=ba.beat(f), **st.look))
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("shot"); a.add_argument("--frames"); a.add_argument("--pct", type=int, default=100); a.add_argument("--spp", type=int, default=SPP); a.add_argument("--threads", type=int, default=0); a.add_argument("--out"); a.add_argument("--develop", action="store_true"); a.add_argument("--gpu", action="store_true"); a.add_argument("--noblur", action="store_true"); a.add_argument("--blend"); a.add_argument("--part", default="0/1"); q = a.parse_args(); sh = BY_ID[q.shot]
-    st = stage(q.shot, [int(x) for x in q.frames.split(",")] if q.frames else None); print(q.shot, "built", round(st.build_s, 1), "s", flush=True); S = settings(q.pct, max(4, int(q.spp * st.spp)), q.threads, q.gpu, not q.noblur)
+    a = argparse.ArgumentParser(); a.add_argument("shot"); a.add_argument("--frames"); a.add_argument("--pct", type=int, default=100); a.add_argument("--spp", type=int, default=SPP); a.add_argument("--threads", type=int, default=0); a.add_argument("--out"); a.add_argument("--develop", action="store_true"); a.add_argument("--gpu", action="store_true"); a.add_argument("--noblur", action="store_true"); a.add_argument("--blend"); a.add_argument("--part", default="0/1"); a.add_argument("--full", action="store_true", help="bake the whole shot even when only some frames are exposed"); a.add_argument("--pass", dest="pas", type=int, default=-1, help="0 = every fourth drawing, 1 = the others"); q = a.parse_args(); sh = BY_ID[q.shot]
+    st = stage(q.shot, [int(x) for x in q.frames.split(",")] if q.frames and not q.full else None); print(q.shot, "built", round(st.build_s, 1), "s", flush=True); S = settings(q.pct, max(3, round(q.spp * st.spp)), q.threads, q.gpu, not q.noblur)
     if q.blend: bpy.ops.wm.save_as_mainfile(filepath=str(Path(q.blend).resolve()), compress=True)
-    i, n = map(int, q.part.split("/")); fr = [int(x) for x in q.frames.split(",")] if q.frames else schedule(q.shot)[i::n]; expose(st, fr, q.out or FRAMES / q.shot, q.develop)
+    i, n = map(int, q.part.split("/")); fr = [int(x) for x in q.frames.split(",")] if q.frames else schedule(q.shot, q.pas)[i::n]; expose(st, fr, q.out or FRAMES / q.shot, q.develop)
