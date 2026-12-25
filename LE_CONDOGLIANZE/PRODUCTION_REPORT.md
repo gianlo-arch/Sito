@@ -4,7 +4,7 @@
 
 ## What it is
 A 120-second Italian black comedy, September 1974. 24 fps, 2880 frames, 2.39:1, 48 kHz stereo, Italian dialogue.
-Everything on screen and on the soundtrack is built, performed, lit, painted, played and mixed by code in this folder. **No video generator, no image generator, no paid service was used.**
+Everything on screen and on the soundtrack is built, performed, lit, painted, played and mixed by code in this folder. **No video generator and no image generator was used.** The only outside service is the speech model that performs the dialogue.
 
 ## Tools (all free / open source)
 | Job | Tool |
@@ -13,7 +13,7 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 | Bodies | MakeHuman / MPFB2 base mesh and morph targets (CC0) |
 | Skin micro-detail | derived from *Infinite, 3D Head Scan* (see credits); used for pores and fine relief only, never for a likeness |
 | Painting, print, grain, subtitles timing | NumPy, SciPy, Numba, OpenCV, Pillow |
-| Voices | Piper (Italian neural voices, run locally), reshaped with WORLD (`pyworld`) |
+| Voices | Seed Audio 1.5 (through Higgsfield), imported by `voices.py`; Piper + WORLD, run locally, for the guide track and the mouth timing |
 | Dialogue check | sherpa-onnx speech recognition, run locally |
 | Score | own composition, written as code; FluidSynth with FluidR3 GM, plus synthesis in NumPy |
 | Foley, air, rooms | synthesised in NumPy/SciPy |
@@ -41,7 +41,8 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 ## Expenses
 | Item | Cost |
 |---|---|
-| Paid generation services | 0 |
+| Dialogue: Seed Audio 1.5 through the author's Higgsfield account, at their request | 5.88 credits |
+| Other paid generation services | 0 |
 | GPU rental | 0 (considered, not needed) |
 | Assets, fonts, voices | 0 |
 

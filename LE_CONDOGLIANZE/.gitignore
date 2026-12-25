@@ -15,3 +15,4 @@ audio/_*
 # written next to the exposures on every render
 scenes/*.json
 previews/PRIMI*.mp4
+previews/PROVINO*
