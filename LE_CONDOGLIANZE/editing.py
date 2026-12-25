@@ -79,7 +79,12 @@ def join(rolls=PRINT, mov=FINAL / "LE_CONDOGLIANZE_MASTER.mov", mp4=FINAL / "LE_
     lst = Path(rolls) / "cut.txt"; lst.write_text("".join(f"file '{(Path(rolls) / (s.id + '.mov')).resolve()}'\n" for s in SHOTS)); mix = AUDIO / "mix.wav"; run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True); srt(); tags = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
     if mov: run("-f", "concat", "-safe", 0, "-i", lst, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "pcm_s24le", "-ar", SR, "-metadata", f"title={TITLE}", "-metadata:s:a:0", "language=ita", mov)
     if mp4: run("-f", "concat", "-safe", 0, "-i", lst, "-i", mix, "-i", FINAL / "LE_CONDOGLIANZE_IT.srt", "-i", FINAL / "LE_CONDOGLIANZE_EN.srt", "-map", "0:v", "-map", "1:a", "-map", "2", "-map", "3", "-c:v", "libx264", "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p", "-profile:v", "high", *tags, "-c:a", "aac", "-b:a", "320k", "-ar", SR, "-c:s", "mov_text", "-metadata:s:s:0", "language=ita", "-metadata:s:s:1", "language=eng", "-metadata:s:a:0", "language=ita", "-disposition:s:0", "0", "-metadata", f"title={TITLE}", "-movflags", "+faststart", mp4)
+def reel(first, last, out, tail=0., crf=16):
+    """A stretch of the film, picture and mix, from the first frame of one shot to the last frame of another; `tail` seconds of black let a line finish."""
+    L = list(SHOTS); i, j = (next(k for k, s in enumerate(L) if s.id == x) for x in (first, last)); a, b = L[i].start / FPS, L[j].end / FPS + float(tail); lst = PRINT / "reel.txt"; lst.write_text("".join(f"file '{(PRINT / (s.id + '.mov')).resolve()}'\n" for s in L[i:j + 1]))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-ss", f"{a}", "-t", f"{b - a}", "-i", str(AUDIO / "mix.wav"), "-map", "0:v", "-map", "1:a", "-vf", f"tpad=stop_mode=add:stop_duration={float(tail)}:color=black", "-af", f"afade=t=out:st={b - a - .08}:d=.08", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", str(out)], check=True)
 if __name__ == "__main__":
     if sys.argv[1] == "print": [roll(s) for s in (sys.argv[2:] or [x.id for x in SHOTS])]
     elif sys.argv[1] == "join": join()
     elif sys.argv[1] == "srt": srt()
+    elif sys.argv[1] == "reel": reel(*sys.argv[2:6])
