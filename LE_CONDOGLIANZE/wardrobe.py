@@ -295,7 +295,7 @@ class Human:
                 for i in np.where(tor & (P[:, 2] < s.waist + .02))[0]:
                     o, n, *_r = tr.bvh.find_nearest(Vector(P[i])); g = float((Vector(P[i]) - o).dot(n)); out = np.array([n[0], n[1], 0.]); m_ = np.linalg.norm(out)
                     if g < .012 and m_ > .3: P[i] += out / m_ * (.012 - g)
-                P = Surf(P, J.F, J.W).smooth(2, .4).P
+                k_ = (ss(s.waist + .06, s.waist - .02, P[:, 2]) * tor)[:, None]; P = P * (1 - k_) + Surf(P.copy(), J.F, J.W).smooth(2, .4).P * k_       # only below the waist: smoothing would shrink the shoulders
         J = Surf(P, J.F, J.W).smooth(4, .4)
         xe = lambda z: np.interp(z, [zb, zc], [.0, .082]); 
         def opening(P):
