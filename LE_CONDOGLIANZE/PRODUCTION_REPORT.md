@@ -41,7 +41,8 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 ## Expenses
 | Item | Cost |
 |---|---|
-| Dialogue: Seed Audio 1.5 through the author's Higgsfield account, at their request | 5.88 credits |
+| Dialogue: Seed Audio 1.5 through the author's Higgsfield account, at their request, first session (one voice at a time) | 5.88 credits |
+| Second session: the car, the wall and Lidia's crying played as scenes, with the first session as voice reference | 8.10 credits |
 | Other paid generation services | 0 |
 | GPU rental | 0 (considered, not needed) |
 | Assets, fonts, voices | 0 |
