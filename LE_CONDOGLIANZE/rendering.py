@@ -10,6 +10,7 @@ from config import *
 from timeline import SHOTS, BY_ID
 
 SPP = 24
+STILL = {"S04": lambda t: True}                                            # "nessun movimento": nothing on screen moves, one drawing every eight frames is the shot
 def settings(pct=100, spp=SPP, threads=0, gpu=False, blur=True, w=MASTER_W, h=MASTER_H):
     S = bpy.context.scene; R, C = S.render, S.cycles; R.engine = "CYCLES"; R.fps = FPS; R.resolution_x, R.resolution_y, R.resolution_percentage = w, h, pct; C.samples = spp; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.use_denoising = True; C.denoiser = "OPENIMAGEDENOISE"; C.denoising_input_passes = "RGB_ALBEDO_NORMAL"; C.denoising_prefilter = "FAST"
     C.max_bounces = 4; C.diffuse_bounces = 2; C.glossy_bounces = 4; C.transmission_bounces = 4; C.transparent_max_bounces = 12; C.caustics_reflective = C.caustics_refractive = False; C.sample_clamp_indirect = 6.; C.blur_glossy = .5; C.use_light_tree = True; S.cycles_curves.shape = "RIBBONS"; C.use_fast_gi = False
@@ -50,7 +51,10 @@ def smoke_for(meta, frame, shape, start):
 
 def schedule(sid, pas=-1):
     """Drawings of a shot, coarse to fine: after a quarter of the work the whole shot can already be watched."""
-    import staging, body_animation as ba; sh = BY_ID[sid]; ba.STEP[0] = staging.ONES.get(sid, lambda t: 2); D = sorted({max(ba.beat(f), sh.start) for f in range(sh.start, sh.end)}); return (D[0::4] if pas < 1 else []) + (D[2::4] + D[1::4] + D[3::4] if pas != 0 else [])
+    import staging, body_animation as ba; sh = BY_ID[sid]; ba.STEP[0] = staging.ONES.get(sid, lambda t: 2); D = sorted({max(ba.beat(f), sh.start) for f in range(sh.start, sh.end)});
+    still = STILL.get(sid); D = [f for i, f in enumerate(D) if not (still and i % 4 and still(f / FPS))]
+    if still: return (D if pas < 1 else [])
+    return (D[0::4] if pas < 1 else []) + (D[2::4] + D[1::4] + D[3::4] if pas != 0 else [])
 
 def expose(st, frames, out, develop=False, bits=8):
     import body_animation as ba
