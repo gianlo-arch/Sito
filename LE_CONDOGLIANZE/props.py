@@ -57,8 +57,8 @@ def photo(name, cropped=False, curl=.004):
         w = PHOTO_W * CUT; o = sheet(name, w, PHOTO_H, m, lambda x, y: curl * ((x + w / 2) / w) ** 2 * .6 + .0008 * np.sin(y * 60), 25, 25, (0, 0, CUT, 1), .0003); me = o.data
         for v in me.vertices:                                             # scissors, not a guillotine
             if v.co.x > w / 2 - 1e-5: v.co.x += .0010 * math.sin(v.co.y * 70) + .0005 * math.sin(v.co.y * 190 + 1) - .0006
-        return o
-    return sheet(name, PHOTO_W, PHOTO_H, m, lambda x, y: curl * (x / PHOTO_W * 2) ** 2 + .0010 * np.sin(y * 50 + x * 20), 33, 25, solid=.0003)
+        o.pass_index = 3; return o                                         # 3: a photograph stays a photograph, the brush does not touch it
+    o = sheet(name, PHOTO_W, PHOTO_H, m, lambda x, y: curl * (x / PHOTO_W * 2) ** 2 + .0010 * np.sin(y * 50 + x * 20), 33, 25, solid=.0003); o.pass_index = 3; return o
 
 # ------------------------------------------------------------------ smoking
 def cigarette(name, L=.083, lip=True, burn=0.):

@@ -320,8 +320,10 @@ def s11(st):
     """A static page: stone above, a line of black figures below, and one sheet of newspaper that will not stay down."""
     exterior(trees=environment.TREES[:1] + environment.TREES[5:6] + environment.TREES[10:], east=False); cortege(st, list(PLACE), lod=1, dens=.16)
     def wind(t, P):
-        g = 6.2 * ease(t, 50.7, 51.4) * (.62 + .38 * math.sin((t - 50.7) * 2.1)) + .8 * max(0, math.sin((t - 50.1) * 9)) * (t < 50.8); h = np.clip((P[:, 2:3] + .12) / .22, .18, 1.5); s = .45 * np.sin(P[:, :1] * 7 + t * 6 + P[:, 1:2] * 3); return np.concatenate([g * h * (1 + .4 * s), .9 * np.sin(t * 2.2 + P[:, :1] * 3) * h * (g > 1), g * (.34 + .55 * s) * np.exp(-np.clip(P[:, 2:3], 0, 9) / 1.6)], 1)
-    fr = list(range(st.fr[0] - 1, st.fr[-1] + 2)); pts, nx, ny = ph.paper_sim(fr, (-4.6, -27.5, -.12), wind=wind, ground=-.12, yaw=.5, sub=20); n = props.newspaper("giornale", pts[0], nx, ny); ix = [fr.index(f) for f in st.fr]; ph.bake_points(n, st.fr, pts[ix])
+        """Two tugs, then one long gust that carries it off against the direction of the procession."""
+        z = P[:, 2:3] + .12; g = 3.2 * max(0, math.sin((t - 50.0) * 8)) * (t < 50.8) + 9.0 * ease(t, 50.95, 51.35) * (1 - .80 * ease(t, 53.9, 55.2)) * (.80 + .20 * math.sin((t - 51) * 3.1)); s = .45 * np.sin(P[:, :1] * 7 + t * 6 + P[:, 1:2] * 3)
+        return np.concatenate([g * np.clip(z / .25, .30, 1.) * (.55 + .25 * s), .8 * np.sin(t * 2.2 + P[:, :1] * 3) * (g > 3.5), g * (.62 + .45 * s) * np.exp(-np.clip(z, 0, 9) / (1.15 + .5 * math.sin((t - 51) * 2.3)))], 1)
+    fr = list(range(st.fr[0] - 1, st.fr[-1] + 2)); pts, nx, ny = ph.paper_sim(fr, (-6.6, -9.0, -.12), wind=wind, ground=-.12, yaw=.5, sub=20); n = props.newspaper("giornale", pts[0], nx, ny); ix = [fr.index(f) for f in st.fr]; ph.bake_points(n, st.fr, pts[ix])
     st.cam = create_architectural_composition("CAM", (-.2, -47., 1.75), 0., 61, .108, 11, 0., 53.); st.static = True; st.spp = .9
 
 def lidia_at_coffin(r, t, amt=1.):
