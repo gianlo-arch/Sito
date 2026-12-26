@@ -389,7 +389,7 @@ Dal pavimento, attutita, arriva la televisione della signora di sotto: il **can-
 
 **Inquadratura 20.** Nina, colpita sulla fronte, ride. Teo, con una barba bianca da patriarca, ride più di lei. È la prima volta, in tutto il film, che fanno la stessa cosa nello stesso momento.
 
-**Inquadratura 21. LA CARTA, in guerra.** Dall'alto: il fante e la donna si bombardano, le ombre delle palle corrono sull'acqua. Nina impugna il flacone dello shampoo come una pistola. Preme. *Pfff.* È vuoto.
+**Inquadratura 21. LA CARTA, in guerra.** Dall'alto: il fante e la donna si bombardano, le ombre delle palle corrono sull'acqua. All'ultima battuta Nina, rimasta senza schiuma, tira quello che trova: il flacone dello shampoo. Un arco perfetto, tre giravolte. *Tonk*, sulla testa di Teo.
 
 **Inquadratura 22.** Gran finale: la schiuma si alza a colonne, una dopo l'altra, come le gonne di una fila di ballerine. Ultimo accordo.
 
@@ -427,7 +427,9 @@ I messaggi li capiamo a modo nostro.
 E da quando lo sai?
 
 **TEO**
-Da ieri. Ma ce n'era ancora un dito. L'hai appena sparato.
+Da ieri. Ma ce n'era ancora un dito. Me l'hai tirato in testa.
+
+**Inquadratura 23 bis.** Teo scivola giù, sotto la schiuma. Dove per tutto il film c'è stata la sua testa, sullo specchio c'è una seconda riga: **LO SHAMPOO**. Era lui a nascondere il soggetto.
 
 **Inquadratura 24.** L'iride di Nina, a tutto schermo. Riflesso dentro, al contrario, lo specchio: il vapore finisce il lavoro. **È FINITO LO SHAMPOO.** La pupilla, finalmente, si allarga.
 

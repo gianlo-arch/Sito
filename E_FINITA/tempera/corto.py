@@ -1,6 +1,7 @@
 """È FINITA. The script, its times, and who paints what. python corto.py list | sheet OUT.jpg [z] SHOT[:t] ... | frames I N | join"""
-import json, bisect
+import json, bisect, time
 from quadri import *
+from quadri import _FOG
 N_, T_, A_ = "NINA", "TEO", "VOCE"; VOCI = Path(__file__).resolve().parents[1] / "voci"; OUT = Path(__file__).resolve().parents[1] / "frames" / "corto"
 W0, N1, T1 = (1., 1024, 429), (1.72, 1442, 342), (1.72, 606, 342); N2, T2 = (2.75, 1590, 400), (2.75, 458, 400); AS = (2.0, 1024, 330); SP = (1.9, 562, 296)
 SHOTS = []
@@ -179,3 +180,23 @@ if __name__ == "__main__":
         for a in sys.argv[4:]: n, _, t = a.partition(":"); q = next(x for x in SHOTS if x["name"] == n); J.append((q, float(t) if t else q["dur"] * .6, z))
         with mp.get_context("fork").Pool(4) as p: I = p.map(png, J, 1)
         nc = 1 if len(I) == 1 else 2; I += [np.zeros_like(I[0])] * (-len(I) % nc); cv2.imwrite(sys.argv[2], np.vstack([np.hstack(I[i:i + nc]) for i in range(0, len(I), nc)]), [1, 90])
+    if c == "paint":                                                                # paint I N [shot ...]: one of N painters; a shot at a time, frame by frame, never twice
+        import gc, resource, hashlib; I, N = int(sys.argv[2]), int(sys.argv[3]); want = sys.argv[4:]; k = -1
+        for q in SHOTS:
+            if want and q["name"] not in want: continue
+            d = OUT / f'{q["i"]:02d}_{q["name"]}'; d.mkdir(parents=True, exist_ok=True)
+            for j in range(q["n"]):
+                k += 1; f = d / f"{j:04d}.jpg"
+                if k // 6 % N != I or f.exists(): continue
+                im = png((q, j / FPS, 1.)); tmp = d / f".{j:04d}.{I}.jpg"; cv2.imwrite(str(tmp), im, [1, 95]); tmp.rename(f)
+            _FOG.clear(); _ROOM.clear(); import attrezzi; attrezzi._STILL.clear(); gc.collect(); print(q["name"], time.strftime("%H:%M:%S"), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, "MB", flush=True)
+    if c == "bozza":                                                                # a small, quick version on twos, to judge the whole
+        import gc; I, N, z = int(sys.argv[2]), int(sys.argv[3]), .5; d = OUT.parent / "bozza"; d.mkdir(exist_ok=True); import attrezzi
+        for q in SHOTS:
+            for f in range(q["f0"] + q["f0"] % 2, q["f0"] + q["n"], 2):
+                p = d / f"{f // 2:05d}.jpg"
+                if f // 2 // 6 % N == I and not p.exists(): cv2.imwrite(str(p), png((q, (f - q["f0"]) / FPS, z)), [1, 90])
+            _FOG.clear(); _ROOM.clear(); attrezzi._STILL.clear(); gc.collect()
+    if c == "srt":
+        h = lambda t: "%02d:%02d:%02d,%03d" % (t // 3600, t // 60 % 60, t % 60, t * 1000 % 1000); Path(sys.argv[2]).write_text("\n".join(f'{i}\n{h(l["t"])} --> {h(min(l["t"] + l["dur"] + .45, LINES[i]["t"] - .04 if i < len(LINES) else 1e9))}\n{l["it"]}\n' for i, l in enumerate(LINES, 1)))
+
