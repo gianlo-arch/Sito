@@ -8,7 +8,7 @@ import sound_design as sd, soundtrack
 from sound_design import filt, room, eq
 
 N = SR * DURATION
-PLACE = {"car": (-19.5, .55), "bag": (-20.0, 1.), "car_far": (-19.5, .45), "far": (-17.0, .95), "wall": (-19.0, .75), "ground": (-20.0, .5)}          # programme level of a line, wetness of the room
+PLACE = {"car": (-19.5, .55), "bag": (-20.0, 1.), "car_far": (-19.5, .45), "far": (-17.0, .95), "wall": (-19.0, .75), "ground": (-20.0, .5), "close": (-17.0, .14)}          # programme level of a line, wetness of the room
 PAN = {"BIANCA": .12, "LIDIA": -.14, "ALBERTO": .16}; WALL = {"BIANCA": -.16, "ALBERTO": .18}
 def comp(x, thr=-24., ratio=2.6, a=.006, r=.12):
     e = np.sqrt(uniform_filter1d(x ** 2, int(.010 * SR)) + 1e-12); g = np.minimum(0, (thr - 20 * np.log10(e)) * (1 - 1 / ratio)); return x * 10 ** (uniform_filter1d(g, int(.03 * SR)) / 20)
@@ -17,10 +17,10 @@ def dialogue_stem():
     for l in LINES:
         x, r = sf.read(AUDIO / "dialogue" / f"{l['id']}.wav"); x = x if x.ndim == 1 else x.mean(1); x = resample_poly(x, SR, r) if r != SR else x; x = filt(x, "high", 85); x = comp(x); sp = l["space"]; lv, wet = PLACE[sp]
         loud = np.sqrt((x[np.abs(x) > .02 * np.abs(x).max()] ** 2).mean()); x = x / loud * 10 ** (lv / 20)
-        if sp in ("car", "wall", "ground"): x = x + .16 * filt(x, "band", [110, 240], 1)                                   # proximity of a 1974 post-synch booth
+        if sp in ("car", "wall", "ground", "close"): x = x + .16 * filt(x, "band", [110, 240], 1)                                   # proximity of a 1974 post-synch booth
         if sp == "far": x = filt(x, "high", 170)
         x = eq(x, sp); p = (WALL if sp == "wall" else PAN).get(l["who"], 0.) * (.4 if sp in ("car_far", "bag") else 1.); a = (p + 1) * np.pi / 4; y = np.stack([x * np.cos(a), x * np.sin(a)], 1) * 1.414
-        y = room(y, {"car": "car", "bag": "car", "car_far": "square", "far": "square", "wall": "wall", "ground": "ground"}[sp], wet); i = int(l["t"] * SR); n = min(len(y), len(o) - i); o[i:i + n] += y[:n]; env[i:i + len(x)] = 1.9 if sp == "car_far" else 1.8 if l["id"] == "B04" else 1.                 # the cicadas step back when the car speaks across the square
+        y = room(y, {"car": "car", "bag": "car", "car_far": "square", "far": "square", "wall": "wall", "ground": "ground", "close": "ground"}[sp], wet); i = int(l["t"] * SR); n = min(len(y), len(o) - i); o[i:i + n] += y[:n]; env[i:i + len(x)] = 1.9 if sp == "car_far" else 1.8 if l["id"] == "B04" else 1.                 # the cicadas step back when the car speaks across the square
     return o[:N], uniform_filter1d(env[:N], int(.18 * SR))
 def limit(x, ceil=10 ** (-1.6 / 20)):
     """Look-ahead limiter on the 4x oversampled peak."""

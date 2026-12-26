@@ -262,16 +262,16 @@ def s07(st):
 def lipstick(name):
     from wardrobe import lathe; g = mt.metal("LC.brass", "c8a04e", .14); r = mt.simple("LC.rossetto", "a8121f", .28, coat=.3); a = lathe(name + ".b", [(.0002, 0), (.0085, 0), (.0088, .001), (.0088, .030), (.0076, .031), (.0076, .044), (.0002, .044)], g, 28); b = lathe(name + ".r", [(.0060, .040), (.0061, .056), (.0052, .060), (.0002, .063)], r, 24); return props.group(name, [a, b])
 
-@shot("S08", "S18", "E8", "E9")
+@shot("S08", "S18", "E7", "E8", "E9")
 def s08(st):
     """The photograph. In S08 it is Bianca's copy; in S18 the very same frame, whole."""
-    full = st.id in ("S18", "E9"); t0 = st.t0; props.PRINT = "fotografia_anello.png" if st.id[0] == "E" else "fotografia.png"
+    full = st.id in ("S18", "E9"); t0 = st.t0; props.PRINT = {"S": "fotografia.png", "E": "fotografia_anello.png"}[st.id[0]] if st.id != "E7" else "fotografia_anello_grande.png"
     if full:
         exterior(); c0 = np.array([21.2, 15.6, 1.18]); X, Y, Zc = np.array([1., 0, 0]), nz([0, .35, 1.]), nz([0, -1, .35]); B = Actor(cast.bianca()); r = B.rig; S, sg = "R", 1; hx = props.PHOTO_W / 2
         body = dict(pos=c0 + [-.03, -.42, -c0[2]], yaw=180.)
     else:
         K = Car(glazing=False); exterior(); c0 = K.p((-.27, -.34, 1.0)); X, Y, Zc = K.d((-1, 0, 0)), nz(K.d((0, -.42, 1.))), nz(K.d((0, 1, .42))); A = Actor(cast.lidia()); r = A.rig; hx = props.PHOTO_W * props.CUT / 2
-    f = props.photo("foto", not full); sh = lambda t: .0016 * np.array([drift(t, 1, .5), drift(t, 2, .45), drift(t, 3, .55)]); arrive = lambda t: 1 - ease(t, t0 - .2, t0 + .55)
+    f = props.photo("foto", not full); sh = lambda t: .0016 * np.array([drift(t, 1, .5), drift(t, 2, .45), drift(t, 3, .55)]); arrive = lambda t: 0. if st.id == "E7" else 1 - ease(t, t0 - .2, t0 + .55)
     R0 = np.stack([X, Y, Zc], 1); pose = lambda t: mat(Ro.from_rotvec(X * np.radians(26 * arrive(t) + 1.2 * drift(t, 4, .4)) + Y * np.radians((150 if full else 0) * (1 - ease(t, t0 + .05, t0 + .95)) + 1.6 * drift(t, 5, .35))).as_matrix() @ R0, c0 + sh(t) + (-Y * .10 - Zc * .02) * arrive(t)); ph.key_object(f, st.fr, pose)
     def grip(P, S, t, side, low):
         if full:                                                              # solved numerically: thumb on the face of the print, four fingers behind it, nothing through it
@@ -285,12 +285,14 @@ def s08(st):
     else:
         def lp(t): P = seat(r, K, LSEAT, -2, twist=8); P = aim(r, P, lambda t: c0, t, .8); return grip(P, "R", t, -1 if X @ K.d((-1, 0, 0)) < 0 else 1, -.026)
         A.play(lp, speech=False); A.bake(st.fr); hide(A.h, "hair", "brows"); B = Actor(cast.bianca()); rb = B.rig; hide(B.h, "hair"); tapk = Curve((32, 0), (33.35, 0), (33.9, 1), (35.0, 1), (35.75, 0)); target = lambda t: at(pose(t), (-.004 + .006 * ease(t, 34.2, 34.9), .012 - .006 * ease(t, 34.2, 34.9), .006 + .012 * (1 - tapk(t))))
-        if st.id == "E8": tapk = Curve((32, 0), (35.10, 0), (35.72, 1), (36.20, 1), (36.36, .55), (36.52, 1), (39, 1)); target = lambda t: at(pose(t), (-.0010, .0075, .006 + .016 * (1 - tapk(t))))          # second cut: the finger waits for the question, then taps the hand
+        if st.id == "E8": tapk = lambda t: 0.; target = lambda t: at(pose(t), (-.05, .0, .03))                                          # second cut: nobody points until somebody asks
+        if st.id == "E7": tapk = Curve((32, 0), (35.35, 0), (35.80, 1), (36.30, 1), (36.44, .82), (36.58, 1), (39, 1)); target = lambda t: at(pose(t), (-.0012, .0072, .0050 + .012 * (1 - tapk(t))))
         def bp(t):
             P = seat(rb, K, BSEAT, 4, twist=-26); P.spine = (8, 4, -26); P.hand["R"] = dict(p=c0 + K.d((.16, .06, .02)), f=nz(K.d((-.86, -.36, .16))), n=nz(K.d((-.2, -.35, -1))), pole=(-.6, .7, -1)); P.fingers["R"] = dict(c={1: (28, 30, 20), 2: (8, 12, 8), 3: (62, 76, 44), 4: (70, 84, 48), 5: (74, 86, 48)}, s={}); tipf = lambda s_: rz(P.yaw) @ (s_[2]["finger2-3.R"] + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"])) + P.pos; return aim(rb, reach(rb, P, "R", tipf, lerp(target(t) + K.d((.24, .10, -.02)), target(t), tapk(t)), 3), lambda t: c0, t, .6)
         B.play(bp, speech=False); B.bake(st.fr); lighting.area("fill", K.p((-.9, .6, 1.5)), c0, .7, 4.5, (1., .93, .84))
     d = .40; st.cam = create_anamorphic_camera("CAM", c0 + Zc * d + Y * .01, c0 + (X * .0) + Y * .002, 62, 4.5, focus=c0); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, st.t0, st.t1)))(c0 + Zc * d, c0 + Zc * (d - (.075 if full else .025))); st.spp = 1.1
     if full: st.look = dict(exposure=-.62, contrast=1.34, sat=1.25)
+    if st.id == "E7": h_ = c0 + X * .0052 + Y * .0112; st.cam = create_anamorphic_camera("CAM", h_ + Zc * .100 - Y * .008, h_ - X * .0030, 100, 14, focus=h_); st.cam.loc = (lambda a, b: lambda t: lerp(a, b, ease(t, 34.6, 38.2)))(h_ + Zc * .102 - Y * .008, h_ + Zc * .092 - Y * .008)
 
 @shot("S09")
 def s09(st):

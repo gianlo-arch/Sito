@@ -48,6 +48,7 @@ EXTRA = [
  s("E4",  85.25,  86.75, "3d", "La mano sul muro, con l'anello"),
  s("E5", 160.00, 161.25, "3d", "Mani di vecchia"),
  s("E6", 162.00, 163.25, "3d", "Mani di giovane"),
+ s("E7",  34.75,  37.75, "3d", "Il dettaglio: una mano, un anello"),
  s("E8",  32.25,  37.75, "3d", "La fotografia tagliata: la mano"),
  s("E9",  94.00,  99.00, "3d", "La fotografia intera: di chi e' la mano"),
 ]

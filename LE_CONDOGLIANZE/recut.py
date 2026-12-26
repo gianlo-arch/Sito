@@ -15,10 +15,10 @@ import screenplay
 
 OUT = AUDIO / "cut2"; REEL = FRAMES / "cut2"
 CUT = [("S01", 0, 6), ("S02", 6, 11), ("S03", 11, 15.25), ("S04", 16.5, 20.75), ("S05", 22, 25), ("S06", 25, 27),
-       ("S07", 28, 32.25), ("E8", 32.25, 37.75), ("S09", 37.5, 40), ("S11", 49.75, 54.5), ("S09", 40.5, 45.85), ("S10", 46, 49.25), ("S11", 54.75, 56.25),
+       ("S07", 28, 32.25), ("E8", 32.25, 34.875), ("E7", 34.875, 37.75), ("S09", 37.5, 40), ("S11", 49.75, 54.5), ("S09", 40.5, 45.85), ("S10", 46, 49.25), ("S11", 54.75, 56.25),
        ("S12A", 56.25, 59.5), ("S12B", 59.5, 62.5), ("S13E", 69.5, 70.5), ("E5", 160.25, 161.125), ("S13B", 65.125, 66), ("E6", 162.25, 163.125), ("S13C", 66.25, 67.375), ("S13D", 68.125, 69.25), ("S14", 71.25, 75.125),
-       ("S15C", 80.75, 83.5), ("S16", 84.875, 88.25), ("E4", 85.5, 86.75), ("S17", 89.5, 92.5), ("E9", 94.25, 97.875), ("S19A", 99.625, 102.1), ("S19B", 102.1, 106.375), ("S20", 107, 112.5), ("S21A", 112.875, 114.75), ("S21B", 115.25, 117), ("S22", 117, 119),
-       ("E1", 131.125, 135), ("E2", 140.375, 147.25), ("E3", 150.875, 158.125), ("S23", 0, 0)]
+       ("S15C", 80.75, 83.5), ("S16", 84.875, 88.25), ("E4", 85.5, 86.75), ("S17", 89.5, 92.5), ("E9", 94.5, 97.875), ("S19A", 99.625, 102.1), ("S19B", 102.1, 106.375), ("S20", 107, 112.5), ("S21A", 112.875, 114.75), ("S21B", 115.25, 117), ("S22", 117, 119),
+       ("E1", 131.125, 135.25), ("E2", 140.375, 147.25), ("E3", 150.875, 158.125), ("S23", 0, 0)]
 F = lambda t: int(round(t * FPS)); CLIPS = []; _n = 0
 for sid, a, b in CUT:
     k = F(b) - F(a) if sid != "S23" else TOTAL_FRAMES - _n; CLIPS.append(dict(id=sid, src=F(a), n=k, at=_n)); _n += k
@@ -28,7 +28,7 @@ def rec(sid, t, i=0): c = clip(sid, i); return (c["at"] - c["src"]) / FPS + t   
 
 # --- words: where each line falls in the film. Lines whose lips are in the picture keep their scene time; the others go where the story wants them.
 _L = {l["id"]: l for l in screenplay.LINES + screenplay.LINES2}
-SYNC = dict(B01="S02", L01="S02", B02="S03", L02="S03", B04="S05", B05="S07", L04="S07", N01="E8", N02="E8", N03="E8", L05=("S09", 1), B08=("S09", 1), L06=("S09", 1), L07=("S09", 1), B09="S10", L08="S12A", L09="S12A", L10="S12B", B10="S19A", A01="S19B", B11="S19B", B12="S20", L11="S22", N04="E1", N05="E2", N06="E2", N07="E2", N08="E3")
+SYNC = dict(B01="S02", L01="S02", B02="S03", L02="S03", B04="S05", B05="S07", L04="S07", N01="E8", N02="E7", N03="E7", L05=("S09", 1), B08=("S09", 1), L06=("S09", 1), L07=("S09", 1), B09="S10", L08="S12A", L09="S12A", L10="S12B", B10="S19A", A01="S19B", B11="S19B", B12="S20", L11="S22", N04="E1", N05="E2", N06="E2", N07="E2", N08="E3")
 FREE = dict(B03=rec("S04", 16.95), L03=rec("S04", 18.95), B06=rec("S09", 37.62), B07=rec("S11", 50.86))
 def lines():
     o = []
@@ -47,17 +47,17 @@ def events():
         for i, c in enumerate(CLIPS):
             a = c["src"] / FPS; sh = BY_ID[c["id"]]
             if c["id"] in ("E4", "S23") or not (a - LEAD.get(c["id"], .06) <= t < a + c["n"] / FPS): continue
-            if c["id"][0] == "E" and not (c["id"] in ("E8", "E9")): continue
+            if c["id"][0] == "E" and not (c["id"] in ("E7", "E8", "E9")): continue
             E.append((c["at"] / FPS + t - a, *x)); break
     ck, cl, le, pa, br = sd.click, sd.cloth, sd.leather, sd.paper, sd.breath_
-    r = lambda s, t: rec(s, t); e(r("S07", 28.0), sd.clasp(True), -10, 0, "bag"); e(r("E8", 34.6), pa(.35, .7, 12), -25); e(r("E8", 35.2), le(.45, 480), -24, .1); e(r("E8", 35.73), sd.thud(420, .06, 1.2), -21, .02); e(r("E8", 36.52), sd.thud(440, .06, 1.2), -20, .02)
+    r = lambda s, t: rec(s, t); e(r("S07", 28.0), sd.clasp(True), -10, 0, "bag"); e(r("E8", 34.6), pa(.35, .7, 12), -25); e(r("E7", 35.4), le(.45, 480), -24, .1); e(r("E7", 35.80), sd.thud(420, .06, 1.2), -21, .02); e(r("E7", 36.58), sd.thud(440, .06, 1.2), -20, .02)
     for s in ("E5", "E6"): e(clip(s)["at"] / FPS + .08, cl(.6, 2600 if s == "E5" else 3600), -24, 0, "ground")
     e(clip("E4")["at"] / FPS + .28, sd.filt(sd.ns(.5) * sd.env(.5, .08, .3), "band", [900, 4200]) * .5, -22, 0, "wall"); e(clip("E4")["at"] / FPS + .62, ck(2600, .003, 1900, .05), -17, .02, "wall")                                   # the ring touches the stone
     e(r("E1", 131.3), cl(.6, 1900), -27, 0, "ground"); e(r("E1", 134.25), cl(.5, 2400), -28, 0, "ground"); e(r("E1", 134.05), br(.4, False, 1.15), -27, 0, "ground")
     e(r("E2", 140.45), sd.thud(120, .30, 1.), -17, -.2); e(r("E2", 140.5), le(.6, 260), -26, -.3); e(r("E2", 142.95), br(.7, False, .95), -31, .15); e(r("E2", 144.7), br(.8, True, .95), -26, .15); e(r("E2", 146.4), le(.4, 240), -32, -.3)
     e(r("E3", 152.3), br(.5, True, 1.), -27, .05); e(r("E3", 153.6), br(.35, True, 1.05), -29, .05); e(r("E3", 154.9), br(.9, False, .95), -25, .05)
     return E
-AIR = {"S01": (0, 6), "E8": (32.25, 37.75), "E9": (94, 99), "E4": (84, 89), "E5": (63, 71), "E6": (63, 71), "E1": (117, 119)}
+AIR = {"S01": (0, 6), "E8": (32.25, 37.75), "E7": (32.25, 37.75), "E9": (94, 99), "E4": (84, 89), "E5": (63, 71), "E6": (63, 71), "E1": (117, 119)}
 def scene_air():
     import sound_design as sd; old = list(sd.SCENE); o = []
     for c in CLIPS:
@@ -117,21 +117,24 @@ def srt(L=None):
 
 # --- picture. Printed rolls where they exist, otherwise the drawings of the scene
 W, H = 1280, 536
+def piece(c): return REEL / f"{c['id']}_{c['src']}_{c['n']}.mp4"                                       # named by content: moving a cut never leaves a wrong piece behind
 def reel(i):
-    import cv2; c = CLIPS[i]; REEL.mkdir(parents=True, exist_ok=True); p = REEL / f"{i:02d}.mp4"; roll = FRAMES / "print" / f"{c['id']}.mov"; src = roll if roll.exists() else None
+    import cv2; c = CLIPS[i]; REEL.mkdir(parents=True, exist_ok=True); p = piece(c); roll = FRAMES / "print" / f"{c['id']}.mov"; src = roll if roll.exists() else None; new = max((q.stat().st_mtime for q in ([src] if src else (FRAMES / c["id"]).glob("*.exr"))), default=0)
+    if p.exists() and p.stat().st_mtime > new: return i, c["id"], "kept"
+    p, done = p.with_suffix(".part.mp4"), p
     enc = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-threads", "1", str(p)]; o = subprocess.Popen(enc, stdin=subprocess.PIPE)
     if src and c["id"] != "S23":
         a = (c["src"] - BY_ID[c["id"]].start) / FPS; r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{max(0, a - .002):.4f}", "-i", str(src), "-frames:v", str(c["n"]), "-vf", f"scale={W}:{H}:flags=area:in_color_matrix=bt709", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout; assert len(r) == c["n"] * W * H * 3, (c, len(r) / (W * H * 3)); o.stdin.write(r)
     else:
         import editing as ed; cache = {}
         for k in range(c["n"]): f = (BY_ID["S23"].start if c["id"] == "S23" else c["src"]) + (k % 24 if c["id"] == "S23" else k); im = ed.picture(c["id"], f, (W, H), cache); o.stdin.write((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1].tobytes())
-    o.stdin.close(); assert o.wait() == 0; return i, c["id"], "print" if src else "drawings"
+    o.stdin.close(); assert o.wait() == 0; os.replace(p, done); return i, c["id"], "print" if src else "drawings"
 def picture(only=()):
     J = [i for i, c in enumerate(CLIPS) if not only or c["id"] in only]
     with ProcessPoolExecutor(int(os.environ.get("JOBS", 3))) as ex:
         for x in ex.map(reel, J): print(*x, flush=True)
-def join(out, burn=True):
-    lst = REEL / "cut.txt"; lst.write_text("".join(f"file '{(REEL / f'{i:02d}.mp4').resolve()}'\n" for i in range(len(CLIPS)))); st = "FontName=DejaVu Sans,FontSize=15,PrimaryColour=&H00F0F4F6,OutlineColour=&H90000000,BorderStyle=1,Outline=1,Shadow=0,MarginV=16"
+def join(out, burn=False):
+    lst = REEL / "cut.txt"; lst.write_text("".join(f"file '{piece(c).resolve()}'\n" for c in CLIPS)); st = "FontName=DejaVu Sans,FontSize=15,PrimaryColour=&H00F0F4F6,OutlineColour=&H90000000,BorderStyle=1,Outline=1,Shadow=0,MarginV=16"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(OUT / "mix.wav"), "-map", "0:v", "-map", "1:a", *(["-vf", f"subtitles={OUT / 'it.srt'}:force_style='{st}'"] if burn else []), "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "2600k", "-bufsize", "5200k", "-pix_fmt", "yuv420p", "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:a", "aac", "-b:a", "192k", "-metadata", f"title={TITLE}", "-movflags", "+faststart", str(out)], check=True)
 if __name__ == "__main__":
     a = sys.argv[1]
