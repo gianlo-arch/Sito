@@ -20,8 +20,10 @@ if __name__ == "__main__":
     c = sys.argv[1]
     if c == "still": png(sys.argv[4], draw(sys.argv[2], float(sys.argv[3]), float(sys.argv[5]) if len(sys.argv) > 5 else 1.))
     if c == "frames":                                                              # frames WORKER OF [SHOTS]: several painters at work side by side; what is dry is not repainted
-        REEL.mkdir(parents=True, exist_ok=True); cv2.setNumThreads(1); a, b = int(sys.argv[2]), int(sys.argv[3]); only = sys.argv[4].split(",") if len(sys.argv) > 4 else [s for s, _ in CUT]; J = [(s, i) for s, n in CUT if s in only for i in range(0, n, 10)]
+        REEL.mkdir(parents=True, exist_ok=True); cv2.setNumThreads(1); a, b = int(sys.argv[2]), int(sys.argv[3]); only = sys.argv[4].split(",") if len(sys.argv) > 4 else [s for s, _ in CUT]; J = [(s, i) for s, n in CUT if s in only for i in range(0, n, 10) if not all((REEL / f"{AT[s][0] + k:04d}.jpg").exists() for k in range(i, min(i + 10, n)))]      # share out only what is missing
+        import attrezzi, mano, pittore; last = None
         for s, i in J[a::b]:
+            if s != last: attrezzi._STILL.clear(); mano._MEMO.clear(); pittore._N.clear(); last = s      # leave the old places behind, memory is short
             for k in range(i, min(i + 10, AT[s][1])):
                 p = REEL / f"{AT[s][0] + k:04d}.jpg"
                 if not p.exists(): cv2.imwrite(str(p) + ".tmp.jpg", (draw(s, k / FPS)[..., ::-1] * 255 + .5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 97, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); os.replace(str(p) + ".tmp.jpg", p)
