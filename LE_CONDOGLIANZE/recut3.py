@@ -64,9 +64,13 @@ def events():
     e(r("N12", T + 1.0), sd.thud(330, .08, 1.3), -24, -.2, "ground", .5); e(r("N12", T + 2.85), br(.6, False, .9), -33, .12, "ground")
     return E
 AIR = {"F7": 33., "F8": 33., "F9": 95., "N1": 50., "N2": 60., "N3": 57., "N13": 73., "N4": 105., "N5": 109., "N6": 109., "N7": 105., "N8": 74., "N9": 64., "N10": 64., "N11": 64., "N12": 96.}
+QUIET = {"N4": 3, "N5": 3, "N6": 2, "N7": 3, "N12": 5}
 def scene_air():
     import sound_design as sd; old = list(sd.SCENE); o = []
-    for c in CLIPS: a, b = c["at"] / FPS, (c["at"] + c["n"]) / FPS; t = AIR.get(c["id"], c["src"] / FPS + .01); lv = (-90, -90, -90) if c["id"] == "S23" else next(s[2:] for s in old if s[0] <= t < s[1]); o.append((a, b, *lv))
+    for c in CLIPS:
+        a, b = c["at"] / FPS, (c["at"] + c["n"]) / FPS; t = AIR.get(c["id"], c["src"] / FPS + .01); lv = (-90, -90, -90) if c["id"] == "S23" else next(s[2:] for s in old if s[0] <= t < s[1]); lv = [v - QUIET.get(c["id"], 0) for v in lv]
+        if c["id"] != "N12": o.append((a, b, *lv)); continue
+        h = rec("N12", 298.35); o.append((a, h, *lv)); o += [(h + .05 * k, h + .05 * k + .05 if k < 23 else b, *[v - 13 * (k + 1) / 24 for v in lv]) for k in range(24)]   # the wind, too, wants to hear this
     return o
 def marks():
     return dict(off=3.62, much=rec("S04", 16.85) + 1.32, notes=[rec("S05", t) for t in (22.62, 22.95, 23.28)], title=at("S06"), bag=at("S07"), march=at("N1"), hold=rec("S09", 44.55), never=rec("S10", 47.02), arrive=at("N3"), scream=rec("N3", 56.577), man=at("S15C") + .55, wall=rec("S19A", 100.1), laugh=rec("N6", 245.42), cry=rec("N6", 247.1), place=rec("N7", 253.95), job=at("N12"), black=BLACK)
