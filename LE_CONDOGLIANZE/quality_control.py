@@ -1,7 +1,8 @@
 """Objective checks on the finished film. Exits non-zero if anything is out of specification."""
 import json, subprocess, sys, re, numpy as np, cv2, soundfile as sf, pyloudnorm
 from config import *
-from timeline import SHOTS
+import recut3
+SHOTS = [__import__("types").SimpleNamespace(id=c["id"], start=c["at"], end=c["at"] + c["n"], kind="black" if c["id"] == "S23" else "live") for c in recut3.CLIPS]          # the film as it is cut
 def probe(p): return json.loads(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-show_streams", "-show_format", "-of", "json", str(p)], capture_output=True, text=True, check=True).stdout)
 def check(name, ok, got): print(("OK   " if ok else "FAIL ") + f"{name}: {got}"); return bool(ok)
 def container(p, codec, w=MASTER_W, h=MASTER_H):
@@ -15,7 +16,7 @@ def picture(p):
     night = np.zeros(len(F), bool); s2 = next(s for s in SHOTS if s.id == "S02"); night[s2.start:s2.end] = True; wrong = np.where((m < 9) & ~isb & ~night)[0]; cuts = {s.start for s in SHOTS[1:]}; low = [c for c in cuts if d[c] < 3]; frozen = max((len(q) for q in "".join("1" if x < .02 else "0" for x in d[~isb]).split("0")), default=0)
     return all([check("decoded frames", len(F) == TOTAL_FRAMES, len(F)), check("no stray black", len(wrong) == 0, wrong[:10].tolist()), check("all cuts present", not low, low), check("longest identical run", frozen < 6, frozen)])
 def subtitles():
-    from screenplay import LINES; R = []
+    LINES = recut3.lines(); R = []
     for l in ("IT", "EN"): s = (FINAL / f"LE_CONDOGLIANZE_{l}.srt").read_text(); t = [sum(float(x.replace(",", ".")) * k for x, k in zip(q.split(":"), (3600, 60, 1))) for q in re.findall(r"\d\d:\d\d:\d\d,\d\d\d", s)]; R.append(check(f"subtitles {l}", len(t) == 2 * len(LINES) and all(b >= a for a, b in zip(t, t[1:])) and t[-1] < DURATION, f"{len(t) // 2} lines"))
     return all(R)
 if __name__ == "__main__":

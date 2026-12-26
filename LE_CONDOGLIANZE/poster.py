@@ -2,6 +2,7 @@
 
     python poster.py bianca | lidia | alberto               expose one element (transparent)
     python poster.py occhiali | fotografia | manifesto      compose one poster into previews/
+    python poster.py scarpe; python poster.py corteo        the cortege from the ground: the title takes the heads
     python poster.py choose NAME                            copy the chosen one to final/LE_CONDOGLIANZE_POSTER.png
 """
 import sys, math, warnings; warnings.filterwarnings("ignore")
@@ -115,8 +116,24 @@ def manifesto():
     f = n(46, 1) * 26 + n(120, 2) * 40; p = cv2.remap(p, xx + n(60, 5) * 2.2, yy + n(60, 6) * 2.2, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); gyy, gxx = np.gradient(cv2.GaussianBlur(f, (0, 0), 7)); p *= np.clip(1 + (gxx * .9 + gyy * .7) * .055, .84, 1.045)[..., None]; tx, ty = w - 268, y + 66; rr = np.hypot((xx - tx) / 1.0, (yy - ty) / 1.12) * (1 + .035 * np.sin(np.arctan2(yy - ty, xx - tx) * 3 + 1) + .016 * np.sin(np.arctan2(yy - ty, xx - tx) * 7)); wet = 1 / (1 + np.exp((rr - 92) / 3.)); bl = p * .45 + .55 * cv2.GaussianBlur(p, (0, 0), 9); bl = np.minimum(bl, np.roll(cv2.GaussianBlur(p, (0, 0), 13), 30, 0)); p = p * (1 - wet[..., None]) + (bl * .97) * wet[..., None]; p *= 1 - (.13 * np.exp(-((rr - 88) / 9.) ** 2) + .05 * wet)[..., None] * np.array([.8, .9, 1.], np.float32)
     A = cv2.getRotationMatrix2D((w / 2, h / 2), 1.1, 1.); A[:, 2] += [(W - w) / 2, 128]; q = cv2.warpAffine(p, A, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); al = cv2.GaussianBlur(cv2.warpAffine(np.ones((h, w), np.float32), A, (W, H), flags=cv2.INTER_LINEAR), (0, 0), .8)[..., None]; o *= 1 - .34 * np.roll(np.roll(cv2.GaussianBlur(al[..., 0], (0, 0), 7), 12, 0), 10, 1)[..., None]; o = o * (1 - al) + q * al
     S, ds = canvas((0, 0, 0)); [cypress(ds, bx, H + 260, hh, np.array([1., 1., 1.])) for bx, hh in ((2050, 2700), (2360, 3150))]; s = arr(S)[..., 0]; s = cv2.GaussianBlur(cv2.warpAffine(s, np.float32([[1, .16, -300], [0, 1, 0]]), (W, H)), (0, 0), 9)[..., None]; o = o * (1 - s * np.array([.46, .38, .28], np.float32)); save("manifesto", paper(o, fold=False))
+PIC = 2040                                                                    # the title stands above this, where the heads should be
+def shoot_cortege(pct=60, spp=12, threads=3, f=1240):
+    """The cortege from the ground again, upright: the title cuts every head but one."""
+    import json, rendering as R, staging as sg, staging3 as s3, surfaces, grooming as gr, cinematography as cg; R.SCENES = EL; EL.mkdir(parents=True, exist_ok=True)
+    def plate(st):
+        y = sg.PY; t = f / FPS; xc = sg.bx(t) - 1.06 - 2.05; keep = dict(sg.PLACE); sg.PLACE.update(M1=(-.86, .80), M2=(-.86, -.80), M5=(-.30, 1.62), M6=(-.30, -1.62), ALBERTO=(3.1, 1.20))
+        sg.exterior(trees=sg.environment.TREES[:6], east=True); sg.cortege(st, ["M1", "M2", "M5", "M6"], lod=1, dens=.05, phase=0.); surfaces.LOD, gr.DENSITY = 0, 1.
+        A = sg.make("ALBERTO"); g = sg.marcher(A, "ALBERTO", 77, lambda t: np.array([xc + 1.2, y + .2, .2]), "free", phase=.29); A.play(g, speech=False, lid=.35); A.bake(st.fr); s3.nameplate(st)
+        w = .525; top, bot = .622, .398; st.cam = cg.create_anamorphic_camera("CAM", np.array([xc, y, .085]), np.array([xc + 10., y, .085]), 18 / w, 16., focus=lambda t: 2.4, shift=(0., (top - bot) / 2 / (2 * w))); st.look = dict(exposure=-.10, contrast=1.20, sat=1.22); sg.PLACE.clear(); sg.PLACE.update(keep)
+    sg.REG["N14"] = plate; st = R.stage("N14", [f]); R.settings(pct, spp, threads, blur=False, w=W, h=PIC); p = EL / f"{f:05d}.exr"; p.unlink(missing_ok=True); R.expose(st, [f], EL); p.replace(EL / "corteo.exr"); (EL / "N14.json").replace(EL / "corteo.json")
+def corteo():
+    """At a funeral nobody has a face. One man does."""
+    import json, compositing as cp; from editing import _text, BUTTER, VERM, INK; m = json.loads((EL / "corteo.json").read_text()); ly = cp.read_layers(EL / "corteo.exr", m["cam"]); d = np.clip(cp.develop(ly["rgb"], 7, layers=ly, size=(W, PIC), seed=m["seed"], boil=7, finish=False, vignette=.05, **m["look"]), 0, 1)
+    o = np.ones((H, W, 3), np.float32) * np.asarray(BUTTER, np.float32); y0 = H - PIC; o[y0:] = d; im = img(o); c = W / 2
+    _text(im, (c, 215), "Cinquantamila lire. Svenimento compreso.", 84, INK, font=ITALIC); _text(im, (c, 520), "LE", 140, VERM, spacing=46); film_title(im, c, y0 - 66, 214, VERM, INK)
+    _text(im, (c, H - 128), "BIANCA  \u00b7  LIDIA  \u00b7  ALBERTO", 64, BUTTER, font=DIDOT); _text(im, (c, H - 56), SMALL, 42, BUTTER, font=DIDOT, spacing=6); save("corteo", paper(arr(im)))
 def choose(name):
     import shutil
     FINAL.mkdir(exist_ok=True); shutil.copy(PREVIEWS / f"locandina_{name}.png", FINAL / "LE_CONDOGLIANZE_POSTER.png")
 if __name__ == "__main__":
-    a = sys.argv[1]; choose(sys.argv[2]) if a == "choose" else {"occhiali": occhiali, "fotografia": fotografia, "manifesto": manifesto}.get(a, lambda: shoot(a))()
+    a = sys.argv[1]; choose(sys.argv[2]) if a == "choose" else shoot_cortege(*map(int, sys.argv[2:])) if a == "scarpe" else {"corteo": corteo, "occhiali": occhiali, "fotografia": fotografia, "manifesto": manifesto}.get(a, lambda: shoot(a))()
