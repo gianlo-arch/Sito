@@ -1,0 +1,28 @@
+1
+00:00:00,700 --> 00:00:01,600
+NINA  È andata via?
+
+2
+00:00:01,650 --> 00:00:02,150
+TEO  Chi?
+
+3
+00:00:02,200 --> 00:00:03,200
+NINA  Ecco. Comincia sempre così.
+
+4
+00:00:03,350 --> 00:00:05,950
+NINA  Io ti faccio una domanda
+e tu me ne dai indietro una usata.
+
+5
+00:00:06,200 --> 00:00:07,550
+TEO  Fuori ci sono quattordici gradi.
+
+6
+00:00:07,720 --> 00:00:08,250
+NINA  Lo so.
+
+7
+00:00:08,500 --> 00:00:09,950
+TEO  E c'è un asciugamano solo.
