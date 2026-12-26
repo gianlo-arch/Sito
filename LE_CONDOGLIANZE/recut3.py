@@ -46,7 +46,7 @@ def events():
     for tp, pn in PASS:
         for k in range(-3, 13):
             t = 49.75 + k * h; d = abs(tp - (t - S0)) * .75 + .35
-            if S0 - .02 <= t < 56.2 and d < 3: e(r("N14", t + R.normal(.012, .01)), st("heel", R.uniform(.8, 1)), -13 - 17 * np.log10(d / .35), pn, "ground", .6); e(r("N14", t + .07), st("flat", .8), -19 - 17 * np.log10(d / .35), pn, "ground", .6)
+            if S0 - .02 <= t < 56.2 and d < 3: e(r("N14", t + R.normal(.012, .01)), st("heel", R.uniform(.8, 1)), -13 - 4 * (t > 48.9) - 17 * np.log10(d / .35), pn, "ground", .6); e(r("N14", t + .07), st("flat", .8), -19 - 4 * (t > 48.9) - 17 * np.log10(d / .35), pn, "ground", .6)
     for k in range(4, 13):
         t = 49.75 + (k + .42) * h - 1.36
         if 51.2 < t < 56.1: e(r("N14", t), st("heel", .95), -21 + 1.1 * (t - 51.2), -.55, "ground", .8); e(r("N14", t + .08), st("flat", .7), -26 + 1.1 * (t - 51.2), -.55, "ground", .8)     # one pair of shoes that does not hear the drum
@@ -90,7 +90,7 @@ def sound(music=True):
     import sound_design as sd, mixing as mx; OUT.mkdir(exist_ok=True); L = lines(); ev, sc = events(), scene_air(); sd.events = lambda: ev; sd.SCENE = sc
     if music or not (OUT / "score.wav").exists(): score()
     sd.BLACK = BLACK; sd.DIR = OUT; sd.make(); M = marks(); mx.LINES = L; mx.DIR = OUT; mx.PAN.update(ANZIANA=.18, M1=.16, CIGLIO=.16)
-    p = [(0, -6.), (3.6, -6.), (4., -7.), (M["title"] - .6, -7.), (M["title"], .5), (M["bag"] - .02, .5), (M["bag"] + .02, -8.), (M["march"] - .05, -8.), (M["march"], -5.), (at("S09") - .02, -5.), (at("S09"), -8.5), (M["arrive"] - .6, -8.), (M["arrive"], 1.5), (M["man"] - 1, 1.5), (M["man"], -5.), (M["wall"] + .5, -5.), (M["laugh"] - .1, -7.), (M["place"] - .2, -7.), (M["place"], -3.), (at("N10"), -2.), (M["job"] - .1, -2.), (M["job"] + .3, -4.), (BLACK - .03, -4.), (BLACK, .5), (DURATION, .5)]
+    p = [(0, -6.), (3.6, -6.), (4., -7.), (M["title"] - .6, -7.), (M["title"], .5), (M["bag"] - .02, .5), (M["bag"] + .02, -8.), (M["march"] - .05, -8.), (M["march"], 6.), (M["march"] + .40, 6.), (M["march"] + .55, 1.), (M["march"] + 6.4, 1.), (at("S09") - .25, 5.), (at("S09") - .02, 5.), (at("S09"), -8.5), (M["arrive"] - .6, -8.), (M["arrive"], 1.5), (M["man"] - 1, 1.5), (M["man"], -5.), (M["wall"] + .5, -5.), (M["laugh"] - .1, -7.), (M["place"] - .2, -7.), (M["place"], -3.), (at("N10"), -2.), (M["job"] - .1, -2.), (M["job"] + .3, -4.), (BLACK - .03, -4.), (BLACK, .5), (DURATION, .5)]
     mx.CURVE = tuple(map(list, zip(*p))); mx.SPANS = [(c["at"] / FPS, (c["at"] + c["n"]) / FPS) for c in CLIPS]; print(json.dumps(mx.make())); rc.srt(L)
 def drawings(sid):
     """The drawings the cut really needs, coarse to fine."""
@@ -108,6 +108,23 @@ def reel(i):
         for k in range(c["n"]): j = k if k < n else 2 * n - 2 - k; o.stdin.write(src[j * B:(j + 1) * B])
         o.stdin.close(); assert o.wait() == 0; os.replace(q, p); return i, "S06", "title"
     return rc.reel(i)
+MASTER = FRAMES / "cut3_master"; COLOR = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
+def roll(i):
+    """One piece of the master, 2048 x 858, ProRes HQ: trimmed from a roll already printed, or painted from the drawings."""
+    import editing as ed; c = CLIPS[i]; sid = c["id"]; w, h = 2048, 858; MASTER.mkdir(parents=True, exist_ok=True); p = MASTER / f"{sid}_{c['src']}_{c['n']}.mov"; src = FRAMES / "print" / f"{sid}.mov"; src = src if src.exists() and sid != "S23" else None
+    new = max((q.stat().st_mtime for q in ([src] if src else (FRAMES / sid).glob("0*.exr"))), default=0)
+    if p.exists() and p.stat().st_mtime > new: return i, sid, "kept"
+    q = p.with_suffix(".part.mov"); B = w * h * 6; o = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le", *COLOR, "-threads", "1", str(q)], stdin=subprocess.PIPE)
+    if src:
+        a = 0 if sid == "S06" else c["src"] - BY_ID[sid].start; r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{max(0, a / FPS - .002):.4f}", "-i", str(src), "-frames:v", str(c["n"]), "-vf", "scale=in_color_matrix=bt709", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-"], capture_output=True, check=True).stdout; n = len(r) // B; assert n == c["n"] or sid == "S06", (sid, n)
+        for k in range(c["n"]): j = k if k < n else 2 * n - 2 - k; o.stdin.write(r[j * B:(j + 1) * B])
+    else:
+        cache = {}
+        for k in range(c["n"]): f = BY_ID["S23"].start + k % 24 if sid == "S23" else c["src"] + k; o.stdin.write((np.clip(ed.picture(sid, f, (w, h), cache), 0, 1) * 65535 + .5).astype("<u2").tobytes())
+    o.stdin.close(); assert o.wait() == 0; os.replace(q, p); return i, sid, "roll" if src else "painted"
+def master(only=()):
+    from concurrent.futures import ProcessPoolExecutor; J = [i for i, c in enumerate(CLIPS) if not only or c["id"] in only]
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", 3))) as ex: [print(*x, flush=True) for x in ex.map(roll, J)]
 def picture(only=()):
     from concurrent.futures import ProcessPoolExecutor; J = [i for i, c in enumerate(CLIPS) if not only or c["id"] in only]
     with ProcessPoolExecutor(int(os.environ.get("JOBS", 3))) as ex: [print(*x, flush=True) for x in ex.map(reel, J)]
@@ -117,6 +134,7 @@ if __name__ == "__main__":
     elif a == "score": score()
     elif a == "srt": rc.srt(lines())
     elif a == "picture": picture(sys.argv[2:])
+    elif a == "master": master(sys.argv[2:])
     elif a == "join": rc.join(sys.argv[2])
     elif a == "frames": [print(s, k, ",".join(map(str, d))) for s in sys.argv[2:] for d, k in [drawings(s)]]
     else:

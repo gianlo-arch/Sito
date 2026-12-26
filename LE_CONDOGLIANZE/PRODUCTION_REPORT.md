@@ -2,6 +2,15 @@
 
 > Figures under *Delivery check* were measured on the exported files.
 
+## Third cut
+The film was re-edited with a new second half (`recut3.py`, `staging3.py`, `screenplay.LINES3`). All 24 lines of the screenplay remain; twelve short ones were added.
+- **Story.** The widow hires an actress to flush out her husband's lover. Nobody at the funeral suffers, except a man. At the wall she tells him what the scene cost; then she gives him her place beside the coffin, and the queue of mourners forms in front of him out of habit.
+- **Fourteen new set-ups** (N1–N14, plus F7–F9 for the photograph). N14 is the cortege seen from the ground; N1, the same moment as a wide frieze, was replaced by it and is not in the cut.
+- **Score** (`score3.py`, `orchestra.py`): one theme and its variations, played by a sampler on recorded instruments (see credits). It replaces the FluidSynth score in this cut.
+- **Voices** (`voices3.py`): the added lines and Alberto's laugh were performed in a third session.
+
+The first cut is still in `final/`; sections below describe the common method.
+
 ## What it is
 A 120-second Italian black comedy, September 1974. 24 fps, 2880 frames, 2.39:1, 48 kHz stereo, Italian dialogue.
 Everything on screen and on the soundtrack is built, performed, lit, painted, played and mixed by code in this folder. **No video generator and no image generator was used.** The only outside service is the speech model that performs the dialogue.
@@ -49,12 +58,15 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 |---|---|
 | Dialogue: Seed Audio 1.5 through the author's Higgsfield account, at their request, first session (one voice at a time) | 5.88 credits |
 | Second session: the car, the wall and Lidia's crying played as scenes, with the first session as voice reference | 8.10 credits |
+| Third session: the added lines, the condolences and a laugh that breaks | 5.24 credits |
 | Other paid generation services | 0 |
 | GPU rental | 0 (considered, not needed) |
 | Assets, fonts, voices | 0 |
 
 ## Credits required by licences
 "Infinite, 3D Head Scan" by Lee Perry-Smith, licensed under a Creative Commons Attribution 3.0 Unported License. Based on a work at www.triplegangers.com.
+
+Instrument recordings of the third cut: *VSCO 2: Community Edition* and *Versilian Community Sample Library*, both by Versilian Studios, released under CC0 1.0. No credit is required; it is given with thanks.
 
 ## Delivery check
 Measured with `quality_control.py` on the exported files. The picture and subtitle checks were run separately from the container and loudness checks, to stay within a time limit.

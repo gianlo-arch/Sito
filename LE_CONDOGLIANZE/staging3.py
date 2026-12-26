@@ -76,16 +76,16 @@ def n1(st):
     st.cam = create_architectural_composition("CAM", (-2.9, -24.5, 1.30), 0., 72, .105, 9, 0., 30.); st.static = True; st.spp = .9
 
 def nameplate(st, name="VITTORIO"):
-    """It says so on the outside: a quiet end board, and a brass plate with four small screws."""
+    """It says so on the outside: a quiet end board, and an enamel plate with a brass rim."""
     D = bpy.data.objects; w = mt.simple("LC.endboard", "4a2413", .42)
     for o in [o for o in D if o.name.startswith("bara.e")]: o.data.materials.clear(); o.data.materials.append(w)
-    br = mt.metal("LC.brassplate", "b08a45", .34); ink = mt.simple("LC.platetext", "1b120a", .7); o = []
-    y = 1.01 * 1.0 + .012; Z = .165; q = np.linspace(0, 2 * np.pi, 48, endpoint=False); P = np.stack([.142 * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** .35, np.full(48, y), Z + .034 * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** .35], 1); B = P + [0, -.02, 0]
-    o.append(Surf(np.concatenate([P, B]), [list(range(48))] + [[i, i + 48, (i + 1) % 48 + 48, (i + 1) % 48] for i in range(48)]).build("bara.plate", None, br, 0))
-    t = bpy.data.curves.new("bara.name", "FONT"); t.body = name; t.size = .052; t.align_x = "CENTER"; t.align_y = "CENTER"; t.extrude = .0008; t.materials.append(ink)
+    pl = mt.simple("LC.enamel", "e8dcc0", .45); br = mt.metal("LC.brassrim", "a88240", .4); ink = mt.simple("LC.platetext", "17100a", .7); o = []; y = 1.01 + .008; Z = .160
+    for nm, w2, h2, y2, m in (("rim", .186, .060, y, br), ("plate", .178, .052, y + .003, pl)):
+        me = bpy.data.meshes.new("bara." + nm); me.from_pydata([(sx * w2, yy, Z + sz * h2) for yy in (y2, y2 - .02) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [], [(3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]); me.materials.append(m); q_ = D.new("bara." + nm, me); bpy.context.scene.collection.objects.link(q_); o.append(q_)
+    t = bpy.data.curves.new("bara.name", "FONT"); t.body = name; t.size = .083; t.align_x = "CENTER"; t.align_y = "CENTER"; t.extrude = .0008; t.materials.append(ink)
     t.font = bpy.data.fonts.load("/usr/share/fonts/opentype/didot/GFSDidotBold.otf", check_existing=True)
-    q = D.new("bara.name", t); bpy.context.scene.collection.objects.link(q); q.location = (0, y + .0022, Z); q.rotation_euler = (math.radians(90), 0, math.radians(180)); o.append(q)
-    for b in o: ph.key_object(b, st.fr, lambda t: ((bx(t), PY, .622), (0, 0, math.radians(90)))) if b.type == "MESH" else ph.key_object(b, st.fr, lambda t: ((bx(t) - y - .0022, PY, .622 + Z), (math.radians(90), 0, math.radians(-90))))
+    q = D.new("bara.name", t); bpy.context.scene.collection.objects.link(q); o.append(q)
+    for b in o: ph.key_object(b, st.fr, lambda t: ((bx(t), PY, .622), (0, 0, math.radians(90)))) if b.type == "MESH" else ph.key_object(b, st.fr, lambda t: ((bx(t) - y - .0052, PY, .622 + Z), (math.radians(90), 0, math.radians(-90))))
 
 @shot("N14")
 def n14(st):
