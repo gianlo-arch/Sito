@@ -41,7 +41,7 @@ def grip(mats=("flesh", "flesh"), sl=(1., 1.), tilt=.42, web=(1.9, 5.9)):
 def shake(T, k, c, mats=("flesh", "flesh"), g=1., sl=(1., 1.), dy=0., apart=11., tone=0.):
     """g: 0 = the hands are still travelling, 1 = held. Returns where each wrist is."""
     a, b, _ = grip(mats, sl); O_ = dict(FLAT, ta=52, te=34, tr=66); u = 1 - g
-    if u > .001: a, b = (Hand(mix(h.q, dict(O_, slim=h.q["slim"]), min(1, u * 1.6)), h.M[:, 1] + [0, .30 * u, 0], h.M[:, 2], "R", h.at + np.array([sg * apart * u, -.6 * u, 0]), h.mat) for h, sg in ((a, -1), (b, 1)))
+    if u > .001: a, b = (Hand(mix(h.q, dict(O_, slim=h.q["slim"]), min(1, u * 1.6)), h.M[:, 1] + [0, .30 * u, 0], h.M[:, 2], "R", h.at + np.array([sg * (apart[sg > 0] if isinstance(apart, tuple) else apart) * u, -.6 * u, 0]), h.mat) for h, sg in ((a, -1), (b, 1)))
     hand(T, [a, b], k, (c[0], c[1] + dy), tone=tone); f = lambda h: (lambda p: (c[0] + h.w(p)[0] * k, c[1] + dy - h.w(p)[1] * k)); return f(a), f(b)
 HOLD = tips(pose(mcp=(40, 44, 50, 54), pip=(30, 34, 40, 44), dip=(12, 14, 20, 20), ab=(1, 0, -2, -5), ta=36, te=44, tr=58, t1=10, t2=10, cup=.4), (1.6, 13.2, -3.9), 3)
 THUMB = pose(mcp=(10, 12, 14, 18), pip=(14, 16, 18, 20), dip=(6, 8, 8, 8), ab=(0, 0, 0, 1), ta=26, te=46, tr=84, t1=-12, t2=-14, cup=.3)

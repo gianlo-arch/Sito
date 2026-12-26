@@ -54,7 +54,8 @@ Variabili: `LC_JOBS` processi, `LC_MEM` memoria in GB, `LC_PCT` dimensione dell'
 | `mani.py`, `figure.py` | sleeves, cloth, whole figures |
 | `mondo.py`, `attrezzi.py` | portico, travertine, cypresses, coffin, carnations, photographs, banknotes |
 | `scene1.py`, `scene2.py` | one function per shot |
-| `film.py` | the edit |
+| `regia/` | six shots thought again (title, compact mirror, procession, rear-view mirror, glasses, ending); a file here replaces the first idea |
+| `film.py`, `provino.py` | the edit; a screen test of one shot |
 
     cd tempera
     export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

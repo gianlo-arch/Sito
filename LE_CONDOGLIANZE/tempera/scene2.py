@@ -186,9 +186,9 @@ def N9(T, t, f):
 @shot("N10")
 def N10(T, t, f):
     """Nobody gives him the wrong hand."""
-    porch(T, "N10", -400, -300, 330, 620, 230, -120, .50, 5); T0 = (.24, 1.58, 2.82); i = 0 if t < 1.18 else 1 if t < 2.44 else 2; u = t - T0[i]; g = ease(u, -.34, -.02) * (1 - ease(u, .72, .98) * (i < 2)); dy = 15 * math.sin(max(0, min(u, .66)) / .66 * 4 * math.pi) * (1 - max(0, min(u, .66)) / .9); q = [.86, 1.03, .90][i]; man = i == 1; x = 700 * (1 - g)
+    porch(T, "N10", -400, -300, 330, 620, 230, -120, .50, 5); T0 = (.24, 1.58, 2.82); i = 0 if t < 1.18 else 1 if t < 2.44 else 2; u = t - T0[i]; e = (.68, .58, .72)[i]; g = ease(u, -.34, -.02) * (1 - ease(u, e, e + .26) * (i < 2)); r = e - .06; dy = 15 * math.sin(max(0, min(u, r)) / r * 4 * math.pi) * (1 - max(0, min(u, r)) / .9); q = [.86, 1.03, .90][i]; man = i == 1; x = 700 * (1 - g)
     flat(T); stuff(T, [(1700 + x, -60), (2300 + x, -60), (2300 + x, 920), (1640 + x, 920), (1610 + x, 560), (1660 + x, 250)], BLACK, .44, [([(1790 + x, 0), (1750 + x, 400), (1790 + x, 880)], .22, .24, 60, 60)], None, [((1760 + x, 200), (90, 240), .16, 0)], lit="93a09a"); sh = 2 * math.sin(t * 5); stuff(T, [(-60, -60), (330 + sh, -60), (420 + sh, 200), (440 + sh, 560), (400 + sh, 920), (-60, 920)], SUIT, .52, [([(250, 0), (330, 300), (300, 860)], .22, .26, 60, 70), ([(60, 300), (200, 360), (420, 340)], .2, .26, 40, 40)], None, [((330, 260), (90, 260), .14, 0)]); T.line([(400 + sh, 200), (420 + sh, 560), (380 + sh, 920)], 5, DARK, .7, (.1, .1)); T._tx = Tex(T)
-    a, b = shake(T, 37., (1040, 470), ("flesh", "flesh"), g, (1., q), dy, 12.); cuffed(T, a, 37., (-260, 60 + dy * .3), SUIT, .32, bend=(190, 330 + dy * .6), base=.54, start=-2.); cuffed(T, b, 37. * q, (2360 + x * .4, 40 + dy * .3), BLACK, .30 if man else None, bend=(1900 + x * .4, 330 + dy * .6), start=-2.)
+    a, b = shake(T, 37., (1040, 470), ("flesh", "flesh"), g, (1., q), dy, (5., 40.)); X = 40 * 37 * (1 - g); cuffed(T, a, 37., (-260, 60 + dy * .3), SUIT, .32, bend=(190, 330 + dy * .6), base=.54, start=-2.); cuffed(T, b, 37. * q, (2360 + X, 40 + dy * .3), BLACK, .30 if man else None, bend=(1900 + X, 330 + dy * .6), start=-2.)
 @shot("N11")
 def N11(T, t, f):
     """The widow does what is proper. To the widower."""
