@@ -70,6 +70,9 @@ def spalle(T, s, tex, who="A"):
     """From the neck down to where the foam begins, sitting, seen from the side."""
     g = 1. if who == "A" else .88; q = lambda x, y: (760 + (x - 760) * g, y); P_ = [q(474, 1130), q(440, 1200), q(330, 1330), q(268, 1520), q(260, 1760), q(1380, 1760), q(1372, 1500), q(1310, 1310), q(1190, 1200), q(1086, 1080), q(1000, 1010), q(700, 1090)]
     V, R = T.new(.60), T.new(); m = T.mask(P_, soft=.8); T.blob(V, q(730, 1450), (170, 170), .22); T.blob(V, q(1150, 1420), (130, 240), -.16); T.tint(V, [q(560, 1200), q(500, 1360), q(520, 1600)], -.16, 40, 14); T.tint(V, [q(960, 1230), q(1010, 1400), q(990, 1640)], -.16, 14, 40); T.tint(V, [q(486, 1170), q(640, 1206), q(800, 1180)], -.15, 9, 16, (.2, .4)); soft = np.clip((T.yx()[0] - (T.o[1] + 1060 * T.k0)) / (110 * T.k0), 0, 1); flesh(T, V, m * soft, R, tex)
+    z_ = np.random.default_rng(5 if who == "A" else 6)
+    for i in range(22):                                                             # wet skin: beads, and now and then one that runs
+        x_, y_ = q(z_.uniform(480, 1240), 0)[0], z_.uniform(1250, 1560); run = (s["t"] * .11 + i * .37) % 2.6; y_ += 190 * max(0., run - 1.9) if i % 4 == 0 else 0; r_ = z_.uniform(7, 14); T.line([(x_ - r_ * .5, y_ + r_ * .2), (x_, y_ + r_ * .7), (x_ + r_ * .5, y_ + r_ * .2)], 3.4, BROWN, .5, (.3, .3)); T.line([(x_ - r_ * .3, y_ - r_ * .5), (x_ - r_ * .1, y_ - r_ * .1)], 5, hexc("fffbe8"), .85, (.2, .2))
     T.line([q(474, 1130), q(440, 1200), q(330, 1330), q(268, 1520), q(260, 1760)], 4.4, BROWN, .9); T.line([q(1086, 1080), q(1190, 1200), q(1310, 1310), q(1372, 1500)], 4, BROWN, .8)
 def teo(T, k, o, s, mirror=True):
     profile(T, k, o, mirror, dict(s, young=True, curls=curls, brows=CURLS), "A", lambda T, s, x: spalle(T, s, x, "A")); T.place(k, o, mirror, side_warp(s)); stubble(T, s); old = T.warp; T.warp = lambda p: old(p + [-118, 10]); ear(T, s, Tex(T, 20)); T.warp = old
