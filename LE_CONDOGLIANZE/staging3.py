@@ -150,7 +150,7 @@ def n7(st):
     def bp(t):
         P = clasp(rb, stand(rb, pb, 90., t, 5), z=.97); h = P.hand["R"]; k = k3(t); P.hand["R"] = dict(p=lerp(h["p"], np.array([15.06, 15.90, 1.17]), k), f=nz(lerp(h["f"], [.92, .10, .12], k)), n=nz(lerp(h["n"], [0, .15, -1.], k)), pole=(-.2, -.9, -.5)); return aim(rb, P, Gaze((0, eA), (T + 4.0, np.array([15.1, 15.9, 1.1])), (T + 4.8, eA)), t, .85, seed=5, micro=.5)
     A.play(ap, expr={"eyebrows-*-inner-up": .8, "mouth-depression": lambda t: .40 * (1 - ease(t, T + 3.2, T + 4.2)), fa.C: lambda t: .28 * ease(t, T + 3.6, T + 4.4), "eye-*-slit": .25}, blink=(T + .5, T + 1.95, T + 3.6), lid=.2); B.play(bp, expr={fa.C: lambda t: .10 + .16 * ease(t, T + 3.9, T + 4.5), "eyebrows-*-inner-up": .12}, blink=(T + .4, T + 4.0), lid=.14); A.bake(st.fr); B.bake(st.fr)
-    st.cam = create_architectural_composition("CAM", (14.97, 12.35, 1.43), 0., 80, .0, 5.6, 0., 3.65); st.static = True; st.look = dict(exposure=-.30, contrast=1.2, sat=1.15); st.spp = 1.
+    st.cam = create_architectural_composition("CAM", (14.97, 12.35, 1.47), 0., 77, .0, 5.6, 0., 3.65); st.static = True; st.look = dict(exposure=-.30, contrast=1.2, sat=1.15); st.spp = 1.
 
 # --------------------------------------------------------------------- the widow's place
 def faint_again(st, lod=1, wake=1e9):
@@ -163,7 +163,7 @@ def faint_again(st, lod=1, wake=1e9):
 @shot("N8")
 def n8(st):
     """An altar piece. The centre has been empty since she left it, and she comes back to fill it with somebody else."""
-    exterior(trees=environment.TREES, east=True); T = 260.; x0, v = WP[0] + 3.55, .74; stop = T + 3.55 / v - .55; run = lambda t: (lambda u: v * u if u < 4.0 else v * 4.0 + (3.55 - v * 4.0) * (1 - math.exp(-(u - 4.0) * v / max(1e-3, 3.55 - v * 4.0))))(max(0, t - T + .15)); A, B = make("ALBERTO"), make("BIANCA"); ra, rb = A.rig, B.rig; px = lambda t: x0 - run(t); lk = np.array([BX - .4, PY, 1.05])
+    exterior(trees=environment.TREES, east=True); T = 260.; D_, v, us = 4.75, 1.0, 3.95; x0 = WP[0] + D_; run = lambda t: (lambda u: v * u if u < us else v * us + (D_ - v * us) * (1 - math.exp(-(u - us) * v / (D_ - v * us))))(max(0, t - T + .15)); A, B = make("ALBERTO"), make("BIANCA"); ra, rb = A.rig, B.rig; px = lambda t: x0 - run(t); lk = np.array([BX - .4, PY, 1.05])
     def ap(t):
         P = Pose(); walk_pose(ra, P, t, ((x0, PY + .02), -90, run), speed=v, phase=.0, lift=.045, sway=.7); f = ease(t, T + 4.45, T + 4.9); flat = clasp(ra, stand(ra, [px(t), PY + .02, 0], -90., t, 7, spine=(6, 0, 0)), z=.95); P = clasp(ra, P, z=.95); P = mixP(footW(ra, P), footW(ra, flat), f) if f > 0 else P; return aim(ra, P, lambda t: lk, t, .85, seed=8)
     def bp(t):
