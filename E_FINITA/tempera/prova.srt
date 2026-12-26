@@ -26,3 +26,15 @@ NINA  Lo so.
 7
 00:00:08,500 --> 00:00:09,950
 TEO  E c'è un asciugamano solo.
+
+8
+00:00:10,100 --> 00:00:11,950
+NINA  Quindi chi esce per primo è un egoista.
+
+9
+00:00:12,100 --> 00:00:13,450
+TEO  E chi resta è un santo.
+
+10
+00:00:13,650 --> 00:00:14,950
+NINA  Un santo bagnato.

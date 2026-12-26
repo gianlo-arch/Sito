@@ -51,5 +51,5 @@ def collo(T, s, tex, who):
     F = FORM[who]; P_ = F["neck"]; M_ = who == "A"; V, R = T.new(.58), T.new(); m = T.mask(P_, soft=.8); J = F["lo"][6:]; V -= .30 * T.mask([(240, 880)] + J + [(960, 620), (930, 840), (700, 930), (470, 980)], False, 16.); T.tint(V, J, -.16, 60, 60, (.03, .03))
     T.tint(V, [(900, 680), (800, 880), (690, 1060), (590, 1190)], .17, 14, 40, (.2, .2)); T.tint(V, [(930, 720), (830, 920), (710, 1100)], -.16, 40, 8); T.blob(V, (1010, 950), (50, 240), -.12)
     if M_: T.blob(V, (506, 1040), (26, 40), .16)
-    flesh(T, V, m, R, tex); T.line(P_[:4], 4.4, BROWN, .9); T.line([(P_[8][0] - 10, 620), P_[8], P_[7], P_[6], P_[5]], 4, BROWN, .7)
+    flesh(T, V, m, R, tex); T.line(P_[:3], 4.4, BROWN, .9, (.05, .3)); T.line([(P_[8][0] - 10, 620), P_[8], P_[7], P_[6]], 4, BROWN, .7)
 gente.side_face, gente.side_neck = visage, collo

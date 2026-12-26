@@ -1,6 +1,6 @@
 # È FINITA
 
-*Commedia in una vasca da bagno. Cinque minuti, a tempera.*
+*Commedia in una vasca da bagno. Cinque minuti e mezzo, a tempera.*
 
 **NINA**, 29 anni. Capelli ramati raccolti con una matita. Seduta a destra, guarda a sinistra.
 **TEO**, 31 anni. Ricci neri, barba di tre giorni. Seduto a sinistra, guarda a destra.
@@ -11,7 +11,8 @@ Un bagno di oggi, una domenica sera, dipinto come nel Quattrocento: cielo verde-
 **Le regole del film**
 
 - **La schiuma è l'orologio.** All'inizio tra loro ci sono montagne. Alla fine niente.
-- **IL VUOTO** torna cinque volte: lui al bordo sinistro dello schermo, lei al destro, in mezzo la schiuma, sempre più bassa.
+- **La distanza è una sola.** Da naso a naso ci sono 86 centimetri, in ogni inquadratura, e i due volti hanno sempre la stessa grandezza. Cambia la schiuma, non lo spazio.
+- **IL VUOTO** torna cinque volte: lui a sinistra, lei a destra, in mezzo la schiuma, sempre più bassa.
 - **La goccia** del rubinetto cade alla fine di ogni malinteso. *Plic.*
 - **Quando non si capiscono**, ognuno è schiacciato contro il bordo *verso cui guarda* e, montati di seguito, si danno le spalle. Quando si capiscono, gli sguardi si attraversano.
 - **Lo specchio** dietro Teo si appanna piano per tutto il film. Qualcuno ci ha scritto col dito e le lettere affiorano una alla volta. Il pubblico se ne accorge prima di Nina.
@@ -376,9 +377,33 @@ Eh, la caldaia.
 
 La goccia cade. *Plic.*
 
-## 7. LO SPECCHIO (4:04 – 4:28)
+## 7. IL CAN-CAN (4:04 – 4:30)
 
-**Inquadratura 19.** Dalle spalle di Nina, scura in primo piano la sua nuca con la matita. In fondo Teo, e sopra di lui, enorme come un'iscrizione su un arco di trionfo: **È FINIT**. L'ultima lettera è ancora nebbia.
+Nina lo guarda. Quest'uomo non ha capito neanche stavolta. Sott'acqua si muove qualcosa. Una palla di schiuma attraversa la vasca, con calma, e gli si posa sul naso.
+
+*Pausa.*
+
+Dal pavimento, attutita, arriva la televisione della signora di sotto: il **can-can di Offenbach**.
+
+**Inquadratura 19. LA GUERRA.** Di nuovo tutta la vasca. Tiri incrociati, a tempo: un lancio per battuta, poi due. Ogni palla fa il suo arco e atterra sul tempo dopo. La musica esce dal pavimento e riempie la stanza.
+
+**Inquadratura 20.** Nina, colpita sulla fronte, ride. Teo, con una barba bianca da patriarca, ride più di lei. È la prima volta, in tutto il film, che fanno la stessa cosa nello stesso momento.
+
+**Inquadratura 21. LA CARTA, in guerra.** Dall'alto: il fante e la donna si bombardano, le ombre delle palle corrono sull'acqua. Nina impugna il flacone dello shampoo come una pistola. Preme. *Pfff.* È vuoto.
+
+**Inquadratura 22.** Gran finale: la schiuma si alza a colonne, una dopo l'altra, come le gonne di una fila di ballerine. Ultimo accordo.
+
+Tre colpi di scopa dal pavimento. *Toc. Toc. Toc.* La musica si spegne. Nevica.
+
+**TEO** *(senza fiato)*
+Ha smesso di piovere, di sotto?
+
+**NINA** *(senza fiato)*
+Secondo me ha ringraziato.
+
+## 8. LO SPECCHIO (4:30 – 4:54)
+
+**Inquadratura 23.** Hanno riso tanto che la stanza è piena di vapore. Dalle spalle di Nina, scura in primo piano la sua nuca con la matita e un po' di neve. In fondo Teo, e sopra di lui, enorme come un'iscrizione su un arco di trionfo: **È FINIT**. L'ultima lettera è ancora nebbia.
 
 **NINA**
 Teo. Cosa c'è scritto dietro di te?
@@ -402,9 +427,9 @@ I messaggi li capiamo a modo nostro.
 E da quando lo sai?
 
 **TEO**
-Da ieri. Ma ce n'era ancora un dito.
+Da ieri. Ma ce n'era ancora un dito. L'hai appena sparato.
 
-**Inquadratura 20.** L'iride di Nina, a tutto schermo. Riflesso dentro, al contrario, lo specchio: il vapore finisce il lavoro. **È FINITO LO SHAMPOO.** La pupilla, finalmente, si allarga.
+**Inquadratura 24.** L'iride di Nina, a tutto schermo. Riflesso dentro, al contrario, lo specchio: il vapore finisce il lavoro. **È FINITO LO SHAMPOO.** La pupilla, finalmente, si allarga.
 
 **NINA**
 Compralo.
@@ -412,9 +437,9 @@ Compralo.
 **TEO**
 Ci penso io.
 
-## 8. L'ACQUA (4:28 – 5:00)
+## 9. L'ACQUA (4:54 – 5:26)
 
-**Inquadratura 21. IL VUOTO, quarto.** L'ultima isola di schiuma, grande come una moneta, naviga da lui a lei. A metà strada si spegne. Resta l'acqua, scura e liscia, con i due visi riflessi.
+**Inquadratura 25. IL VUOTO, quarto.** L'ultima isola di schiuma, grande come una moneta, naviga da lui a lei. A metà strada si spegne. Resta l'acqua, scura e liscia, con i due visi riflessi.
 
 **TEO**
 È finita.
@@ -427,7 +452,7 @@ La schiuma.
 **NINA**
 Vedi? Basta metterci il soggetto.
 
-**Inquadratura 22.** Il bordo della vasca. La mano di lui e la mano di lei, appoggiate, ferme. Tra i due mignoli, due centimetri: grandi come una piazza.
+**Inquadratura 26.** Il bordo della vasca. La mano di lui e la mano di lei, appoggiate, ferme. Tra i due mignoli, due centimetri: grandi come una piazza.
 
 **NINA** *(fuori campo)*
 A cosa pensi?
@@ -451,7 +476,7 @@ Chi è?
 **LA VOCE** *(bassa: un uomo, o una donna raffreddata; non lo sapremo mai)*
 Andrea! Per la perdita!
 
-**Inquadratura 23. IL VUOTO, quinto.** I due, di profilo, senza più niente in mezzo. Tra loro, sullo sfondo, esattamente al centro: l'asciugamano.
+**Inquadratura 27. IL VUOTO, quinto.** I due, di profilo, senza più niente in mezzo. Tra loro, sullo sfondo, esattamente al centro: l'asciugamano.
 
 Tutti e due guardano l'asciugamano. Tutti e due guardano l'altro.
 
@@ -471,9 +496,9 @@ Nero. *Plic.*
 
 | Problema | Come si risolve |
 | --- | --- |
-| Mani | Solo pose che il codice sa già disegnare: appoggiate al bordo (5, 22) e intorno a un telefono, come con la fotografia (13). I soli gesti sono un pollice che scivola e un mignolo che si sposta di due centimetri. |
+| Mani | Solo pose che il codice sa già disegnare: appoggiate al bordo (5, 26) e intorno a un telefono, come con la fotografia (13) o a un flacone (21). I soli gesti sono un pollice che scivola e un mignolo che si sposta di due centimetri. |
 | Corpi | La schiuma li copre sempre fino alle spalle; quando finisce, si vedono solo visi, mani e acqua. Nudo, niente. |
-| Movimento | Nessuno può uscire: fa freddo e l'asciugamano è uno. Si muovono occhi, labbra, schiuma, goccia, vapore, riflessi. Nina scende e risale in verticale, nascosta dalla schiuma. |
+| Movimento | Nessuno può uscire: fa freddo e l'asciugamano è uno. Si muovono occhi, labbra, schiuma, goccia, vapore, riflessi. Nella guerra le palle partono da sotto la schiuma e seguono la gravità vera: le braccia non servono. Nina scende e risale in verticale, nascosta dalla schiuma. |
 | Rischio «diapositive» | Ogni inquadratura contiene una scoperta, e tre orologi corrono insieme: schiuma, goccia, lettere sullo specchio. |
 | Labbra | Quasi tutto è di profilo, la vista riuscita meglio nel film precedente, qui più grande. |
 | Punti da provare prima | L'acqua vista dal fondo (11), la goccia con il riflesso (18), i ricci bagnati, che non ho mai disegnato. |
