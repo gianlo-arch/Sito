@@ -52,7 +52,7 @@ def bandsman(st, key, seed, halt=57.0, gaze=None, extra=None, sub=1):
         strap = automobile.tube("cinghia", [M0[:3, 3] + v for v in ([-.12, .06, .33], [-.13, .15, .43], [-.11, .27, .47], [.0, .36, .46], [.11, .27, .47], [.13, .15, .43], [.12, .06, .33])], .011, mt.leather("BAND.strap", "2a170d", .5), 8)
         def pose(t):
             P = base(t); B = bone_mat(r, P, bone); w = lambda v: B[:3, :3] @ np.asarray(v, float); H = lambda v: at(B, M0[:3, 3] + v); k = lift(t); tip = lerp([.196, -.02, .02], [.46, -.10, .30], k); fist = lerp([.36, .15, .13], [.40, .11, .20], k); d = tip - fist
-            P.hand["L"] = dict(p=H(fist) + w([.03, .07, .0]), pole=w([.9, .5, -.5]), **gripped("L", w(d), w([-.35, -.45, -.8]))); P.fingers["L"] = "fist"; P.hand["R"] = dict(p=H([-.20, -.03, .36]), f=w(nz([.35, -.92, -.18])), n=w([0, -.2, -1.]), pole=w([-.9, .5, -.5])); P.fingers["R"] = "relax"
+            P.hand["L"] = dict(p=H(fist) + w([.03, .07, .0]), pole=w(lerp([.35, 1.2, -1.7], [.9, .5, -.5], k) if extra else [.9, .5, -.5]), **gripped("L", w(d), w([-.35, -.45, -.8]))); P.fingers["L"] = "fist"; P.hand["R"] = dict(p=H([-.20, -.03, .36]), f=w(nz([.35, -.92, -.18])), n=w([0, -.2, -1.]), pole=w([-.9, .5, -.5])); P.fingers["R"] = "relax"
             return reach(r, P, "L", lambda s_: at(bone_mat(r, P, "wrist.L", s_), hand_frame(r, "L", .035, .022)[:3, 3]), H(fist), 3)
         A.play(pose, speech=False, blink=(st.t0 + .5,)); A.bake(st.fr); A.hold(D, st.fr, bone, M0); A.hold(strap, st.fr, bone, np.eye(4)); A.hold(mz, st.fr, "wrist.L", hand_frame(r, "L", .035, .022, 0, rz(-90)))
     else:

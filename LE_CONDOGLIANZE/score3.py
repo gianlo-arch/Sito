@@ -107,8 +107,8 @@ def compose(M, seconds=120.):
             cc_ = (cc[0], cc[1], cc[2], cc[1]); B.add("hall", "harpsichord", e + (u + j / 2) * q8, .5 * q8, cc_[j % 4] + 12, .32)
         if u >= 4: B.add("hall", "tuba_sus", e + u * q8, min(d, 2) * q8 * .8, b - 12 if b > 42 else b, .45); B.hit("hall", e + u * q8, "bd", .34 + .02 * u, 1.3)
         if u >= 8: B.hit("hall", e + (u + 1) * q8, "sn", .22, .25, 0, .6)
-    # 9. Far away, on the other side of the square, they have started playing again
-    parade(M["job"] + .55, 4, .55, 0, "far", last=16)
+    # 9. Far away, on the other side of the square, they have started playing again. They stop before she says it
+    parade(M["job"] + .55, 2, .55, 0, "far", last=5)
     # 10. Black
     curtain(B, M["black"], .262, .98); B.add("hall", "tuba", M["black"] + 8.15 * .262, .22, 38, .75, -.1)
     return B
@@ -121,6 +121,6 @@ def make(M, path, seconds=120.):
     near = R["near"]; a = int(M["off"] * SR); k = int(.012 * SR); near[a:a + k] *= np.linspace(1, 0, k)[:, None]; near[a + k:int((M["off"] + 3.4) * SR)] = 0                      # grief, off
     st = {"near": near + plate(near * .20, 1.1), "hall": R["hall"] + plate(R["hall"] * .42, 1.9)}
     s = filt(filt(R["square"], "high", 70), "low", 7800); slap = np.vstack([np.zeros((int(.105 * SR), 2)), s])[:n] * .20 + np.vstack([np.zeros((int(.19 * SR), 2)), s[:, ::-1]])[:n] * .11; st["square"] = s + filt(slap, "low", 3400) + plate(s * .16, 1.3, .03, 7, 3600)
-    f = filt(filt(R["far"], "high", 190), "low", 2300); f = f.mean(1, keepdims=True) * [[1.25, .55]]; f = f * .55 + plate(f * .75, 2.4, .05, 9, 2400); st["far"] = cut(f, M["black"] - .02, .02)
+    f = filt(filt(R["far"], "high", 190), "low", 2300); f = cut(f, M["job"] + .55 + 5 * Q, .04).mean(1, keepdims=True) * [[1.25, .55]]; f = f * .55 + plate(f * .75, 2.4, .05, 9, 2400); st["far"] = cut(f, M["black"] - .02, .02)
     for name in ("near", "square"): st[name] = cut(st[name], M["black"] - .02, .5) if name == "near" else st[name]
     lv = dict(near=.95, hall=.82, square=1.0, far=.36); out = sum(st[k] * lv[k] for k in st); out = filt(out, "high", 34); out = tape(out, 1.25, .0005)[:n]; out *= .82 / np.abs(out).max(); sf.write(path, out, SR, "PCM_24"); return out, st
