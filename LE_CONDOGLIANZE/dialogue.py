@@ -21,6 +21,9 @@ VOICE = {
  "BIANCA":  dict(model="dii-high",     f0=0.84, rng=0.72, tract=0.955, breath=0.10, base=1.00, noise=0.55),
  "LIDIA":   dict(model="paola-medium", f0=0.98, rng=1.12, tract=0.985, breath=0.22, base=1.16, noise=0.75),
  "ALBERTO": dict(model="miro-high",    f0=0.95, rng=0.70, tract=0.975, breath=0.30, base=1.06, noise=0.50),
+ "ANZIANA": dict(model="paola-medium", f0=0.86, rng=0.80, tract=0.930, breath=0.45, base=1.22, noise=0.70),
+ "M1":      dict(model="miro-high",    f0=0.80, rng=0.75, tract=0.940, breath=0.20, base=1.05, noise=0.60),
+ "CIGLIO":  dict(model="paola-medium", f0=1.08, rng=0.90, tract=1.030, breath=0.25, base=1.02, noise=0.70),
 }
 import os
 TAKES = int(os.environ.get("LC_TAKES", 6))

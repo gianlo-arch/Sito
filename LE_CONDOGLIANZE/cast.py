@@ -66,6 +66,8 @@ CROWD = {
  "F3": dict(spec=_W(67, .55, .3), tone="d4a081", hair=("bun", "7d766e"), hem=.27, scarf=True, stock="1a1310"), "F4": dict(spec=_W(33, .36, .55), tone="e0b08e", hair=("bun", "5b3a1f"), hem=.44, lips="a83238", stock="1a1310"),
  "M1": dict(spec=_M(48, .55, .55), tone="c89472", hair=("comb", "15100c"), suit=0), "M2": dict(spec=_M(62, .62, .45), tone="cd9a7a", hair=("comb", "77726c"), suit=1), "M3": dict(spec=_M(35, .46, .6), tone="c58f6b", hair=("comb", "1b110a"), suit=2),
  "M4": dict(spec=_M(55, .5, .5), tone="cb977a", hair=("comb", "3b332c"), suit=0), "M5": dict(spec=_M(72, .45, .4), tone="d0a084", hair=("comb", "b9b4ac"), suit=1), "M6": dict(spec=_M(41, .66, .5), tone="c08a68", hair=("comb", "0e0a08"), suit=0),
+ "TAMBURO": dict(spec=_M(54, .78, .40), tone="cf9672", hair=("comb", "1a120c"), suit=1), "TUBA": dict(spec=_M(60, .70, .55), tone="cc9877", hair=("comb", "6d675f"), suit=1),
+ "TROMBONE": dict(spec=_M(36, .42, .62), tone="c68f6c", hair=("comb", "20140c"), suit=1), "CLARINETTO": dict(spec=_M(68, .40, .36), tone="d2a487", hair=("comb", "a8a29a"), suit=1),
  "PRETE": dict(spec=_M(64, .60, .42), tone="d2a083", hair=("comb", "8b867f"), cassock=True),
 }
 HERO = ("ANZIANA", "CIGLIO", "CALZA", "RISATA", "OCCHIALI")

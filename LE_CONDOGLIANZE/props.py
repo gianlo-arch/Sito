@@ -67,6 +67,47 @@ def signet(human, rig, S="R", k=1.):
     q = np.linspace(0, 2 * np.pi, 15); hoop = lathe("ring.hoop", [(r + .0013 * math.cos(u), .0021 * math.sin(u)) for u in q], mt.metal("RING.gold", "c99a3e", .22), 40); bez = rbox("ring.bezel", (0, r + .0016, 0), (.0118, .0040, .0100), .0014, mt.metal("RING.gold", "c99a3e", .22), 6, sub=0); stone = rbox("ring.stone", (0, r + .0036, 0), (.0092, .0022, .0076), .0009, mt.simple("RING.stone", "6e0d14", .10, coat=.8), 6, sub=0)
     o = group("ring", [hoop, bez, stone]); o.matrix_world = Matrix(np.vstack([np.c_[np.stack([sd, up, ax], 1), c], [0, 0, 0, 1]]).tolist()); bpy.context.view_layer.update(); gr.bone_parent(o, human.arm, f"finger4-1.{S}"); return o
 
+# ------------------------------------------------------------------ the town band
+def band_cap(h):
+    """A peaked cap a size too large: navy cloth, gold braid, patent visor."""
+    import grooming as gr; cl = mt.cloth("BAND.cap", "14182b", "0c0f1c", rough=.85, sheen=.4); gold = mt.metal("BAND.gold", "c79a3f", .30); pat = mt.simple("BAND.visor", "08080a", .10, coat=1.); z = float(h.eyec[2]); y = float(h.eyec[1]) + .092
+    c = lathe("cap.c", [(.0915, .040), (.0925, .078), (.0960, .084), (.1230, .104), (.1240, .109), (.1100, .116), (.0002, .119)], cl, 40); b = lathe("cap.b", [(.0928, .052), (.0940, .053), (.0940, .068), (.0928, .069)], gold, 40); a = np.linspace(-1.15, 1.15, 25); rows = []
+    for k in np.linspace(0, 1, 6): rows.append(np.stack([np.sin(a) * (.0925 + .012 * k), -np.cos(a) * (.0925 + .050 * k * np.cos(a * .9) ** .8), np.full(25, .046) - .030 * k * np.cos(a * .9)], 1))
+    v = Surf(np.concatenate(rows), grid_faces(6, 25)).build("cap.v", None, pat, 1, .0022); o = group("cap", [c, b, v]); o.location = (0, y, z); o.rotation_euler = (math.radians(5), 0, 0); bpy.context.view_layer.update(); gr.bone_parent(o, h.arm, "head"); return o
+DRUM_R, DRUM_W = .335, .30
+def bass_drum(name="grancassa"):
+    """Axis along X; the two heads look left and right of whoever carries it. The parish paid for the lettering."""
+    skin = mt.simple("BAND.skin", "e9dfc6", .55); shell = mt.simple("BAND.shell", "7a1a16", .28, coat=.7); hoop = mt.simple("BAND.hoop", "d8bd84", .40, coat=.4); st = mt.metal("BAND.nickel", "c9c7c0", .22); R, W = DRUM_R, DRUM_W / 2
+    q = [lathe(name + ".s", [(R, -W + .02), (R, W - .02)], shell, 72)] + [lathe(name + f".k{s}", [(.0002, s * (W - .004)), (R * .8, s * (W - .003)), (R - .004, s * (W - .006))][::s], skin, 72) for s in (1, -1)]
+    for s in (1, -1): q.append(lathe(name + f".h{s}", [(R - .006, s * W), (R + .016, s * W), (R + .018, s * (W - .036)), (R - .002, s * (W - .036)), (R - .006, s * W)][::-s], hoop, 72))
+    for i in range(10): a = i * math.pi / 5 + .3; q.append(tube(name + f".r{i}", [(math.cos(a) * (R + .024), math.sin(a) * (R + .024), z) for z in (-W + .012, W - .012)], .0042, st, 8))
+    for s in (1, -1):
+        for tx, sz, dy in (("SOCIET\u00c0", .074, .115), ("FILARMONICA", .083, -.005), ("1891", .066, -.135)):
+            cu = bpy.data.curves.new(name + tx, "FONT"); cu.body = tx; cu.size = sz * 1.25; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = .0002; cu.materials.append(mt.simple("BAND.letter", "a5281d", .6)); cu.font = bpy.data.fonts.load("/usr/share/fonts/opentype/didot/GFSDidotBold.otf", check_existing=True); o = bpy.data.objects.new(name + tx, cu); bpy.context.scene.collection.objects.link(o); o.location = (0, dy, s * (W + .0002)); o.rotation_euler = (0, 0 if s > 0 else math.pi, 0); q.append(o)
+    root = group(name, q); e = group(name + ".root", [root]); root.rotation_euler = (math.radians(90), 0, math.radians(90)); return e
+def mallet(name="mazza"):
+    """Origin in the fist, the felt at +Y."""
+    w = mt.simple("BAND.stick", "6e4524", .45, coat=.4); f = mt.cloth("BAND.felt", "e6ddc8", "cfc4aa", rough=.95, sheen=.6); a = tube(name + ".w", [(0, y, 0) for y in np.linspace(-.07, .24, 6)], .0085, w, 14); u = np.linspace(0, math.pi, 13); b = lathe(name + ".f", [(max(.0003, .046 * math.sin(k)), -.040 * math.cos(k)) for k in u], f, 28); b.rotation_euler = (-math.pi / 2, 0, 0); b.location = (0, .262, 0); return group(name, [a, b])
+def _bell(name, L, r0, r1, mat, k=6.):
+    u = np.linspace(0, 1, 26); r = r0 + (r1 - r0) * (np.exp(k * (u - 1)) * .82 + .18 * u ** 3); p = [(float(a), float(L * b)) for a, b in zip(r, u)]; return lathe(name, p + [(r1 + .004, L + .001), (r1 - .003, L - .002)] + [(float(a) - .002, float(L * b)) for a, b in zip(r[::-1], u[::-1])], mat, 48)
+def tuba(name="tuba"):
+    """Carried on the chest, bell to the sky. Origin at the middle of the coils."""
+    g = mt.metal("BAND.brass", "c9962f", .17); u = np.linspace(0, 2 * math.pi, 41); q = []
+    for i, (a, b, x, r) in enumerate(((.115, .27, .0, .026), (.085, .215, .045, .018), (.070, .17, -.045, .014))): q.append(tube(name + f".c{i}", [(x + a * math.cos(k) * .25, a * math.sin(k) * .95, b * math.cos(k)) for k in u[:-1]], r, g, 14, closed=True))
+    b = _bell(name + ".b", .52, .034, .205, g, 5.); b.location = (.02, -.075, .06); b.rotation_euler = (math.radians(6), math.radians(4), 0); q.append(b); q.append(tube(name + ".m", [(.02, .02, .20), (.01, .07, .25), (0, .135, .285), (0, .17, .300)], .0062, g, 10)); m = lathe(name + ".mp", [(.004, 0), (.015, .018), (.0165, .02), (.0140, .021)], g, 20); m.location = (0, .168, .299); m.rotation_euler = (math.radians(-80), 0, 0); q.append(m)
+    for i in range(3): v = lathe(name + f".v{i}", [(.0002, -.07), (.014, -.07), (.014, .06), (.004, .062), (.004, .085), (.010, .086), (.010, .090), (.0002, .091)], g, 18); v.location = (.075, -.045 + .034 * i, .03); q.append(v)
+    return group(name, q)
+def trombone(name="trombone"):
+    """Mouthpiece at the origin, slide along -Y."""
+    g = mt.metal("BAND.brass", "c9962f", .17); n = mt.metal("BAND.nickel", "c9c7c0", .22); q = [tube(name + ".s1", [(0, 0, 0), (0, -.40, 0)], .0065, n, 12), tube(name + ".s2", [(0, -.18, 0), (0, -.74, 0), (0, -.775, -.012), (0, -.785, -.045), (0, -.775, -.078), (0, -.74, -.09), (0, -.18, -.09)], .0075, g, 12), tube(name + ".t", [(0, -.18, -.09), (0, .14, -.09), (.02, .195, -.075), (.05, .21, -.045), (.08, .195, -.015), (.095, .14, 0), (.095, .02, 0)], .0085, g, 12), tube(name + ".g", [(0, -.17, 0), (0, -.17, -.09)], .005, g, 8), tube(name + ".g2", [(0, -.24, 0), (0, -.24, -.09)], .005, n, 8)]
+    b = _bell(name + ".b", .46, .0088, .108, g, 6.5); b.rotation_euler = (math.radians(90), 0, 0); b.location = (.095, .03, 0); q.append(b); m = lathe(name + ".mp", [(.005, .004), (.013, -.014), (.0145, -.016), (.012, -.0165)], n, 20); m.rotation_euler = (math.radians(90), 0, 0); q.append(m); return group(name, q)
+def clarinet(name="clarinetto"):
+    """Reed at the origin, bell along -Z."""
+    w = mt.simple("BAND.ebony", "0d0b0b", .25, coat=.5); n = mt.metal("BAND.nickel", "c9c7c0", .22); q = [lathe(name + ".b", [(.0002, .0), (.0050, -.002), (.0125, -.075), (.0145, -.080), (.0145, -.145), (.0135, -.150), (.0140, -.500), (.0165, -.545), (.0310, -.640), (.0285, -.641)][::-1], w, 28)]
+    for z in (-.082, -.148, -.335, -.520): q.append(lathe(name + f".r{z}", [(.0152, z - .004), (.0168, z), (.0152, z + .004)], n, 24))
+    for i in range(9): q.append(tube(name + f".k{i}", [(.0165, -.004, -.19 - .036 * i), (.0165, -.004, -.21 - .036 * i)], .0030, n, 8))
+    return group(name, q)
+
 # ------------------------------------------------------------------ smoking
 def cigarette(name, L=.083, lip=True, burn=0.):
     """Along +Y: filter at the origin, ember at +L."""

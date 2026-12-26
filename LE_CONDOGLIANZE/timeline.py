@@ -51,6 +51,23 @@ EXTRA = [
  s("E7",  34.75,  37.75, "3d", "Il dettaglio: una mano, un anello"),
  s("E8",  32.25,  37.75, "3d", "La fotografia tagliata: la mano"),
  s("E9",  94.00,  99.00, "3d", "La fotografia intera: di chi e' la mano"),
+ # the third cut (recut3.py): the bait hurts the right person, and the widow gives up her place
+ s("F7",  34.75,  37.75, "3d", "Il taglio, e una mano sulla spalla"),
+ s("F8",  32.25,  37.75, "3d", "La fotografia tagliata"),
+ s("F9",  94.00,  99.00, "3d", "La fotografia intera"),
+ s("N1",  48.00,  56.50, "3d", "Il corteo con la banda"),
+ s("N2",  57.50,  60.50, "3d", "La grancassa si ferma a mezz'aria"),
+ s("N3",  53.50,  59.50, "3d", "La corsa, vista da Dio"),
+ s("N4", 225.00, 233.00, "3d", "Due visi, e in mezzo la ragazza"),
+ s("N5", 235.00, 242.50, "3d", "Cinquantamila lire"),
+ s("N6", 245.00, 249.00, "3d", "Alberto ride, poi no"),
+ s("N7", 250.00, 255.50, "3d", "Due profili contro la pietra"),
+ s("N8", 260.00, 266.00, "3d", "Il posto della vedova"),
+ s("N9", 270.00, 274.00, "3d", "La fila, per abitudine"),
+ s("N10", 275.00, 279.50, "3d", "Le mani"),
+ s("N11", 285.00, 290.00, "3d", "L'ultima della fila"),
+ s("N12", 295.00, 303.00, "3d", "Quello e' il vedovo"),
+ s("N13", 72.80,  74.50, "3d", "La mazza cade"),
 ]
 BY_ID = {x.id: x for x in SHOTS + EXTRA}
 assert SHOTS[0].start == 0 and SHOTS[-1].end == TOTAL_FRAMES
