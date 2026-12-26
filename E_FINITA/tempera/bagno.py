@@ -74,10 +74,13 @@ def spalle(T, s, tex, who="A"):
 def teo(T, k, o, s, mirror=True):
     profile(T, k, o, mirror, dict(s, young=True, curls=curls, brows=CURLS), "A", lambda T, s, x: spalle(T, s, x, "A")); T.place(k, o, mirror, side_warp(s)); stubble(T, s); old = T.warp; T.warp = lambda p: old(p + [-118, 10]); ear(T, s, Tex(T, 20)); T.warp = old
 def nina(T, k, o, s, mirror=False):
-    s = dict(s, hair=AUBURN); T.place(k, o, mirror, side_warp(s)); pen = lambda a, b, w=1.: (T.line([a, b], 27 * w, hexc("7a4d10"), 1., (0, 0), 6, raw=True), T.line([a, b], 21 * w, hexc("e0a92e"), 1., (0, 0), 6, raw=True), T.line([(a[0] - 3, a[1] - 5), (b[0] - 3, b[1] - 5)], 5 * w, hexc("ffe9a0"), .8, (0, 0), 6, raw=True))
+    s = dict(s, hair=AUBURN, smile=max(.35, s["smile"])); T.place(k, o, mirror, side_warp(s)); pen = lambda a, b, w=1.: (T.line([a, b], 27 * w, hexc("7a4d10"), 1., (0, 0), 6, raw=True), T.line([a, b], 21 * w, hexc("e0a92e"), 1., (0, 0), 6, raw=True), T.line([(a[0] - 3, a[1] - 5), (b[0] - 3, b[1] - 5)], 5 * w, hexc("ffe9a0"), .8, (0, 0), 6, raw=True))
     pen((1010, 90), (1330, 610)); T.line([(1330, 610), (1346, 636)], 21, hexc("c7543c"), 1., (0, 0), 4, raw=True); profile(T, k, o, mirror, s, "B", lambda T, s, x: spalle(T, s, x, "B")); T.place(k, o, mirror, side_warp(s)); w = 6 * math.sin(s["t"] * 1.7)
     pen((968, 22), (1040, 139)); T.line([(968, 22), (950, -7)], 15, hexc("e6c48f"), 1., (0, .6), 4, raw=True); T.line([(954, 0), (948, -10)], 7, DARK, 1., (0, 0), 4, raw=True)
-    for i, (x, l) in enumerate(((955, 330), (990, 390), (1020, 300), (930, 250), (760, 250))): y = 560 if i < 4 else 330; T.line([(x, y), (x + 14 + w * .3, y + l * .4), (x - 10 + w, y + l * .75), (x + 6 + w, y + l)], 6, ramp(np.array(.55 - .1 * (i % 2)), AUBURN), .9, (.05, .5))       # what the pencil does not hold
+    for i, (x, l) in enumerate(((955, 330), (990, 390), (1020, 300), (930, 250))): y = 560 if i < 4 else 330; T.line([(x, y), (x + 14 + w * .3, y + l * .4), (x - 10 + w, y + l * .75), (x + 6 + w, y + l)], 6, ramp(np.array(.55 - .1 * (i % 2)), AUBURN), .9, (.05, .5))       # what the pencil does not hold
+    r = np.random.default_rng(9)
+    for i in range(34):                                                             # a soft lock in front of the ear
+        u = i / 33 - .5; e = r.uniform(.72, 1.); q = spline([(668 + 60 * u, 196 + 30 * u), (748 + 46 * u, 330), (716 + 44 * u + w * .4, 470), (752 + 34 * u + w, 610), (722 + 10 * u + w * 1.4, 720)], 40)[:int(40 * e)]; T.line(q, r.uniform(2.6, 5), ramp(np.array(np.clip(.34 + .34 * math.cos(u * 5) * math.sin(i * 1.7) ** 2 + r.normal(0, .06), 0, 1)), AUBURN), .85, (.05, .5), raw=True)
 def tiles(T, seed=2, s_=74., gap=4., y1=900):
     r = np.random.default_rng(seed); T.im[:] = hexc("1c2b27"); flat(T)
     for j in range(int(y1 / s_) + 1):

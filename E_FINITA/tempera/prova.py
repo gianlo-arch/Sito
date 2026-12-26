@@ -141,7 +141,7 @@ if __name__ == "__main__":
         with mp.get_context("fork").Pool(4) as p: I = p.map(still, J, 1)
         cv2.imwrite(sys.argv[2], np.vstack(I), [1, 90])
     if c == "volti":
-        T = Tela(1.); VUOTO(T, float(sys.argv[3])); I = (np.clip(varnish(T, 1.)[..., ::-1], 0, 1) * 255).astype(np.uint8); cv2.imwrite(sys.argv[2], np.hstack([I[0:800, 60:700], I[0:800, 1370:2010]]), [1, 92])
+        cv2.imwrite(sys.argv[2], np.hstack([still(("NINA", float(q), 1.))[60:858, 1180:1980] for q in sys.argv[3:]]), [1, 92])
     if c == "frames":
         REEL.mkdir(parents=True, exist_ok=True)
         for n0, (s, n, f0) in AT.items():
