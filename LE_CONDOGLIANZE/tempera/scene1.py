@@ -65,7 +65,13 @@ def S04(T, t, f):
     """The whole cemetery, and the price."""
     sky(T, t, 640, 14); portico(T, 0, W, 372, 432, 676, 154, 48, -30, .36, 12); blocks(T, 1370, 440, 1780, 676, 47, 150, .84, 3); ground(T, 676, .74, 7)
     flat(T); stuff(T, [(610, 160), (694, 160), (694, 676), (610, 676)], OCHRE, .80, [], spline_=False); stuff(T, [(600, 150), (704, 150), (704, 170), (600, 170)], STONE, .8, [], spline_=False); T.im *= (1 - .3 * poly(T, [(694, 372), (740, 432), (740, 676), (694, 676)], 2.))[..., None]; stuff(T, [(1886, 470), (2100, 440), (2100, 690), (1886, 690)], OCHRE, .78, [], spline_=False); cypress(T, 824, 690, 330, t); alfa(T, 1400, 706, .40, t); smoke(T, 1386, 662, t, 170, .8, 4, 2, .5); r = np.random.default_rng(2)
-    for i in range(5): x, y = 1180 + 70 * i + 22 * t + 30 * math.sin(i * 2), 150 + 26 * math.sin(i * 1.9) - 5 * t; w = 11 * math.sin(t * 9 + i * 1.3); T.place(1.); T.line([(x - 13, y - w * .5), (x - 5, y - 3), (x, y), (x + 5, y - 3), (x + 13, y - w * .5)], 3.4, DARK, .8, (.3, .3), 12)       # swallows, late for Africa
+    for i in range(11):
+        g_ = i * .37 + .22 * math.sin(i * 7.); x, y = 900 + 62 * i + 95 * t + 34 * math.sin(i * 2.3 + t * .8), 190 + 58 * math.sin(i * 1.9) - 22 * t + 12 * math.sin(t * 2.1 + i); fl = 15 * math.sin(t * 13 + g_ * 9) * (1 if math.sin(t * 1.7 + i * 2.1) > -.35 else .25); T.place(1.); T.line([(x - 21, y - fl * .6), (x - 8, y - 5 - fl * .3), (x, y), (x + 8, y - 5 - fl * .3), (x + 21, y - fl * .6)], 4.6, DARK, .85, (.35, .35), 12)       # swallows, late for Africa
+    wx = 205 + 118 * t; wy = 742; figure(T, wx, wy, 150, "m1", "s", S(t, b=.1), walk=t * 1.15, hands="down"); cy = wy - 78 + 2.2 * abs(math.sin(t * 1.15 * 2 * math.pi)); T.place(1.); r = np.random.default_rng(4)
+    for a_ in np.linspace(0, 2 * math.pi, 26, endpoint=False):
+        q = (wx + 34 + 41 * math.cos(a_) * .72, cy + 41 * math.sin(a_)); T.line([q, (q[0] + 13 * math.cos(a_ + .6), q[1] + 13 * math.sin(a_ + .6))], 6, hexc("24391f"), .95, (.1, .6), 8)
+    for a_ in np.linspace(0, 2 * math.pi, 15, endpoint=False):
+        q = (wx + 34 + 40 * math.cos(a_) * .72 + r.normal() * 1.5, cy + 40 * math.sin(a_) + r.normal() * 1.5); c_ = hexc("c23a26") if r.random() < .55 else hexc("e6dcc0"); T.line([(q[0] - 5, q[1]), (q[0] + 5, q[1] + .5)], 11, c_, 1., (0, 0), 6); T.line([(q[0] - 3, q[1] + 3), (q[0] + 4, q[1] + 3)], 2.4, c_ * .55, .7, (.3, .3), 6)       # a wreath bigger than its bearer
 def bagdark(T, t): T.im[:] = hexc("150b08"); flat(T); seat(T, [(500, -80), (980, -60), (1040, 380), (900, 940), (420, 940)], base=.34); seat(T, [(-80, 300), (460, 200), (560, 940), (-80, 940)], base=.30)
 @shot("S05")
 def S05(T, t, f):
