@@ -9,7 +9,7 @@ The film was re-edited with a new second half (`recut3.py`, `staging3.py`, `scre
 - **Score** (`score3.py`, `orchestra.py`): one theme and its variations, played by a sampler on recorded instruments (see credits). It replaces the FluidSynth score in this cut.
 - **Voices** (`voices3.py`): the added lines and Alberto's laugh were performed in a third session.
 
-The first cut is still in `final/`; sections below describe the common method.
+`final/` holds this cut; the first one is in the repository history. The sections below describe the common method.
 
 ## What it is
 A 120-second Italian black comedy, September 1974. 24 fps, 2880 frames, 2.39:1, 48 kHz stereo, Italian dialogue.
@@ -24,7 +24,7 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 | Painting, print, grain, subtitles timing | NumPy, SciPy, Numba, OpenCV, Pillow |
 | Voices | Seed Audio 1.5 (through Higgsfield), imported by `voices.py`; Piper + WORLD, run locally, for the guide track and the mouth timing |
 | Dialogue check | sherpa-onnx speech recognition, run locally |
-| Score | own composition, written as code; FluidSynth with FluidR3 GM, plus synthesis in NumPy |
+| Score | own composition, written as code; a sampler in NumPy playing recorded instruments (VSCO 2 CE, VCSL), in the third cut |
 | Foley, air, rooms | synthesised in NumPy/SciPy |
 | Edit, encode, validation | FFmpeg / ffprobe |
 | Title type | GFS Didot, Old Standard |
@@ -34,7 +34,7 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 2. **Drawing.** Each exposure is repainted with several thousand strokes, from large to small, that follow the forms (`painting.py`). Flesh is fused like enamel, architecture stays dry and textured. References: Casorati, Donghi, de Chirico.
 3. **Movement.** People move *on twos*: one pose every two frames, with holds. Lidia's run and her faint are on ones, with a real 180° shutter. No optical interpolation anywhere.
 4. **Print.** Grain, gate weave, slight softness and edge aberration run at 24 (`editing.py`).
-5. **Sound.** Rooms and perspective change with the camera; the score stops dead on "Vittorio!" and comes back only on the final black.
+5. **Sound.** Rooms and perspective change with the camera; the score stops dead on "Vittorio!"; the wall is played almost dry; the band is heard far away under the last scene, stops for the last line and comes back on the black.
 
 ## Settings
 - Exposure 44 % of 4096 × 1716 (57 % for wide and close shots), 4 samples per pixel × shot factor, denoised, then painted at 2048 × 858.
@@ -42,14 +42,13 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 - Resumable: every finished exposure is a file; `main.py render` only does what is missing.
 
 ## Posters and editable scenes
-- Three posters in `previews/locandina_*.png` (2100 × 3000): the death notice that is also an invoice, the widow's sunglasses, the cut photograph. `final/LE_CONDOGLIANZE_POSTER.png` is the first one until another is chosen (`python poster.py choose NAME`).
+- Four posters in `previews/locandina_*.png` (2100 × 3000): the cortege from the ground, whose title takes every head but one; the death notice that is also an invoice; the widow's sunglasses; the cut photograph. `final/LE_CONDOGLIANZE_POSTER.png` is the first one until another is chosen (`python poster.py choose NAME`).
 - `main.py blend SHOT…` writes Blender scenes with every texture packed (reduced to 2048 pixels). They hold sets, actors, clothes, light and camera, animated only around the exported frame; the full animation is computed by the code. S03, S12A and S19B were exported; at 111–275 MB each they are not in the repository.
 
 ## Known limitations
 - The drawings are exposed below delivery size and brought to 2048 × 858 by the painting, not by an upscaler.
 - The voices are synthetic. They were checked with speech recognition and level meters; nobody involved in the build could listen to them, so they deserve a human ear.
 - Pacing was reviewed on still frames, strips and measurements, not by watching playback.
-- In S18, while the photograph is turned over, the glove is a flat black silhouette for about half a second.
 - Faces are stylised on purpose; lip movement follows phoneme timing, not a captured performance.
 - The car is inspired by a period Italian saloon and carries no maker's badge. Cemetery and people are invented.
 

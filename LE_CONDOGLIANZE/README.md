@@ -12,6 +12,16 @@ python main.py                      # tutto; si può interrompere e riprendere i
 python main.py render S20 S22       # solo alcune inquadrature
 python main.py print S20 && python main.py join
 ```
+
+Il film di `final/` è il **terzo montaggio**: riusa le inquadrature riuscite del primo e ne aggiunge altre diciassette.
+```bash
+python voices3.py                                    # voci e risata della terza sessione
+python recut3.py sound                               # musica, rumori, missaggio
+python main.py render N14 N6 && python recut3.py master     # disegni e stampa delle inquadrature che servono
+python deliver.py all && python quality_control.py          # master, MP4, copia da vedere, sottotitoli, controlli
+```
+La colonna sonora chiede gli strumenti registrati VSCO 2 CE e VCSL (CC0): il percorso sta in `orchestra.py`.
+
 Servono anche i dati CC0 di MakeHuman / MPFB2 (corpi) e le voci Piper italiane: i percorsi stanno in `config.py` e `characters.py`.
 Variabili: `LC_JOBS` processi, `LC_MEM` memoria in GB, `LC_PCT` dimensione dell'esposizione, `LC_SPP` campioni.
 
@@ -24,6 +34,7 @@ Variabili: `LC_JOBS` processi, `LC_MEM` memoria in GB, `LC_PCT` dimensione dell'
 | Recitazione | `body_animation.py`, `facial_animation.py`, `physics.py`, `staging.py` (una funzione per inquadratura) |
 | Fotografia | `cinematography.py`, `lighting.py`, `rendering.py` |
 | Pittura e stampa | `painting.py`, `compositing.py`, `editing.py` |
+| Terzo montaggio | `recut3.py`, `staging3.py`, `score3.py`, `orchestra.py`, `voices3.py`, `deliver.py` |
 | Suono | `dialogue.py`, `sound_design.py`, `soundtrack.py`, `mixing.py` |
 | Controllo | `quality_control.py`, `character_sheets.py`, `poster.py`, `photoset.py` |
 
