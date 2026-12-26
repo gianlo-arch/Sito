@@ -127,7 +127,7 @@ La domenica sera.
 **Inquadratura 7.** Teo, incollato al bordo destro: guarda fuori dal quadro. Alle sue spalle, tutto lo schermo è specchio appannato. Si legge una lettera: **È**.
 
 **TEO**
-È un idraulico scrupoloso.
+È scrupoloso.
 
 **Inquadratura 8.** Nina, incollata al bordo sinistro. Si danno le spalle.
 
@@ -212,7 +212,7 @@ Hai mosso la bocca.
 Respiravo.
 
 **NINA**
-In tre sillabe?
+Tre sillabe?
 
 **TEO**
 Ho detto: «Che freddo».
@@ -235,7 +235,7 @@ Niente.
 **Inquadratura 13.** La mano di Teo regge il telefono, ferma, come si tiene una fotografia. Il pollice bagnato scivola sullo schermo.
 
 **TEO**
-Guarda, ti faccio vedere i messaggi di Andrea.
+Guarda, leggi i messaggi.
 
 Parte una chiamata.
 
@@ -264,7 +264,7 @@ Sono io?
 È una cosa di marzo.
 
 **TEO**
-E a marzo cos'è successo?
+E cos'è successo?
 
 **NINA**
 Ci siamo lasciati.
