@@ -3,7 +3,7 @@ import json, bisect, time
 from quadri import *
 from quadri import _FOG
 N_, T_, A_ = "NINA", "TEO", "VOCE"; VOCI = Path(__file__).resolve().parents[1] / "voci"; OUT = Path(__file__).resolve().parents[1] / "frames" / "corto"
-W0, N1, T1 = (1., 1024, 429), (1.72, 1442, 342), (1.72, 606, 342); N2, T2 = (2.75, 1590, 400), (2.75, 458, 400); AS = (2.0, 1024, 330); SP = (1.9, 562, 296)
+W0, N1, T1 = (1., 1024, 429), (1.72, 1442, 342), (1.72, 606, 342); N2, T2 = (2.75, 1590, 400), (2.75, 458, 400); AS = (2.0, 1024, 330); SP = (1.9, 562, 296); BA, BB = (5.6, OA[0] - KF * 178 + 6, OA[1] + KF * 672), (5.6, OB[0] + KF * 178 - 6, OB[1] + KF * 672); EA, EB = (5.0, OA[0] - KF * 235, OA[1] + KF * 395), (5.0, OB[0] + KF * 235, OB[1] + KF * 395)
 SHOTS = []
 def s(kind, *lines, lead=.35, tail=.35, dur=None, **k): SHOTS.append(dict(kind=kind, lines=[dict(who=l[0], it=l[1], gap=l[2] if len(l) > 2 else .28) for l in lines], lead=lead, tail=tail, fix=dur, **k))
 def B(cam, *lines, **k): s("BAGNO", *lines, cam=cam, **k)
@@ -32,13 +32,13 @@ B(N2, (N_, "Ah. Sono tre."), lead=2.0, cap=1, conta=1); B(W0, (T_, "Perché, cos
 s("MANOTEL", (T_, "Guarda, leggi i messaggi."), lead=.7, tail=1.6)
 s("DUETEL", (T_, "C'è uno che si chiama «Non rispondere»."), (N_, "Riattacca.", .4), (T_, "Chi è?", .4), (N_, "Teo. Riattacca.", .5), lead=.9, tail=2.0)
 B(W0, (T_, "Sono io?"), (N_, "È una cosa di marzo.", .7), (T_, "E cos'è successo?", .5), lead=1.5, low=.42, segno=3, cap=.6)
-B(N1, (N_, "Ci siamo lasciati."), lead=.6, cap=.6, b=dict(sad=.5, gy=5)); B(T1, (T_, "Chi?"), segno=3); B(N1, (N_, "Noi."), cap=.6, b=dict(sad=.5)); B(T1, (T_, "E io c'ero?"), segno=3); B(N1, (N_, "Ti ho scritto: «È finita»."), cap=.6, b=dict(sad=.6))
+B(N1, (N_, "Ci siamo lasciati."), lead=.6, cap=.6, b=dict(sad=.5, gy=5)); B(EA, (T_, "Chi?"), segno=3, a=dict(gx=0)); B(EB, (N_, "Noi."), cap=.6, b=dict(sad=.6, gx=0)); B(T1, (T_, "E io c'ero?"), segno=3); B(N1, (N_, "Ti ho scritto: «È finita»."), cap=.6, b=dict(sad=.6))
 s("OBLO", (T_, "Era la lavatrice."), lead=1.9, tail=1.0); B(N1, (N_, "Come, la lavatrice?"), cap=.6, b=dict(brow=.9))
 B(T1, (T_, "Era partita. Mi scrivi: «È finita». Ti ho risposto: «Ci penso io»."), segno=3); B(N2, (N_, "Ho pianto tre giorni, per quel «Ci penso io»."), cap=.6, b=dict(sad=.6)); B(T2, (T_, "E io ho steso."), lead=.7, tail=1.1, segno=3)
 s("MONTI", (N_, "Sono tornata a prendere le mie cose, ed erano tutte stese. I calzini a coppie."), (T_, "Erano bagnati.", .6), (N_, "Ho pensato: quest'uomo mi sta chiedendo di restare.", .7), (T_, "No, io stavo solo…", .5), (T_, "Sì.", 1.7), (N_, "Sì cosa?", .5), (T_, "Adesso che me lo spieghi, sì.", .6), lead=1.4, tail=1.2)
 # 6 --------------------------------------------------------------- the dictionary
 B(W0, (N_, "Quindi, quando tu dici «ci penso io»…"), (T_, "Vuol dire «ti amo».", .6), lead=.8, tail=.5, low=.52, segno=5)
-B(N1, (N_, "E quando dici «come vuoi»?")); B(T1, (T_, "Vuol dire no."), segno=5); B(N1, (N_, "E quando dici no?")); B(T1, (T_, "No non lo dico mai. Dico «come vuoi»."), (T_, "E tu, quando dici «niente»?", 1.1), segno=5, tail=.3)
+B(BB, (N_, "E quando dici «come vuoi»?")); B(BA, (T_, "Vuol dire no."), segno=5); B(BB, (N_, "E quando dici no?")); B(BA, (T_, "No non lo dico mai. Dico «come vuoi»."), (T_, "E tu, quando dici «niente»?", 1.1), segno=5, tail=.3)
 B(N2, (N_, "Niente vuol dire tutto."), lead=.6, tail=.5); B(T1, (T_, "Allora non ho mai capito niente."), segno=5, a=dict(gy=[(0, 0), (.8, 8)])); B(N1, (N_, "Quale niente?"), b=dict(brow=.8), tail=.6)
 B(W0, (N_, "E se una volta vuoi dirmi proprio «ti amo»?"), (T_, "Aspetto che vai sott'acqua.", .7), lead=.6, tail=.8, low=.60, segno=5)
 B(N2, dur=3.2, b=dict(b=[(0, .12), (1.3, .12), (1.6, .02)], brow=[(0, 0), (1.2, 0), (1.8, 1.)], gx=[(0, 0), (.4, 14), (1.2, 14), (1.5, 0)], smile=[(0, 0), (2., 0), (2.8, .9)], cry=[(0, 0), (2.2, 0), (2.3, .3)]), conta=1)
@@ -49,7 +49,7 @@ B(T1, dur=2.7, segno=5, palla=.95, low=.66, a=dict(b=[(0, .1), (1.3, .1), (1.34,
 s("GUERRA", dur=12.0); B(W0, (T_, "Ha smesso di piovere, di sotto?"), (N_, "Secondo me ha ringraziato.", .5), lead=3.0, tail=1.0, dopo=1, neve=1, segno=8)
 # 8 --------------------------------------------------------------- the mirror
 B(N1, (N_, "Teo. Cosa c'è scritto dietro di te?"), lead=1.0, dopo=1, b=dict(smile=[(0, .8), (.6, 0)], gx=[(0, 0), (.4, 0), (.6, -5)], gy=[(0, 0), (.4, 0), (.6, -14)], brow=[(0, 0), (.6, .5)])); B(SP, (T_, "Ah. Sì. L'ho scritto stamattina."), lead=1.3, segno=8, dopo=1)
-B(N1, (N_, "Stamattina."), dopo=1, b=dict(sad=.6)); B(SP, (T_, "Non sapevo come dirtelo."), segno=8, dopo=1, a=dict(gy=9)); B(N1, (N_, "Potevi mandarmi un messaggio."), dopo=1, b=dict(sad=.6)); B(SP, (T_, "I messaggi li capiamo a modo nostro."), segno=8, dopo=1); B(N2, (N_, "E da quando lo sai?"), lead=.6, dopo=1, b=dict(sad=.8))
+B(EB, (N_, "Stamattina."), dopo=1, b=dict(sad=.7, gx=0)); B(SP, (T_, "Non sapevo come dirtelo."), segno=8, dopo=1, a=dict(gy=9)); B(N1, (N_, "Potevi mandarmi un messaggio."), dopo=1, b=dict(sad=.6)); B(SP, (T_, "I messaggi li capiamo a modo nostro."), segno=8, dopo=1); B(N2, (N_, "E da quando lo sai?"), lead=.6, dopo=1, b=dict(sad=.8))
 B(SP, (T_, "Da ieri. Ma ce n'era ancora un dito. Me l'hai tirato in testa."), tail=2.6, segno=8, dopo=1, giu="A"); s("IRIDE", dur=2.6)
 B(N1, (N_, "Compralo."), lead=.9, tail=.6, dopo=1, b=dict(smile=[(0, 0), (.6, 0), (1.2, .5)])); B(SP, (T_, "Ci penso io."), lead=1.2, tail=.6, segno=8, dopo=1, su="A", vasca=1); B(N2, dur=2.4, dopo=1, b=dict(smile=[(0, .2), (.8, .3), (1.6, 1.)], brow=[(0, 0), (.9, .9)]))
 # 9 --------------------------------------------------------------- the water
