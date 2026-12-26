@@ -25,7 +25,7 @@ class Band:
 @lru_cache(maxsize=None)
 def I(n): return Instrument(n)
 PAN = {"violins": -.35, "violins_pizz": -.35, "violins_trem": -.35, "violins_spic": -.35, "violas": .15, "violas_pizz": .2, "celli": .38, "celli_pizz": .38, "violin": -.10, "bass": .05, "bass_arco": .3, "tuba": .22, "tuba_sus": .22, "trombone": .34, "trombone_stac": .34, "horn": -.22, "horn_stac": -.2, "trumpet": .12, "trumpet_stac": .12, "trumpet_mute": .30, "clarinet": -.18, "clarinet_stac": -.18, "bassoon": .28, "bassoon_stac": .28, "flute": -.08, "piccolo": -.25, "harpsichord": -.42, "organ": .1}
-GAIN = {"violins": 1.0, "violas": .8, "celli": .95, "violin": 1.15, "bass": 1.25, "tuba": 1.15, "tuba_sus": 1.1, "trombone": .75, "trombone_stac": .8, "horn": .8, "horn_stac": .75, "trumpet": .85, "trumpet_stac": .85, "trumpet_mute": .55, "clarinet": .9, "clarinet_stac": .85, "bassoon": .85, "bassoon_stac": .9, "harpsichord": .62, "piccolo": .42, "flute": .7, "violins_pizz": .85, "violas_pizz": .7, "celli_pizz": .95, "organ": .5, "violins_trem": .7}
+GAIN = {"violins": 1.0, "violas": .8, "celli": .95, "violin": 1.6, "bass": 1.25, "tuba": 1.15, "tuba_sus": 1.1, "trombone": .75, "trombone_stac": .8, "horn": .8, "horn_stac": .75, "trumpet": .85, "trumpet_stac": .85, "trumpet_mute": .55, "clarinet": .9, "clarinet_stac": .85, "bassoon": .85, "bassoon_stac": .9, "harpsichord": .62, "piccolo": .42, "flute": .7, "violins_pizz": .85, "violas_pizz": .7, "celli_pizz": .95, "organ": .5, "violins_trem": .7}
 
 def oompah(B, room, t0, q, bars, chords, basses, v=.6, det=True, melody=True, drums=True):
     """Tuba on one and three, everybody else on two and four, one of them a little late."""
@@ -99,10 +99,10 @@ def compose(M, seconds=120.):
     # 8. The embrace: F major, horns, everybody. The band puts its instruments back to its mouth.
     c, e = M["cry"], M["place"]; q8 = (M["job"] - .25 - e) / 15.2
     B.chord("hall", "violas", c, e - c + .1, (62, 65), .26); B.add("hall", "celli", c + .2, e - c - .1, 46, .32); B.chord("hall", "violins", c + 1.0, e - c - .9, (70,), .22); B.add("hall", "bass_arco", c + .2, e - c - .1, 34, .28)
-    B.tune("hall", "violins", e, q8, TENDER, .62, 0, 1.03, swell=.22); B.tune("hall", "violins", e + 4 * q8, q8, TENDER, .50, 12, 1.03, a=4, swell=.2); B.tune("hall", "celli", e, q8, TENDER, .5, -12, 1.03); B.tune("hall", "clarinet", e + 4 * q8, q8, TENDER, .5, 0, 1., a=4); B.tune("hall", "flute", e + 8 * q8, q8, TENDER, .45, 12, 1., a=8)
+    B.tune("hall", "violins", e, q8, TENDER, .80, 0, 1.03, swell=.15); B.tune("hall", "violin", e, q8, TENDER, .55, 0, 1.03, swell=.15); B.tune("hall", "violins", e + 4 * q8, q8, TENDER, .50, 12, 1.03, a=4, swell=.2); B.tune("hall", "celli", e, q8, TENDER, .5, -12, 1.03); B.tune("hall", "clarinet", e + 4 * q8, q8, TENDER, .5, 0, 1., a=4); B.tune("hall", "flute", e + 8 * q8, q8, TENDER, .45, 12, 1., a=8)
     B.tune("hall", "horn", e, q8, [(1, 3, 57), (4, 2, 58), (6, 2, 57), (8, 2, 55), (10, 2, 55), (12, 4, 57)], .5, 0, 1.)
     for u, d, b, cc in ((0, 4, 41, F_), (4, 2, 43, GM), (6, 2, 42, (60, 62, 66)), (8, 2, 43, (58, 62, 64)), (10, 2, 45, A7), (12, 3.2, 38, (62, 66, 69))):
-        B.add("hall", "celli", e + u * q8, d * q8 * 1.03, b, .5); B.add("hall", "bass", e + u * q8, 1.4, b, .55); B.chord("hall", "violas", e + u * q8, d * q8 * 1.03, cc[:3], .42)
+        B.add("hall", "celli", e + u * q8, d * q8 * 1.03, b, .5); B.add("hall", "bass", e + u * q8, 1.4, b, .55); B.chord("hall", "violas", e + u * q8, d * q8 * 1.03, cc[:3], .30)
         for j in range(int(d * 2)):
             cc_ = (cc[0], cc[1], cc[2], cc[1]); B.add("hall", "harpsichord", e + (u + j / 2) * q8, .5 * q8, cc_[j % 4] + 12, .32)
         if u >= 4: B.add("hall", "tuba_sus", e + u * q8, min(d, 2) * q8 * .8, b - 12 if b > 42 else b, .45); B.hit("hall", e + u * q8, "bd", .34 + .02 * u, 1.3)
