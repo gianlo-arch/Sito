@@ -372,13 +372,13 @@ def marcher(A, key, seed, gaze=None, hands="clasp", phase=None):
         else: P.arm = dict(L=(87, -a, 14), R=(87, a, 14))
         g = gaze(t) if gaze else P.pos + np.array([-6, .3 * drift(t, seed, .1), 1.0]); return aim(r, P, lambda t: g, t, .85, seed=seed)
     return f
-def cortege(st, keys, sub=1, lod=0, dens=1., gaze=None, coffin=True):
+def cortege(st, keys, sub=1, lod=0, dens=1., gaze=None, coffin=True, phase=None):
     if QUICK: keys = [k for k in keys if k in QUICK.split(",")]
     surfaces.LOD, gr.DENSITY = lod, dens; out = {}
     for i, k in enumerate(keys):
         A = make(k, sub); hands = {"M1": "L", "M3": "L", "M2": "R", "M4": "R", "ALBERTO": "free", "PRETE": "clasp", "M5": "free", "M6": "free"}.get(k, "clasp")
         if k == "OCCHIALI" or k == "BIANCA": g = cast.black_glasses(k + ".gl"); cast.wear_glasses(A.h, g)
-        A.play(marcher(A, k, 10 + i, (lambda t, k=k: gaze(k, t)) if gaze else None, hands), speech=False, blink=tuple(np.random.default_rng(i).uniform(st.t0, st.t1, 2))); A.bake(st.fr); out[k] = A
+        A.play(marcher(A, k, 10 + i, (lambda t, k=k: gaze(k, t)) if gaze else None, hands, phase), speech=False, blink=tuple(np.random.default_rng(i).uniform(st.t0, st.t1, 2))); A.bake(st.fr); out[k] = A
     surfaces.LOD, gr.DENSITY = 0, 1.
     if coffin:
         c, b = props.coffin("bara"), props.bier("carro")

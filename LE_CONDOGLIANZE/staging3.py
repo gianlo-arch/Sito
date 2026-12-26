@@ -75,6 +75,29 @@ def n1(st):
     exterior(trees=environment.TREES[:1] + environment.TREES[5:6] + environment.TREES[10:], east=False); band(st, dens=.2); cortege(st, list(k for k in PLACE if k not in BAND), lod=1, dens=.16)
     st.cam = create_architectural_composition("CAM", (-2.9, -24.5, 1.30), 0., 72, .105, 9, 0., 30.); st.static = True; st.spp = .9
 
+def nameplate(st, name="VITTORIO"):
+    """It says so on the outside: a quiet end board, and a brass plate with four small screws."""
+    D = bpy.data.objects; w = mt.simple("LC.endboard", "4a2413", .42)
+    for o in [o for o in D if o.name.startswith("bara.e")]: o.data.materials.clear(); o.data.materials.append(w)
+    br = mt.metal("LC.brassplate", "b08a45", .34); ink = mt.simple("LC.platetext", "1b120a", .7); o = []
+    y = 1.01 * 1.0 + .012; Z = .165; q = np.linspace(0, 2 * np.pi, 48, endpoint=False); P = np.stack([.142 * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** .35, np.full(48, y), Z + .034 * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** .35], 1); B = P + [0, -.02, 0]
+    o.append(Surf(np.concatenate([P, B]), [list(range(48))] + [[i, i + 48, (i + 1) % 48 + 48, (i + 1) % 48] for i in range(48)]).build("bara.plate", None, br, 0))
+    t = bpy.data.curves.new("bara.name", "FONT"); t.body = name; t.size = .052; t.align_x = "CENTER"; t.align_y = "CENTER"; t.extrude = .0008; t.materials.append(ink)
+    t.font = bpy.data.fonts.load("/usr/share/fonts/opentype/didot/GFSDidotBold.otf", check_existing=True)
+    q = D.new("bara.name", t); bpy.context.scene.collection.objects.link(q); q.location = (0, y + .0022, Z); q.rotation_euler = (math.radians(90), 0, math.radians(180)); o.append(q)
+    for b in o: ph.key_object(b, st.fr, lambda t: ((bx(t), PY, .622), (0, 0, math.radians(90)))) if b.type == "MESH" else ph.key_object(b, st.fr, lambda t: ((bx(t) - y - .0022, PY, .622 + Z), (math.radians(90), 0, math.radians(-90))))
+
+@shot("N14")
+def n14(st):
+    """The cortege as the ground sees it. Nobody has a face at a funeral, only shoes: all black, all in time. One pair is brown, and is not. The pall shuts on them like a door: they are the last thing left."""
+    keep = dict(PLACE); y = PY; END = 56.21; xc = bx(END) - 1.06 - .80; o = lambda tp: xc - bx(48.375 + tp)                 # who reaches the lens after so many seconds
+    PLACE.update(TROMBONE=(o(.92), .275), CLARINETTO=(o(1.25), -.31), TAMBURO=(o(2.45), -.36), TUBA=(o(3.15), .39), PRETE=(o(4.10), -.42), ALBERTO=(2.75, 1.72), CIGLIO=(3.0, -1.35), M1=(-.80, .72), M2=(-.80, -.72))
+    exterior(trees=environment.TREES[:6], east=True); band(st, lod=0, dens=.05); keys = ["PRETE", "M1", "M2", "M3", "M4", "OCCHIALI", "ANZIANA", "CIGLIO", "CALZA"]
+    cortege(st, keys, lod=1, dens=.05, phase=0.); surfaces.LOD, gr.DENSITY = 0, .05; A = make("ALBERTO"); f = marcher(A, "ALBERTO", 77, None, "free", phase=.29)
+    A.play(f, speech=False); A.bake(st.fr); surfaces.LOD, gr.DENSITY = 0, 1.; nameplate(st); al = lambda t: bx(t) + PLACE["ALBERTO"][0] - .10; k = lambda t: ease(t, 51.95, 52.60)
+    cam = np.array([xc, y, .085]); st.cam = create_anamorphic_camera("CAM", cam, cam + [10., .0, .27], 52, 4.0, focus=lambda t: float(lerp(lerp(.85, bx(t) - 1.02 - xc, ease(t, 48.75, 49.45)), al(t) - xc, k(t)))); PLACE.clear(); PLACE.update(keep)
+    st.look = dict(exposure=-.22, contrast=1.20, sat=1.20); st.spp = 1.
+
 def runner(L):
     """Lidia crosses the square, hits the coffin and stays there."""
     r = L.rig; t0, t1 = 55.95, 58.02; S0, S1 = np.array([-5.0, -.75]), np.array([bx(58.2) + .02, PY - .80]); d = S1 - S0; dist = float(np.linalg.norm(d)); hd = heading(d); run = lambda t: dist * (1 - (1 - np.clip((t - t0) / (t1 - t0), 0, 1)) ** 1.22); G = Gaze((0, np.array([BX, PY, 1.2])), (58.1, np.array([-6., 4.6, 1.35])))
@@ -132,10 +155,15 @@ def n5(st):
     A.play(lambda t: aim(A.rig, clasp(A.rig, stand(A.rig, AW, 180., t, 7)), BW + [0, 0, 1.55], t, .8, seed=8), speech=False); A.bake(st.fr)
     e = at(bone_mat(r, body(T + 3), "head"), B.h.eyec); a_, b_ = e + np.array([.16, 1.50, .02]), e + np.array([.12, 1.30, .02]); st.cam = create_anamorphic_camera("CAM", a_, e + [.03, 0, -.040], 88, 2.4, focus=e + [0, .03, 0]); st.cam.loc = lambda t: lerp(a_, b_, ease(t, T + 2.2, T + 7.2)); wall_light(e, 34.); st.look = dict(exposure=-.70, contrast=1.24, sat=1.18); st.spp = 1.3
 
+def laughing(u, _e=[]):
+    """How hard he laughs (0..1), read from the recorded laugh: his shoulders follow his own voice."""
+    if not _e:
+        import voices3; x = voices3.laugh(); n = voices3.SR // 48; v = 20 * np.log10(np.sqrt(np.mean(x[:len(x) // n * n].reshape(-1, n) ** 2, 1)) + 1e-5); _e.append(gaussian_filter1d(np.clip((v + 38) / 28, 0, 1), 1.6))
+    return float(np.interp(u * 48, np.arange(len(_e[0])), _e[0], 0, 0))
 @shot("N6")
 def n6(st):
     """A laugh, the first in twenty-six years that he does not have to hide. It does not know where to stop."""
-    A, B = wall_pair(st); hide_wall(); r = A.rig; T = 245.; ha = lambda t: ease(t, T + .25, T + .55) * (1 - ease(t, T + 2.0, T + 2.7)); cry = lambda t: ease(t, T + 2.1, T + 3.0); shake = lambda t: math.sin((t - T) * 2 * math.pi * (4.3 - 1.2 * cry(t))); eB = BW + [0, 0, 1.58]; eB = eB + [0, 1.15, 0]; g = Gaze((0, eB), (T + .45, FARW(AW[0]) + [-.3, 0, .4]), (T + 1.25, eB), (T + 2.05, FARW(AW[0]) - [0, 0, .45]), (T + 2.65, FARW(AW[0]) - [0, 0, 1.25]))
+    A, B = wall_pair(st); hide_wall(); r = A.rig; T = 245.; ha = lambda t: ease(t, T + .25, T + .55) * (1 - ease(t, T + 2.0, T + 2.7)); cry = lambda t: ease(t, T + 2.1, T + 3.0); sob_ = lambda t: math.sin((t - T) * 2 * math.pi * 3.1); shake = lambda t: lerp(2.2 * laughing(t - T - .40) - .9, sob_(t), ease(t, T + 1.95, T + 2.3)); eB = BW + [0, 0, 1.58]; eB = eB + [0, 1.15, 0]; g = Gaze((0, eB), (T + .45, FARW(AW[0]) + [-.3, 0, .4]), (T + 1.25, eB), (T + 2.05, FARW(AW[0]) - [0, 0, .45]), (T + 2.65, FARW(AW[0]) - [0, 0, 1.25]))
     def ap(t):
         P = stand(r, AW, 180., t, 7, spine=(5 - 5 * ha(t) + 4 * cry(t) + 1.6 * shake(t) * (ha(t) + .5 * cry(t)), 0, 0)); clasp(r, P, z=.95); s_ = 5 * ha(t) + 7 * cry(t); P.shrug = (s_ + 2.5 * shake(t) * (ha(t) + .5 * cry(t)),) * 2; P.breath = .5 + .5 * shake(t) * ha(t); return aim(r, P, g, t, .85, seed=8, micro=.6)
     A.play(ap, speech=False, expr={fa.C: lambda t: 1.0 * ha(t) + .15 * cry(t), "mouth-upward-retraction": lambda t: .35 * ha(t), fa.O: lambda t: ha(t) * (.26 + .10 * shake(t)) + cry(t) * (.10 + .05 * shake(t)), "eye-*-slit": lambda t: .7 * ha(t) + .45 * cry(t), "eyebrows-*-inner-up": lambda t: .45 + .75 * cry(t), "eyebrows-*-down": lambda t: .35 * cry(t), "mouth-depression": lambda t: .85 * cry(t), fa.LL: lambda t: .25 * cry(t), "nose-compression": lambda t: .35 * ha(t) + .3 * cry(t), "eye-*-closure": lambda t: .55 * ease(t, T + 2.5, T + 3.1)}, blink=(T + .3, T + 1.2, T + 2.1), lid=.14); A.bake(st.fr)

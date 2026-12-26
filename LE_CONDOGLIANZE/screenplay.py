@@ -75,19 +75,19 @@ LINES2 = [
 
 # --- The third cut: the bait hurts the right person. A* and B* marked `same` are the lines of the first cut, spoken in a new set-up. ------------
 LINES3 = [
- dict(id="M01", who="LIDIA",   t=34.98, it="E qui chi c'era?", en="And who was here?", space="car", pace=1.02),
- dict(id="M02", who="BIANCA",  t=36.35, it="La pago per saperlo.", en="That's what I'm paying you to find out.", space="car", pace=1.04),
+ dict(id="M01", who="LIDIA",   t=34.37, it="E qui chi c'era?", en="And who was here?", space="car", pace=1.02),
+ dict(id="M02", who="BIANCA",  t=36.08, it="La pago per saperlo.", en="That's what I'm paying you to find out.", space="car", pace=1.04),
  dict(id="A11", same="A01", who="ALBERTO", t=225.70, it="Ventisei anni.", en="Twenty-six years.", space="wall", pace=1.),
  dict(id="B21", same="B11", who="BIANCA",  t=228.10, it="Io ventitré.", en="Twenty-three, for me.", space="wall", pace=1.),
  dict(id="M03", who="ALBERTO", t=230.35, it="E la ragazza?", en="And the girl?", space="wall", pace=1.12),
- dict(id="M04", who="BIANCA",  t=237.55, it="Cinquantamila lire.", en="Fifty thousand lire.", space="wall", pace=1.12),
- dict(id="M05", who="BIANCA",  t=239.75, it="Svenimento compreso.", en="Fainting included.", space="wall", pace=1.08),
+ dict(id="M04", who="BIANCA",  t=237.50, it="Cinquantamila lire.", en="Fifty thousand lire.", space="wall", pace=1.12),
+ dict(id="M05", who="BIANCA",  t=239.52, it="Svenimento compreso.", en="Fainting included.", space="wall", pace=1.08),
  dict(id="B22", same="B12", who="BIANCA",  t=250.75, it="Allora le condoglianze gliele devo fare io.", en="Then it is I who owe you condolences.", space="wall", pace=1.),
  dict(id="M06", who="ANZIANA", t=275.45, it="Condoglianze.", en="My condolences.", space="ground", pace=1.08),
  dict(id="M07", who="M1",      t=276.75, it="Condoglianze.", en="My condolences.", space="ground", pace=1.0),
  dict(id="M08", who="CIGLIO",  t=277.85, it="Condoglianze.", en="My condolences.", space="ground", pace=1.0),
  dict(id="M09", who="BIANCA",  t=286.55, it="Condoglianze.", en="My condolences.", space="ground", pace=1.12),
- dict(id="M10", who="LIDIA",   t=296.10, it="E quello, quanto prende?", en="And him? What's he charging?", space="ground", pace=1.02),
- dict(id="M11", who="BIANCA",  t=298.55, it="Niente.", en="Nothing.", space="ground", pace=1.10),
- dict(id="M12", who="BIANCA",  t=300.15, it="Quello è il vedovo.", en="That one is the widower.", space="ground", pace=1.12),
+ dict(id="M10", who="LIDIA",   t=295.95, it="E quello, quanto prende?", en="And him? What's he charging?", space="ground", pace=1.02),
+ dict(id="M11", who="BIANCA",  t=298.95, it="Niente.", en="Nothing.", space="ground", pace=1.10),
+ dict(id="M12", who="BIANCA",  t=300.42, it="Quello è il vedovo.", en="That one is the widower.", space="ground", pace=1.12),
 ]

@@ -56,6 +56,7 @@ EXTRA = [
  s("F8",  32.25,  37.75, "3d", "La fotografia tagliata"),
  s("F9",  94.00,  99.00, "3d", "La fotografia intera"),
  s("N1",  48.00,  56.50, "3d", "Il corteo con la banda"),
+ s("N14", 48.00,  56.50, "3d", "Il corteo, visto dalle scarpe"),
  s("N2",  57.50,  60.50, "3d", "La grancassa si ferma a mezz'aria"),
  s("N3",  53.50,  59.50, "3d", "La corsa, vista da Dio"),
  s("N4", 225.00, 233.00, "3d", "Due visi, e in mezzo la ragazza"),

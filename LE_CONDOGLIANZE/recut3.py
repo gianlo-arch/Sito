@@ -9,10 +9,10 @@ from config import *
 from timeline import BY_ID, SHOTS
 OUT = AUDIO / "cut3"; REEL = FRAMES / "cut3"
 CUT = [("S01", 0, 120), ("S02", 150, 114), ("S03", 264, 94), ("S04", 396, 86), ("S05", 528, 71), ("S06", 600, 66),                                          # (scene, first frame, how many)
-       ("S07", 684, 90), ("F8", 774, 36), ("F7", 836, 70), ("N1", 1161, 188), ("S09", 972, 129), ("S10", 1104, 76),
+       ("S07", 684, 90), ("F8", 774, 36), ("F7", 836, 70), ("N14", 1161, 188), ("S09", 972, 129), ("S10", 1104, 76),
        ("N3", 1292, 106), ("N2", 1398, 36), ("S12B", 1437, 63), ("S13E", 1668, 24), ("S13B", 1563, 21), ("S13C", 1590, 26), ("S13D", 1635, 27), ("S14", 1710, 54), ("N13", 1750, 36),
-       ("S15C", 1942, 54), ("S16", 2037, 73), ("S17", 2165, 58), ("F9", 2268, 55), ("S19A", 2397, 53), ("N4", 5408, 162), ("N5", 5645, 148), ("N6", 5882, 80), ("N7", 6002, 108),
-       ("N8", 6274, 98), ("N9", 6487, 70), ("N10", 6602, 82), ("N11", 6847, 84), ("N12", 7082, 166), ("S23", 2856, 0)]
+       ("S15C", 1942, 54), ("S16", 2037, 67), ("S17", 2165, 58), ("F9", 2268, 55), ("S19A", 2397, 53), ("N4", 5408, 162), ("N5", 5645, 148), ("N6", 5882, 80), ("N7", 6002, 108),
+       ("N8", 6274, 86), ("N9", 6487, 70), ("N10", 6602, 82), ("N11", 6847, 78), ("N12", 7082, 190), ("S23", 2856, 0)]
 CLIPS = []; _n = 0
 for sid, a, k in CUT: k = k or TOTAL_FRAMES - _n; CLIPS.append(dict(id=sid, src=a, n=k, at=_n)); _n += k
 assert _n == TOTAL_FRAMES and CLIPS[-1]["n"] > 48, (_n, CLIPS[-1]); BLACK = CLIPS[-1]["at"] / FPS
@@ -25,7 +25,7 @@ FREE = dict(B01=4.10, B03=rec("S04", 16.85), L03=rec("S04", 18.52), B06=rec("F7"
 def lines():
     o = [dict(l, t=round(FREE[k] if k in FREE else rec(SYNC[k], l["t"]), 3)) for k, l in _L.items() if k in FREE or k in SYNC]; miss = set(_L) - {x["id"] for x in o}; assert miss == {"A01", "B11", "B12"}, miss; return sorted(o, key=lambda l: l["t"])
 def owner(t): return next((s.id for s in SHOTS if s.start <= round(t * FPS) + 1 < s.end), "S01")
-GUEST = {"N1": (), "N3": ("S11", "S12A"), "N2": ("S12A", "S12B"), "N13": ("S14",), "F7": (), "F8": ("S08",)}                                # new angles on scenes that already had their noises
+GUEST = {"N14": (), "N3": ("S11", "S12A"), "N2": ("S12A", "S12B"), "N13": ("S14",), "F7": (), "F8": ("S08",)}                                # new angles on scenes that already had their noises
 def events():
     import sound_design as sd; import orchestra; E = []; e = lambda t, x, db, pan=0., space="car", wet=1.: E.append((t, x, db, pan, space, wet)); R = np.random.default_rng(3)
     for t, *x in sd.events():
@@ -37,18 +37,28 @@ def events():
             if a - .06 <= t < a + c["n"] / FPS: E.append((c["at"] / FPS + t - a, *x)); break
     ck, cl, le, pa, br, st = sd.click, sd.cloth, sd.leather, sd.paper, sd.breath_, sd.step; r = rec; bd = orchestra.Drums(); 
     e(r("S07", 28.55), sd.clasp(True), -10, 0, "bag"); e(r("F8", 32.4), pa(.35, .7, 12), -25); e(r("F7", 34.95), le(.4, 480), -25, .1); e(r("F7", 36.0), sd.thud(430, .06, 1.2), -21, .02)
-    for clp, lv, wait in (("N1", -31, 0), ("N3", -29, 0)):                                                                              # for once the whole town keeps time: the bass drum decides
+    for clp, lv, wait in (("N14", -25, 0), ("N3", -29, 0)):                                                                              # for once the whole town keeps time: the bass drum decides
         c = clip(clp); a, b = c["src"] / FPS, min((c["src"] + c["n"]) / FPS, 57.95); k = int(np.ceil((a - 49.75) / (1.024 / 1.5)))
         while 49.75 + k * 1.024 / 1.5 < b:
             for j in range(9): e(r(clp, 49.75 + k * 1.024 / 1.5 + R.normal(.02, .028)), st("heel" if j % 3 == 0 else "flat", R.uniform(.7, 1)), lv + R.uniform(-6, 0), R.uniform(-.6, .6), "square")
             k += 1
+    PASS = ((.92, -.35), (1.25, .35), (2.45, .4), (3.15, -.4), (4.10, .4)); S0 = 48.375; h = 1.024 / 1.5                                  # shoes at the height of the ear: each pair arrives, passes and is gone
+    for tp, pn in PASS:
+        for k in range(-3, 13):
+            t = 49.75 + k * h; d = abs(tp - (t - S0)) * .75 + .35
+            if S0 - .02 <= t < 56.2 and d < 3: e(r("N14", t + R.normal(.012, .01)), st("heel", R.uniform(.8, 1)), -13 - 17 * np.log10(d / .35), pn, "ground", .6); e(r("N14", t + .07), st("flat", .8), -19 - 17 * np.log10(d / .35), pn, "ground", .6)
+    for k in range(4, 13):
+        t = 49.75 + (k + .42) * h - 1.36
+        if 51.2 < t < 56.1: e(r("N14", t), st("heel", .95), -21 + 1.1 * (t - 51.2), -.55, "ground", .8); e(r("N14", t + .08), st("flat", .7), -26 + 1.1 * (t - 51.2), -.55, "ground", .8)     # one pair of shoes that does not hear the drum
+    e(r("N14", 52.1), cl(.9, 900), -17, .3, "ground"); e(r("N14", 54.6), cl(1.6, 520), -21, 0, "ground"); e(r("N14", 55.35), cl(.9, 380), -13, 0, "ground")
+    for i, t in enumerate(np.arange(52.2, 56.1, .47)): e(r("N14", t), ck(620 + 60 * (i % 3), .02, 300, .12), -34 + 2.2 * (t - 52.2), .05, "ground")                                          # a wheel that nobody has oiled
     e(r("N2", 58.5), le(.5, 300), -30, -.1, "square", .6); e(r("N2", 59.3), ck(1500, .004, 500, .05), -30, -.1, "square", .6)
     boom = np.zeros((int(2.6 * SR), 2), np.float32); bd.hit(boom, 0, "bd", .99, pick=4, gain=2.); boom = boom.mean(1); boom /= np.abs(boom).max(); e(r("N13", 73.60), boom, 1.5, -.05, "square", .8); e(r("N13", 73.86), boom[:int(.5 * SR)] * np.linspace(1, 0, int(.5 * SR)) ** 2, -22, -.05, "square", .8); e(r("N13", 73.25), le(.3, 420), -30, 0, "square", .5)
+    for i, lv in enumerate((-3, -10, -9, -14, -18, -20)): e(r("N14", 49.75 + (i - 1) * 2 * h) + .005, boom[:int(1.1 * SR)] * np.linspace(1, 0, int(1.1 * SR)) ** 1.5, lv, .1 + .06 * i, "square", .5)          # the drum goes by over our heads
     T = 235.; e(r("N5", T + .60), ck(2300, .003, 1150, .05), -26, .1, "wall"); e(r("N5", T + .9), cl(.9, 2600), -29, 0, "wall"); e(r("N5", T + 2.55), ck(2500, .003, 1350), -22, .1, "wall"); e(r("N5", T + 2.66), ck(2100, .003, 1100), -25, .05, "wall"); e(r("N5", T + 3.6), br(.7, True, .95), -31, 0, "wall")
     e(r("N4", 229.5), cl(.7, 1700), -28, .2, "wall"); e(r("N4", 226.0), br(.5, False, .75), -30, .1, "wall")
     T = 245.
-    for i, u in enumerate(np.arange(.42, 2.15, 1 / 4.3)): e(r("N6", T + u), br(.15, False, .78 + .05 * np.sin(i)), -15 - 1.1 * abs(i - 3) - (4 if i > 5 else 0), .02, "wall", .7)                      # laughing without a voice
-    e(r("N6", T + 2.32), br(.45, True, .85), -17, .02, "wall", .7); [e(r("N6", T + u), br(.16, False, .7), -20, .02, "wall", .7) for u in (2.86, 3.08, 3.27)]
+    import voices3; x = voices3.laugh(); x = x / np.abs(x).max(); x = np.sign(x) * np.abs(x) ** .72; n = int(1.66 * SR); q = x[n:].copy(); q *= .30 / (np.sqrt(np.convolve(q ** 2, np.ones(4800) / 4800, "same")) * 3 + .06); e(r("N6", T + .40), x[:n] * np.minimum(1, (n - np.arange(n)) / 2400), -1, .02, "wall", .8); e(r("N6", T + .40) + n / SR, q, -4, .02, "wall", .8)     # he has a voice, after all
     e(r("N7", 250.35), br(.5, True, .8), -24, .15, "wall"); e(r("N7", 253.95), cl(.6, 1900), -25, 0, "wall"); e(r("N7", 254.1), le(.4, 420), -25, 0, "wall")
     c = clip("N8"); k = 0
     while (t := 260.0 + .1 + k * .683) < 264.4:
@@ -63,17 +73,17 @@ def events():
     for u in np.arange(.12, .95, 1 / 4.6): e(r("N12", T + u), cl(.13, 4300), -21, -.15, "ground", .6)
     e(r("N12", T + 1.0), sd.thud(330, .08, 1.3), -24, -.2, "ground", .5); e(r("N12", T + 2.85), br(.6, False, .9), -33, .12, "ground")
     return E
-AIR = {"F7": 33., "F8": 33., "F9": 95., "N1": 50., "N2": 60., "N3": 57., "N13": 73., "N4": 105., "N5": 109., "N6": 109., "N7": 105., "N8": 74., "N9": 64., "N10": 64., "N11": 64., "N12": 96.}
+AIR = {"F7": 33., "F8": 33., "F9": 95., "N14": 50., "N2": 60., "N3": 57., "N13": 73., "N4": 105., "N5": 109., "N6": 109., "N7": 105., "N8": 74., "N9": 64., "N10": 64., "N11": 64., "N12": 96.}
 QUIET = {"N4": 3, "N5": 3, "N6": 2, "N7": 3, "N12": 5}
 def scene_air():
     import sound_design as sd; old = list(sd.SCENE); o = []
     for c in CLIPS:
         a, b = c["at"] / FPS, (c["at"] + c["n"]) / FPS; t = AIR.get(c["id"], c["src"] / FPS + .01); lv = (-90, -90, -90) if c["id"] == "S23" else next(s[2:] for s in old if s[0] <= t < s[1]); lv = [v - QUIET.get(c["id"], 0) for v in lv]
         if c["id"] != "N12": o.append((a, b, *lv)); continue
-        h = rec("N12", 298.35); o.append((a, h, *lv)); o += [(h + .05 * k, h + .05 * k + .05 if k < 23 else b, *[v - 13 * (k + 1) / 24 for v in lv]) for k in range(24)]   # the wind, too, wants to hear this
+        h = rec("N12", 298.85); o.append((a, h, *lv)); o += [(h + .05 * k, h + .05 * k + .05 if k < 23 else b, *[v - 13 * (k + 1) / 24 for v in lv]) for k in range(24)]   # the wind, too, wants to hear this
     return o
 def marks():
-    return dict(off=3.62, much=rec("S04", 16.85) + 1.32, notes=[rec("S05", t) for t in (22.62, 22.95, 23.28)], title=at("S06"), bag=at("S07"), march=at("N1"), hold=rec("S09", 44.55), never=rec("S10", 47.02), arrive=at("N3"), scream=rec("N3", 56.577), man=at("S15C") + .55, wall=rec("S19A", 100.1), laugh=rec("N6", 245.42), cry=rec("N6", 247.1), place=rec("N7", 253.95), job=at("N12"), black=BLACK)
+    return dict(off=3.62, much=rec("S04", 16.85) + 1.32, notes=[rec("S05", t) for t in (22.62, 22.95, 23.28)], title=at("S06"), bag=at("S07"), march=at("N14"), hold=rec("S09", 44.55), never=rec("S10", 47.02), arrive=at("N3"), scream=rec("N3", 56.577), man=at("S15C") + .55, wall=rec("S19A", 100.1), laugh=rec("N6", 245.42), cry=rec("N6", 247.1), place=rec("N7", 253.95), job=at("N12"), black=BLACK)
 def score():
     import score3; OUT.mkdir(exist_ok=True); return score3.make(marks(), OUT / "score.wav", DURATION)
 def sound(music=True):
