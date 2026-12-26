@@ -54,7 +54,7 @@ def events():
     for i, t in enumerate(np.arange(52.2, 56.1, .47)): e(r("N14", t), ck(620 + 60 * (i % 3), .02, 300, .12), -34 + 2.2 * (t - 52.2), .05, "ground")                                          # a wheel that nobody has oiled
     e(r("N2", 58.5), le(.5, 300), -30, -.1, "square", .6); e(r("N2", 59.3), ck(1500, .004, 500, .05), -30, -.1, "square", .6)
     boom = np.zeros((int(2.6 * SR), 2), np.float32); bd.hit(boom, 0, "bd", .99, pick=4, gain=2.); boom = boom.mean(1); boom /= np.abs(boom).max(); e(r("N13", 73.60), boom, 1.5, -.05, "square", .8); e(r("N13", 73.86), boom[:int(.5 * SR)] * np.linspace(1, 0, int(.5 * SR)) ** 2, -22, -.05, "square", .8); e(r("N13", 73.25), le(.3, 420), -30, 0, "square", .5)
-    for i, lv in enumerate((-3, -10, -9, -14, -18, -20)): e(r("N14", 49.75 + (i - 1) * 2 * h) + .005, boom[:int(1.1 * SR)] * np.linspace(1, 0, int(1.1 * SR)) ** 1.5, lv, .1 + .06 * i, "square", .5)          # the drum goes by over our heads
+    for i, lv in enumerate((-3, -17, -11, -16, -19, -21)): e(r("N14", 49.75 + (i - 1) * 2 * h) + .005, boom[:int(1.1 * SR)] * np.linspace(1, 0, int(1.1 * SR)) ** 1.5, lv, .1 + .06 * i, "square", .5)          # the drum goes by over our heads
     T = 235.; e(r("N5", T + .60), ck(2300, .003, 1150, .05), -26, .1, "wall"); e(r("N5", T + .9), cl(.9, 2600), -29, 0, "wall"); e(r("N5", T + 2.55), ck(2500, .003, 1350), -22, .1, "wall"); e(r("N5", T + 2.66), ck(2100, .003, 1100), -25, .05, "wall"); e(r("N5", T + 3.6), br(.7, True, .95), -31, 0, "wall")
     e(r("N4", 229.5), cl(.7, 1700), -28, .2, "wall"); e(r("N4", 226.0), br(.5, False, .75), -30, .1, "wall")
     T = 245.
