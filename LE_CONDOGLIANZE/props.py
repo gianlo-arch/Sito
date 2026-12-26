@@ -51,14 +51,21 @@ def banknote(name, seed=0, curl=.010):
 
 PHOTO_W, PHOTO_H = .128, .092                                             # the whole print; deckled white border
 CUT = .500                                                                  # Vittorio cut himself this fraction of the print
+PRINT = "fotografia.png"                                                   # the second cut uses "fotografia_anello.png": the hand on the shoulder wears a ring
 def photo(name, cropped=False, curl=.004):
-    f = TEXTURES / "fotografia.png"; m = paper("LC.photo", f, "efe6d2", .42, .75)
+    f = TEXTURES / PRINT; m = paper("LC.photo", f, "efe6d2", .42, .75)
     if cropped:
         w = PHOTO_W * CUT; o = sheet(name, w, PHOTO_H, m, lambda x, y: curl * ((x + w / 2) / w) ** 2 * .6 + .0008 * np.sin(y * 60), 25, 25, (0, 0, CUT, 1), .0003); me = o.data
         for v in me.vertices:                                             # scissors, not a guillotine
             if v.co.x > w / 2 - 1e-5: v.co.x += .0010 * math.sin(v.co.y * 70) + .0005 * math.sin(v.co.y * 190 + 1) - .0006
         o.pass_index = 3; return o                                         # 3: a photograph stays a photograph, the brush does not touch it
     o = sheet(name, PHOTO_W, PHOTO_H, m, lambda x, y: curl * (x / PHOTO_W * 2) ** 2 + .0010 * np.sin(y * 50 + x * 20), 33, 25, solid=.0003); o.pass_index = 3; return o
+
+def signet(human, rig, S="R", k=1.):
+    """Alberto's ring: old gold, a dark red stone, worn on the ring finger. It is the only thing the scissors forgot."""
+    import grooming as gr; from mathutils import Matrix; nz = lambda v: np.asarray(v, float) / np.linalg.norm(v); a, b = rig.H[f"finger4-1.{S}"], rig.H[f"finger4-2.{S}"]; ax = nz(b - a); up = -rig.palm0[S]; up = nz(up - ax * (up @ ax)); sd = np.cross(up, ax); c = a * .42 + b * .58 + up * .0005; r = .0098 * k
+    q = np.linspace(0, 2 * np.pi, 15); hoop = lathe("ring.hoop", [(r + .0013 * math.cos(u), .0021 * math.sin(u)) for u in q], mt.metal("RING.gold", "c99a3e", .22), 40); bez = rbox("ring.bezel", (0, r + .0016, 0), (.0118, .0040, .0100), .0014, mt.metal("RING.gold", "c99a3e", .22), 6, sub=0); stone = rbox("ring.stone", (0, r + .0036, 0), (.0092, .0022, .0076), .0009, mt.simple("RING.stone", "6e0d14", .10, coat=.8), 6, sub=0)
+    o = group("ring", [hoop, bez, stone]); o.matrix_world = Matrix(np.vstack([np.c_[np.stack([sd, up, ax], 1), c], [0, 0, 0, 1]]).tolist()); bpy.context.view_layer.update(); gr.bone_parent(o, human.arm, f"finger4-1.{S}"); return o
 
 # ------------------------------------------------------------------ smoking
 def cigarette(name, L=.083, lip=True, burn=0.):

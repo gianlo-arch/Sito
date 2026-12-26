@@ -40,6 +40,17 @@ SHOTS = [
  s("S22", 117.00, 119.00, "3d", "Lidia apre un occhio"),
  s("S23", 119.00, 120.00, "black", "Nero - entra la musica"),
 ]
-BY_ID = {x.id: x for x in SHOTS}
+# The second cut (recut.py) adds an ending. Its scenes live after the end of the first cut, in their own time.
+EXTRA = [
+ s("E1", 130.00, 135.50, "3d", "Lidia sola con la bara"),
+ s("E2", 140.00, 147.50, "3d", "Di nuovo in macchina"),
+ s("E3", 150.00, 158.50, "3d", "L'occhio di Bianca"),
+ s("E4",  85.25,  86.75, "3d", "La mano sul muro, con l'anello"),
+ s("E5", 160.00, 161.25, "3d", "Mani di vecchia"),
+ s("E6", 162.00, 163.25, "3d", "Mani di giovane"),
+ s("E8",  32.25,  37.75, "3d", "La fotografia tagliata: la mano"),
+ s("E9",  94.00,  99.00, "3d", "La fotografia intera: di chi e' la mano"),
+]
+BY_ID = {x.id: x for x in SHOTS + EXTRA}
 assert SHOTS[0].start == 0 and SHOTS[-1].end == TOTAL_FRAMES
 assert all(a.end == b.start for a, b in zip(SHOTS, SHOTS[1:]))

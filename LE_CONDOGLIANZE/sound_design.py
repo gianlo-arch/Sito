@@ -143,12 +143,13 @@ def curve(j, fade=.012):
     a = np.zeros(N)
     for s in SCENE: i0, i1 = int(s[0] * SR), int(s[1] * SR); a[i0:i1] = 10 ** ((s[2 + j] + 20) / 20)
     n = int(fade * SR); return np.convolve(np.pad(a, n, "edge"), np.ones(2 * n + 1) / (2 * n + 1), "valid")
+BLACK, DIR = 118.99, AUDIO                                                                    # when the last picture goes, every noise goes with it
 def make():
     o = np.zeros((N + 3 * SR, 2)); bus = {}
     for t, x, db, pan, sp, wet in events():
         key = (sp, wet); b = bus.setdefault(key, np.zeros((N + SR * 8, 2))); a = (np.clip(pan, -1, 1) + 1) * np.pi / 4; y = np.stack([x * np.cos(a), x * np.sin(a)], 1) * 1.2 * 10 ** (db / 20); i = int(t * SR); b[i:i + len(y)] += y[:len(b) - i]
     for (sp, wet), b in bus.items(): y = room(b, "car", .7) if sp == "bag" else room(b, sp, wet); y = eq(y, sp); n = min(len(y), len(o)); o[:n] += y[:n]
-    fx = o[:N]; k = int(118.99 * SR); fx[k:] *= np.exp(-np.arange(N - k) / (.02 * SR))[:, None]; w, c, r = bed(); air = w * curve(0)[:, None] + c * curve(1)[:, None] + r * curve(2)[:, None]
-    sf.write(AUDIO / "foley.wav", fx, SR, "PCM_24"); sf.write(AUDIO / "ambience.wav", air, SR, "PCM_24"); return fx, air
+    fx = o[:N]; k = int(BLACK * SR); fx[k:] *= np.exp(-np.arange(N - k) / (.02 * SR))[:, None]; w, c, r = bed(); air = w * curve(0)[:, None] + c * curve(1)[:, None] + r * curve(2)[:, None]
+    sf.write(DIR / "foley.wav", fx, SR, "PCM_24"); sf.write(DIR / "ambience.wav", air, SR, "PCM_24"); return fx, air
 if __name__ == "__main__":
     fx, air = make(); q = lambda x, a, b: round(20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9), 1); print([(a, b, q(fx, a, b), q(air, a, b)) for a, b in ((0, 4), (4, 9), (16, 22), (22, 25), (49.75, 56), (63, 71), (72, 74), (74, 76), (89, 91), (99, 106))], np.abs(fx).max(), np.abs(air).max())

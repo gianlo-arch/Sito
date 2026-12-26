@@ -1,7 +1,7 @@
 """Faces: phoneme-driven visemes, blinks, gaze-coupled lids and written expressions."""
 import json, numpy as np, bpy
 from config import AUDIO, FPS
-from screenplay import LINES
+from screenplay import LINES, LINES2
 from body_animation import set_curves, Curve, ease, beat
 from surfaces import BONES
 
@@ -24,7 +24,7 @@ def dialogue():
 def visemes(who, frames, only=None):
     """{expression: array over frames} from every line `who` speaks in the range (coarticulated)."""
     t = np.asarray(frames) / FPS; out = {}; num = {k: np.zeros(len(t)) for k in (B, C, O, R, PR, PU, LL, EV)}; den = np.full(len(t), 1e-3); lips = np.zeros(len(t))
-    for l in LINES:
+    for l in LINES + LINES2:
         if l["who"] != who or (only is not None and l["id"] not in only): continue
         d = dialogue()[l["id"]]
         if l["t"] - .4 > t[-1] or l["t"] + d["dur"] + .4 < t[0]: continue

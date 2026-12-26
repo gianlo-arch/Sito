@@ -26,11 +26,13 @@ def limit(x, ceil=10 ** (-1.6 / 20)):
     """Look-ahead limiter on the 4x oversampled peak."""
     up = np.abs(resample_poly(x, 4, 1, axis=0)).max(1); up = up[:len(x) * 4].reshape(-1, 4).max(1); g = np.minimum(1, ceil / np.maximum(up, 1e-9)); w = int(.004 * SR); g = uniform_filter1d(minimum_filter1d(g, 2 * w + 1), w); return x * g[:, None]
 def true_peak(x): return 20 * np.log10(np.abs(resample_poly(x, 4, 1, axis=0)).max() + 1e-12)
+DIR = AUDIO; CURVE = ([0, 24.9, 25, 26.98, 27.02, 49.6, 49.8, 56.5, 118, 120], [-3.5, -3.5, -3.5, -3.5, -12.5, -12.5, -9.5, -9.5, -4., -4.])                   # ride of the music fader
+SPANS = ((0, 4), (9, 16), (16, 22), (22, 25), (25, 27), (27, 49), (50, 56.5), (56.6, 63), (63, 71), (73.5, 76), (85, 94), (100, 113), (119, 120))
 def make():
-    d, busy = dialogue_stem(); fx, _ = sf.read(AUDIO / "foley.wav"); air, _ = sf.read(AUDIO / "ambience.wav"); mu, _ = sf.read(AUDIO / "score.wav")
-    t = np.arange(N) / SR; lev = np.interp(t, [0, 24.9, 25, 26.98, 27.02, 49.6, 49.8, 56.5, 118, 120], [-3.5, -3.5, -3.5, -3.5, -12.5, -12.5, -9.5, -9.5, -4., -4.]); mu = mu * 10 ** ((lev - 5.0 * busy) / 20)[:, None]; m = d + (fx * .95 + air) * 10 ** (-4.5 * busy / 20)[:, None] + mu
+    d, busy = dialogue_stem(); fx, _ = sf.read(DIR / "foley.wav"); air, _ = sf.read(DIR / "ambience.wav"); mu, _ = sf.read(DIR / "score.wav")
+    t = np.arange(N) / SR; lev = np.interp(t, *CURVE); mu = mu * 10 ** ((lev - 5.0 * busy) / 20)[:, None]; m = d + (fx * .95 + air) * 10 ** (-4.5 * busy / 20)[:, None] + mu
     m = np.tanh(m * 1.15) / 1.15; m = filt(m, "low", 15500, 2); m = filt(m, "high", 28, 2); meter = pyloudnorm.Meter(SR)
     for _ in range(4): m = m * 10 ** ((-16.0 - meter.integrated_loudness(m)) / 20); m = limit(m)
-    k = int(.006 * SR); m[:k] *= np.linspace(0, 1, k)[:, None]; m[-k:] *= np.linspace(1, 0, k)[:, None]; sf.write(AUDIO / "mix.wav", m, SR, "PCM_24"); sf.write(AUDIO / "stem_dialogue.wav", d, SR, "PCM_24")
-    q = lambda a, b: round(float(20 * np.log10(np.sqrt((m[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)), 1); rep = dict(lufs=round(float(meter.integrated_loudness(m)), 2), true_peak=round(float(true_peak(m)), 2), seconds=len(m) / SR, rms={f"{a}-{b}": q(a, b) for a, b in ((0, 4), (9, 16), (16, 22), (22, 25), (25, 27), (27, 49), (50, 56.5), (56.6, 63), (63, 71), (73.5, 76), (85, 94), (100, 113), (119, 120))}); (AUDIO / "mix.json").write_text(json.dumps(rep, indent=1)); return rep
+    k = int(.006 * SR); m[:k] *= np.linspace(0, 1, k)[:, None]; m[-k:] *= np.linspace(1, 0, k)[:, None]; sf.write(DIR / "mix.wav", m, SR, "PCM_24"); sf.write(DIR / "stem_dialogue.wav", d, SR, "PCM_24")
+    q = lambda a, b: round(float(20 * np.log10(np.sqrt((m[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)), 1); rep = dict(lufs=round(float(meter.integrated_loudness(m)), 2), true_peak=round(float(true_peak(m)), 2), seconds=len(m) / SR, rms={f"{a:.4g}-{b:.4g}": q(a, b) for a, b in SPANS}); (DIR / "mix.json").write_text(json.dumps(rep, indent=1)); return rep
 if __name__ == "__main__": print(json.dumps(make()))

@@ -125,13 +125,13 @@ def wet(name):
     g = mt.G(name)
     if g.fresh: g.done(g.new("ShaderNodeMixShader", 0, i0=g.math("ADD", .05, g.math("MULTIPLY", g.new("ShaderNodeLayerWeight", 0, Blend=.5), .5)), i1=g.new("ShaderNodeBsdfTransparent", 0, Color=(.90, .865, .85, 1)), i2=g.new("ShaderNodeBsdfGlossy", 0, Color=(1, 1, 1, 1), Roughness=.08)))
     return g.m
-def tears(st, L, eye, fwd):
+def tears(st, L, eye, fwd, t0=0., run=None, well=None):
     """One tear: it gathers along the lower lid, breaks, hesitates on the cheek and leaves a wet line. Shapes are laid on the skin of every drawing."""
-    from mathutils import Vector; from mathutils.bvhtree import BVHTree; body = bpy.data.objects[L.h.name + ".body"]; right = nz(np.cross([0, 0, 1.], -fwd)); fr = st.fr; run = Curve((1.72, 0), (1.95, .0030), (2.25, .0055), (2.62, .0063), (2.95, .0100), (3.30, .0165), (3.75, .030)); well = lambda t: ease(t, .25, 1.75) * (1 - .55 * ease(t, 1.75, 2.1)) * (1 - .55 * ease(t, 3.62, 4.2)) + .18
+    from mathutils import Vector; from mathutils.bvhtree import BVHTree; body = bpy.data.objects[L.h.name + ".body"]; right = nz(np.cross([0, 0, 1.], -fwd)); fr = st.fr; run = run or Curve((1.72, 0), (1.95, .0030), (2.25, .0055), (2.62, .0063), (2.95, .0100), (3.30, .0165), (3.75, .030)); well = well or (lambda t: ease(t, .25, 1.75) * (1 - .55 * ease(t, 1.75, 2.1)) * (1 - .55 * ease(t, 3.62, 4.2)) + .18)
     nu, nv = 25, 8; R, B, T = [], [], []; S = bpy.context.scene; cap = None; seen = [o for o in bpy.data.objects if o.type in ("MESH", "CURVES") and o != body and not o.hide_viewport]
     for o in seen: o.hide_viewport = True                                                      # only the face is needed here: ten times quicker
     for f in fr:
-        S.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); bv = BVHTree.FromObject(body, dg); W = np.array(body.evaluated_get(dg).matrix_world); Wi = np.linalg.inv(W); hit = lambda x, z: bv.ray_cast(Vector(at(Wi, eye + right * x + [0, 0, z] + fwd * .06)), Vector(Wi[:3, :3] @ -fwd), .12); t = beat(f) / FPS; q = lambda h: (at(W, h[0]), W[:3, :3] @ np.array(h[1]))
+        S.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); bv = BVHTree.FromObject(body, dg); W = np.array(body.evaluated_get(dg).matrix_world); Wi = np.linalg.inv(W); hit = lambda x, z: bv.ray_cast(Vector(at(Wi, eye + right * x + [0, 0, z] + fwd * .06)), Vector(Wi[:3, :3] @ -fwd), .12); t = beat(f) / FPS - t0; q = lambda h: (at(W, h[0]), W[:3, :3] @ np.array(h[1]))
         dz = float(at(bone_mat(L.rig, L.P[fr.index(f)], "head"), L.h.eR)[2] - eye[2]); rim, zs = [], []
         for x in np.linspace(-.0115, .0115, nu):                                                          # the edge of the lower lid: walking up the cheek until the skin steps back
             z = -.016 + dz; p, n = q(hit(x, z)); top = .004 + dz if cap is None else cap[len(rim)] + dz + .0016      # a closed eye has no edge to find: the lower lid stays where it was
@@ -262,10 +262,10 @@ def s07(st):
 def lipstick(name):
     from wardrobe import lathe; g = mt.metal("LC.brass", "c8a04e", .14); r = mt.simple("LC.rossetto", "a8121f", .28, coat=.3); a = lathe(name + ".b", [(.0002, 0), (.0085, 0), (.0088, .001), (.0088, .030), (.0076, .031), (.0076, .044), (.0002, .044)], g, 28); b = lathe(name + ".r", [(.0060, .040), (.0061, .056), (.0052, .060), (.0002, .063)], r, 24); return props.group(name, [a, b])
 
-@shot("S08", "S18")
+@shot("S08", "S18", "E8", "E9")
 def s08(st):
     """The photograph. In S08 it is Bianca's copy; in S18 the very same frame, whole."""
-    full = st.id == "S18"; t0 = st.t0
+    full = st.id in ("S18", "E9"); t0 = st.t0; props.PRINT = "fotografia_anello.png" if st.id[0] == "E" else "fotografia.png"
     if full:
         exterior(); c0 = np.array([21.2, 15.6, 1.18]); X, Y, Zc = np.array([1., 0, 0]), nz([0, .35, 1.]), nz([0, -1, .35]); B = Actor(cast.bianca()); r = B.rig; S, sg = "R", 1; hx = props.PHOTO_W / 2
         body = dict(pos=c0 + [-.03, -.42, -c0[2]], yaw=180.)
@@ -285,6 +285,7 @@ def s08(st):
     else:
         def lp(t): P = seat(r, K, LSEAT, -2, twist=8); P = aim(r, P, lambda t: c0, t, .8); return grip(P, "R", t, -1 if X @ K.d((-1, 0, 0)) < 0 else 1, -.026)
         A.play(lp, speech=False); A.bake(st.fr); hide(A.h, "hair", "brows"); B = Actor(cast.bianca()); rb = B.rig; hide(B.h, "hair"); tapk = Curve((32, 0), (33.35, 0), (33.9, 1), (35.0, 1), (35.75, 0)); target = lambda t: at(pose(t), (-.004 + .006 * ease(t, 34.2, 34.9), .012 - .006 * ease(t, 34.2, 34.9), .006 + .012 * (1 - tapk(t))))
+        if st.id == "E8": tapk = Curve((32, 0), (35.10, 0), (35.72, 1), (36.20, 1), (36.36, .55), (36.52, 1), (39, 1)); target = lambda t: at(pose(t), (-.0010, .0075, .006 + .016 * (1 - tapk(t))))          # second cut: the finger waits for the question, then taps the hand
         def bp(t):
             P = seat(rb, K, BSEAT, 4, twist=-26); P.spine = (8, 4, -26); P.hand["R"] = dict(p=c0 + K.d((.16, .06, .02)), f=nz(K.d((-.86, -.36, .16))), n=nz(K.d((-.2, -.35, -1))), pole=(-.6, .7, -1)); P.fingers["R"] = dict(c={1: (28, 30, 20), 2: (8, 12, 8), 3: (62, 76, 44), 4: (70, 84, 48), 5: (74, 86, 48)}, s={}); tipf = lambda s_: rz(P.yaw) @ (s_[2]["finger2-3.R"] + s_[3]["finger2-3.R"] @ (rb.Tl["finger2-3.R"] - rb.H["finger2-3.R"])) + P.pos; return aim(rb, reach(rb, P, "R", tipf, lerp(target(t) + K.d((.24, .10, -.02)), target(t), tapk(t)), 3), lambda t: c0, t, .6)
         B.play(bp, speech=False); B.bake(st.fr); lighting.area("fill", K.p((-.9, .6, 1.5)), c0, .7, 4.5, (1., .93, .84))
@@ -652,3 +653,64 @@ def s21b(st):
     def ap(t): P = Pose(); walk_pose(A.rig, P, t, ((15.6, 16.02), -90, run), speed=.74, phase=.0, lift=.045, sway=.7); clasp(A.rig, P, z=.95); P.arm["R"] = (80, 9 * math.sin(t * 4.6), 16); P.hand["R"] = None; P.hand["L"] = dict(p=np.array([P.pos[0] - .20, 15.72, 1.10]), f=nz([-.6, -.75, 0]), n=(0, 0, -1), pole=(.6, .5, -1)); return aim(A.rig, P, lambda t: P.pos + [-5, -.6, 1.4], t, .8, seed=8)
     def bp(t): P = Pose(); walk_pose(B.rig, P, t, ((15.62, 15.48), -90, run), speed=.74, phase=.0, lift=.045, sway=.8); clasp(B.rig, P, z=1.0); return aim(B.rig, P, lambda t: P.pos + [-5, 0, 1.5], t, .8, seed=5)
     A.play(ap, speech=False); B.play(bp, speech=False); A.bake(st.fr); B.bake(st.fr); st.cam = create_architectural_composition("CAM", (25.6, 13.9, 1.50), -81.0, 50, .045, 7, 0., 11.); st.static = True; st.look = dict(exposure=-.25, contrast=1.16, sat=1.14); st.spp = .9
+
+# ===================================================================== THE SECOND CUT: an ending
+@shot("E1")
+def e1(st):
+    """Same flowers, same frame as her great scene. This time there is no audience, and she is telling him the truth."""
+    exterior(trees=environment.TREES[:1], east=False); L = make("LIDIA", sway_=True); r = L.rig; T = 62.9; cortege(st, [], lod=1, dens=.4); cp = np.array([BX - .55, PY + 1.42, 1.60]); down = np.array([BX - .32, PY + .34, 1.12])
+    G = Gaze((0, down), (132.02, np.array([BX - .30, PY + .62, 1.20])), (133.95, down))
+    def lp(t):
+        P = lidia_at_coffin(r, T); P.spine = (30, 4, 5); P.shrug = (1, 1); P.breath = .4 * breath(t, .24, 1, 3); P.hand["L"]["p"] = np.array([BX - .20, PY - .10, 1.118]); P.hand["L"]["f"] = nz([.75, .6, -.05]); P.fingers["L"] = "relax"
+        return aim(r, P, G, t, .82, roll=-7 + 2.5 * ease(t, 133.7, 134.3), seed=3, micro=.8)
+    L.play(lp, expr={"eyebrows-*-inner-up": .12, "eyebrows-right-up": lambda t: .30 * ease(t, 132.0, 132.3), fa.C: lambda t: .10 + .34 * ease(t, 133.55, 134.0), "eye-*-closure": lambda t: .10 * ease(t, 133.6, 134.1)}, blink=(131.1, 133.75), lid=.24); L.bake(st.fr); sway(L.h, .003, frames=st.fr); f = at(bone_mat(r, lp(132.6), "head"), L.h.eyec)
+    st.cam = create_anamorphic_camera("CAM", cp, f + [.06, 0, -.02], 58, 2.6, focus=f); st.look = dict(warm=1.06); st.spp = 1.
+
+@shot("E2")
+def e2(st):
+    """The first conversation, seen again from the same window. One of them has worked; the other has been told something."""
+    K = Car(glazing=False, wild=True); exterior(); L, B = Actor(cast.lidia()), Actor(cast.bianca()); rl, rb = L.rig, B.rig; road, roadL = K.p((.2, -8, 1.10)), K.p((-.5, -8, 1.0)); eB, eL = K.p((.385, .0, 1.2)), K.p((-.385, .0, 1.17))
+    gL = Gaze((0, K.p((-.45, -1.2, .75))), (140.75, K.p((.10, -1.25, 1.13))), (144.25, K.p((-.2, -3., .95))), (145.95, K.p((.12, -1.20, 1.14))))
+    def lp(t):
+        P = seat(rl, K, LSEAT, -9, yaw=2); P.breath = .35 * breath(t, .22); P = aim(rl, P, gL, t, .8, roll=-3, seed=3); lap = K.p((-.385, -.30, .76)); P.hand = dict(L=dict(p=lap + K.d((.06, .02, 0)), f=K.d((-.75, -.6, .05)), n=(0, 0, -1), pole=(.8, .4, -1)), R=dict(p=lap + K.d((-.06, .04, .012)), f=K.d((.75, -.6, .05)), n=(0, 0, -1), pole=(-.8, .4, -1))); return P
+    L.play(lp, expr={"eyebrows-*-inner-up": lambda t: .12 + .38 * ease(t, 145.9, 146.5), "eyebrows-*-up": lambda t: .30 * ease(t, 140.9, 141.2) * (1 - ease(t, 143.9, 144.3))}, blink=(140.8, 143.1, 144.3, 146.45), lid=.18)
+    def bp(t):
+        P = seat(rb, K, BSEAT, -5); P.breath = .35 * breath(t, .18, 1, 2) - .3 * ease(t, 144.6, 145.4); P = aim(rb, P, Gaze((0, road), (144.5, K.p((.25, -3., .82))), (146.6, road)), t, .72, seed=5, micro=.4); w = lambda x: K.p((x, -.44, .98)); P.hand = dict(L=dict(p=w(.50), f=K.d((-.35, -.85, .35)), n=K.d((-.2, -.35, -1)), pole=(.8, .4, -1)), R=dict(p=K.p((.36, -.27, .79)), f=K.d((.75, -.6, .05)), n=(0, 0, -1), pole=(-.8, .4, -1))); return P
+    B.play(bp, expr={"eyebrows-*-down": .06, "eyebrows-*-inner-up": lambda t: .22 * ease(t, 145.2, 146.0), fa.C: lambda t: .16 * ease(t, 146.2, 146.8), fa.B: lambda t: .14 * (1 - ease(t, 143.4, 143.7))}, blink=(142.2, 144.6, 146.9), lid=.42); L.bake(st.fr); B.bake(st.fr)
+    c = K.p((-2.55, -1.42, 1.17)); st.cam = create_anamorphic_camera("CAM", c, K.p((-.13, -.10, 1.135)), 82, 2.6); animate_dolly(st.cam, c, c + K.d((.12, .06, 0)), 139, 148); animate_rack_focus(st.cam, [(139.0, eL), (143.05, eL), (143.6, eB), (148, eB)])
+    lighting.area("fill", K.p((-1.7, -1.9, 1.6)), eL, 1.2, 7, (1., .88, .74)); st.look = dict(warm=1.12, exposure=-.12); st.spp = 1.3; sway(L.h, .002, frames=st.fr)
+
+@shot("E3")
+def e3(st):
+    """The film opened on an eye that wept to order. The same lens, the same light: nobody has paid for this one."""
+    T0 = 150.; K = Car(glazing=False); lighting.sky(strength=.05, sun=0.); B = Actor(cast.bianca()); r = B.rig; ahead = K.p((.42, -3., 1.16)); side = K.p((-.02, -.60, 1.18)); hold_ = lambda t: ease(t, 151.2, 152.8) * (1 - .5 * ease(t, 154.6, 155.4)); G = Gaze((0, ahead), (156.95, side))
+    def bp(t):
+        k = hold_(t); P = seat(r, K, BSEAT, -5); P.breath = .30 * breath(t, .2) + .25 * k; P = aim(r, P, lambda t: ahead, t, .9, roll=-1.5, seed=5, micro=.35 + .25 * k); P.head = tuple(np.asarray(P.head) + [.22 * k * math.sin(t * 19), .15 * k * math.sin(t * 15 + 1), 0]); P.gaze = G.eye(t); return P
+    shut = lambda t: .16 + .10 * hold_(t) + .03 * drift(t, 4, 5.) * hold_(t) - .10 * ease(t, 156.95, 157.1)
+    B.play(bp, expr={"eyebrows-*-inner-up": lambda t: .10 + .34 * hold_(t), "eye-*-slit": lambda t: .16 * hold_(t), "eye-*-closure": lambda t: min(1, shut(t))}, blink=(155.25,), lid=0., speech=False)
+    for v in B.h.ob["eyeR"].data.vertices: v.co.y += .0009
+    B.bake(st.fr); M = bone_mat(r, bp(152.0), "head"); eye = at(M, B.h.eR); fwd = nz(M[:3, :3] @ [0, -1., 0]); rt = K.d((1, 0, 0))
+    tears(st, B, eye, fwd, T0, Curve((3.05, 0), (3.40, .0026), (3.95, .0046), (4.45, .0052), (4.95, .0095), (5.50, .0175), (6.10, .030)), lambda t: 1.15 * ease(t, .6, 3.0) * (1 - .5 * ease(t, 3.1, 3.6)) + .10 + .35 * ease(t, 5.3, 7.2))
+    iris = [n for n in bpy.data.materials["BIANCA.iris"].node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]; iris.inputs["Specular IOR Level"].default_value = 0.
+    for dx in (-.11, .11): p_ = lighting.area("pane", eye + fwd * .50 - rt * (.25 + dx) + [0, 0, .02], eye, .19, 9.0, (1., .96, .88), .30); p_.visible_diffuse = False; p_.visible_glossy = True
+    lighting.area("key", eye + fwd * .34 - rt * .52 + [0, 0, .24], eye, .26, 5.6, (1., .88, .72)); lighting.area("rim", eye + rt * .7 + fwd * .1 + [0, 0, .25], eye, .4, 1.5, (.58, .72, .88)); lighting.area("low", eye + fwd * .5 + [0, 0, -.5], eye, .5, .28, (1., .72, .5))
+    st.cam = create_extreme_closeup("CAM", eye + np.array([0, 0, -.0046]) + rt * .001, fwd - .16 * rt, .074, 105, 9., focus=eye + fwd * .010); st.look = dict(exposure=-.05, contrast=1.24, sat=1.10); st.spp = 1.0
+
+@shot("E4")
+def e4(st):
+    """What she has been looking for among the women: a hand, spread on the travertine, and the ring."""
+    exterior(trees=environment.TREES[:1], east=False); A = make("ALBERTO", 2); r = A.rig; props.signet(A.h, r, "R", 1.12); fn = lambda t: alberto_wall(r, t); curl = lambda t: .42 * ease(t, 85.75, 86.35)
+    def pose(t):
+        P = fn(t); w0 = np.array([WALLP[0] + .47, 16.948, 1.40 - .012 * ease(t, 85.75, 86.35)]); P.hand["R"] = dict(p=w0, f=nz([.10, .035, 1.]), n=nz([0, 1., -.05]), pole=(-.75, .3, -.9)); P.fingers["R"] = blend_hand("splay", "relax", curl(t)); return P
+    A.play(pose, speech=False); A.bake(st.fr); q = at(bone_mat(r, pose(86.0), "finger4-1.R"), r.H["finger4-1.R"]); st.cam = create_anamorphic_camera("CAM", q + [.30, -.52, .10], q + [-.012, 0, .000], 70, 4.0, focus=q); st.static = True; st.look = dict(exposure=-.30, contrast=1.18, sat=1.14); st.spp = 1.
+@shot("E5", "E6")
+def e56(st):
+    """Not this one. Not this one either."""
+    k = "ANZIANA" if st.id == "E5" else "CIGLIO"; p = spot(k); H = {}; t0 = st.t0; make_ = make; rub = lambda t: .5 + .5 * math.sin((t - t0) * (7.5 if st.id == "E5" else 4.2))
+    def mk(n, *a, **q): x = make_(n, *a, **q); H.setdefault("r", x.rig) if n == k else None; return x
+    def pose(t):
+        rg = H["r"]; P = clasp(rg, stand(rg, p, -90, t, 5)); P.fingers = dict(L=blend_hand("relax", "flat", .5 * rub(t)), R=blend_hand("relax", "grip", .35 * rub(t + .3))); P.hand["L"]["p"] = P.hand["L"]["p"] + np.array([0, .010 * rub(t), .006 * rub(t)]); return P
+    globals()["make"] = mk
+    try: insert(st, k, (-1, 0, 0), bg=["F3" if st.id == "E5" else "F2"], pose=pose)
+    finally: globals()["make"] = make_
+    P = pose(t0 + .6); c = (P.hand["L"]["p"] + P.hand["R"]["p"]) / 2 + np.array([-.07, 0, -.02]); st.cam = create_anamorphic_camera("CAM", c + [-.80, .50, .16], c, 85, 3.2, focus=c)

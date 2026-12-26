@@ -60,3 +60,15 @@ LINES = [
  dict(id="L11", who="LIDIA",   t=117.75, it="Signora?",
       en="Signora?", space="ground", pace=1.05),
 ]
+
+# --- The second cut: the trap is spoken aloud, and the film gets its ending. Times are those of the set-ups in timeline.EXTRA -----------------
+LINES2 = [
+ dict(id="N01", who="BIANCA", t=33.48, it="L'ha tagliata lui.", en="He's the one who cut it.", space="car", pace=1.04),
+ dict(id="N02", who="LIDIA",  t=35.08, it="E la mano?", en="And the hand?", space="car", pace=1.02),
+ dict(id="N03", who="BIANCA", t=36.02, it="È per quella che pago.", en="That is what I'm paying for.", space="car", pace=1.04),
+ dict(id="N04", who="LIDIA",  t=132.30, it="Tua moglie paga meglio di te.", en="Your wife pays better than you did.", space="ground", pace=1.06),
+ dict(id="N05", who="LIDIA",  t=141.10, it="L'ha trovata, l'amante?", en="Did you find her? The lover?", space="car", pace=1.04),
+ dict(id="N06", who="BIANCA", t=143.70, it="Sì.", en="Yes.", space="car", pace=1.15),
+ dict(id="N07", who="BIANCA", t=145.50, it="Ero io.", en="It was me.", space="car", pace=1.15),
+ dict(id="N08", who="LIDIA",  t=156.40, it="Quanto le devo?", en="How much do I owe you?", space="car", pace=1.12),
+]

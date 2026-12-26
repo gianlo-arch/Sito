@@ -22,3 +22,8 @@ final/LE_CONDOGLIANZE.mp4
 # larger than GitHub accepts, rebuilt by main.py blend
 project/*.blend
 previews/LE_CONDOGLIANZE_film*.mp4
+# stems of the second cut, rebuilt by recut.py sound
+audio/cut2/*.wav
+textures/fotografia_anello_raw.png
+previews/FINALE*.mp4
+previews/SECONDO*.mp4

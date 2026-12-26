@@ -78,6 +78,8 @@ def score():
     for u, n, v in ((0, K, 114), (.25, SN, 108), (.375, TM, 98), (.4375, TL, 104), (.5, K, 118), (.5, SN, 116), (.5, CR, 84)): add("kit", b0 + u, .1, n, v)
     return P
 
+WINDOWS = [(24.98, 49.72, .004, .05), (49.72, 56.552, .02, .006), (118.70, 119.985, .004, .12)]                     # where the record plays; the needle leaves it on "Vittorio!"
+PATH = [AUDIO / "score.wav", FINAL / "LE_CONDOGLIANZE_SOUNDTRACK.wav"]
 def make():
     P = score(); f = lambda x, lo, hi: filt(filt(x, "high", lo), "low", hi); S = {}
     b = play(33, P["bass"], gain=.9); S["bass"] = pan(np.tanh(f(b, 38, 1500) * 2.2) * .62, 0) * 1.05                                   # flatwounds and foam
@@ -89,8 +91,8 @@ def make():
     w = play(53, P["voice"], gain=.7); vib = np.arange(len(w)) + 14 * np.sin(2 * np.pi * 5.1 * t) ; w = np.stack([np.interp(vib, np.arange(len(w)), w[:, c]) for c in (0, 1)], 1); S["voice"] = pan(f(w, 260, 4800), -.12) * .85
     g = play(27, P["fuzz"], gain=.9); g = np.tanh(filt(g, "high", 160) * 38) * .16; S["fuzz"] = pan(f(g, 180, 3300), .55) * .55
     send = S["harp"] * .30 + S["vibes"] * .40 + S["trumpet"] * .45 + S["voice"] * .60 + S["organ"] * .16 + S["kit"] * .07 + S["fuzz"] * .15; mix = sum(S.values()) + plate(send) * .55; mix = tape(mix)[:N]
-    out = window(mix, 24.98, 49.72, fo=.05) + window(mix, 49.72, 56.552, fi=.02, fo=.006) + window(mix, 118.70, 119.985, fo=.12)                     # the needle leaves the record on "Vittorio!"
+    out = sum(window(mix, a, b_, fi=fi, fo=fo) for a, b_, fi, fo in WINDOWS)
     n = np.random.default_rng(2).normal(size=out.shape); hiss = filt(n, "band", [900, 9000], 1); env = np.sqrt(filt((out ** 2).mean(1), "low", 3).clip(0)); out = out + hiss * (.0009 * np.clip(env / .004, 0, 1))[:, None]
-    out *= .80 / np.abs(out).max(); sf.write(AUDIO / "score.wav", out, SR, "PCM_24"); FINAL.mkdir(exist_ok=True); sf.write(FINAL / "LE_CONDOGLIANZE_SOUNDTRACK.wav", out, SR, "PCM_24"); return out
+    out *= .80 / np.abs(out).max(); FINAL.mkdir(exist_ok=True); [sf.write(p, out, SR, "PCM_24") for p in PATH]; return out
 if __name__ == "__main__":
     x = make(); r = lambda a, b: round(20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9), 1); print({f"{a}-{b}": r(a, b) for a, b in ((0, 24.9), (25, 27), (27, 42), (42, 49.7), (49.75, 56.5), (56.6, 118.6), (118.8, 120))})
