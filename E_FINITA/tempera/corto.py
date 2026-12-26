@@ -201,3 +201,6 @@ if __name__ == "__main__":
     if c == "srt":
         h = lambda t: "%02d:%02d:%02d,%03d" % (t // 3600, t // 60 % 60, t % 60, t * 1000 % 1000); Path(sys.argv[2]).write_text("\n".join(f'{i}\n{h(l["t"])} --> {h(min(l["t"] + l["dur"] + .45, LINES[i]["t"] - .04 if i < len(LINES) else 1e9))}\n{l["it"]}\n' for i, l in enumerate(LINES, 1)))
 
+    if c == "fila":                                                                 # every frame, in order; stops if one is missing
+        for q in SHOTS:
+            for j in range(q["n"]): f = OUT / f'{q["i"]:02d}_{q["name"]}' / f"{j:04d}.jpg"; assert f.exists(), f; print(f)
