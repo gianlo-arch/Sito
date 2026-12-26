@@ -23,6 +23,9 @@ def acqua(d, v=1.):                                                             
     o = np.zeros(int((d + .3) * SR))
     for u in np.sort(rg.uniform(0, 1, int(26 * d * v))): f = rg.uniform(350, 1500); t = tt(rg.uniform(.02, .07)); x = np.sin(2 * np.pi * f * (t + 5 * t * t)) * np.sin(np.pi * t / t[-1]) ** 2 * rg.uniform(.2, 1); i = int(u * d * SR); o[i:i + len(x)] += x[:len(o) - i]
     return o
+def lento(x, d):
+    """Stretched to d seconds, same pitch."""
+    import subprocess; k = max(.5, min(1., (len(x) / SR / d) ** .5)); return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={k:.3f},atempo={k:.3f}", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32)
 def tuffo(up): d = 1.1; x = noise(d, 250, 3500, 3.2 if up else 5.) * np.minimum(1, tt(d) / (.03 if up else .25)); return x * .5 + np.pad(acqua(d, 2.) * .25, (0, 0))[:len(x)]
 MEL = [(74, 2), (76, .5), (79, .5), (78, .5), (76, .5), (81, 1), (81, 1), (81, .5), (83, .5), (78, .5), (79, .5), (76, 1), (76, 1), (76, .5), (79, .5), (78, .5), (76, .5), (74, .5), (81, .5), (76, .5), (78, .5), (74, 2)]; ARM = [(50, (57, 62, 66)), (45, (57, 61, 67)), (50, (57, 62, 66)), (50, (57, 62, 66)), (45, (57, 61, 64)), (45, (55, 61, 64)), (50, (57, 62, 66)), (50, (57, 62, 66))]
 def tema(t0, q, ins, g, end=99., tr=0, harm=True, pan=0.):
@@ -70,8 +73,8 @@ for q in SHOTS:
         x = np.r_[TV, TV[: int(2 * SR)]]; n = int((d - dn - 1.) * SR); put("musica", g + dn + 1., fade(x[:n], 1.5, .25), .55, .5)
     if k == "SOTTO":
         x = flt(rg.normal(0, 1, (int(d * SR), 2)), 40, 220) * .12; put("sotto", g, fade(x, .08, .1)); [put("sotto", g + v, flt(acqua(.5, 1.5), None, 900), .20, rg.uniform(-.7, .7)) for v in np.arange(.2, d - .5, .6)]; put("sotto", g + 4.15, marimba(76, .3), .30)
-        z = VOCI / "L_TIAMO.wav"
-        if z.exists(): v = sf.read(z)[0]; put("sotto", g + 1.55, flt(flt(v, 90, 380), None, 420), 2.2)
+        z = VOCI / "T_ti-amo.wav"
+        if z.exists(): v = lento(sf.read(z)[0], 2.0); put("sotto", g + 1.52, flt(flt(v, 80, 420), None, 480), 2.6)
         else: [put("sotto", g + c - .16, fade(flt(np.sign(np.sin(2 * np.pi * f * tt(.34))), 90, 330), .08, .12), .16) for c, f in ((1.7, 112), (2.5, 126), (3.3, 104))]
         tema(g + .3, .62, lambda m, d_: flt(piano(m, d_), None, 900), .05, d - .6, -12, False)
     if k == "MANOTEL": [put("fatti", g + v, noise(.03, 1500, 7000, 150), .10) for v in (1.2, 1.75)]
@@ -88,11 +91,11 @@ for q in SHOTS:
         for i in range(8): u = g + .5 + .26 * i; t = tt(.2); put("fatti", u, fade(np.sin(2 * np.pi * np.cumsum(1900 + 500 * np.sin(t * 40 + i)) / SR) * .3 + noise(.2, 2500, 7000) * .4, .03, .05), .035, -.4 + .1 * i)
         [put("musica", g + 2.75 + .1875 * b * 2, piano(m, .15 if j < 6 else 1.2) + .5 * piano(m + 12, .15 if j < 6 else 1.2), .11) for j, (m, b) in enumerate(((74, 0), (81, .5), (76, 1), (78, 1.5), (74, 2), (57, 2), (50, 2)))]
 for l in LINES:
-    p = VOCI / f'{l["id"]}.wav'
+    p = VOCI / (l["id"] + ".wav")
     if p.exists():
         v = sf.read(p)[0]; v = v if v.ndim == 1 else v.mean(1); q = next(x for x in SHOTS if x["g"] <= l["t"] < x["g"] + x["dur"]); far = l["who"] == "VOCE"; put("voce", l["t"], flt(v, 180, 1300) * 1.2 if far else v, 1., 0. if far else (-.22 if l["who"] == T_ else .22) * (1 if q["kind"] == "BAGNO" else .4))
-for p, u, pan in ((VOCI / "RISO_N.wav", W + .9, .4), (VOCI / "RISO_T.wav", W + 1.7, -.4)):
-    if p.exists(): put("voce", u, sf.read(p)[0], .55, pan)
+ri = sf.read(VOCI / "RISO.wav")[0]; h = len(ri) // 3
+for u, x, pan, v in ((.9, ri, 0., .8), (4.6, ri[2 * h:], -.35, .7), (5.5, ri[:h], -.2, .6), (7.4, np.r_[ri[h:2 * h], ri[:h]], .1, .55), (10.25, ri, 0., .9)): put("voce", W + u, fade(x, .01, .08), v, pan)
 ir = rg.normal(0, 1, (int(.8 * SR), 2)) * np.exp(-np.arange(int(.8 * SR)) / SR * 8.5)[:, None]; ir /= np.sqrt((ir ** 2).sum(0)); rev = lambda X: np.stack([fftconvolve(flt(X[:, c], 250, 5200), ir[:, c])[:N] for c in (0, 1)], 1)
 vo = BUS["voce"]; e = np.sqrt(sosfilt(butter(1, 3, "low", fs=SR, output="sos"), (vo ** 2).sum(1))); duck = 1 - .55 * np.clip(e / .05, 0, 1)[:, None]
 X = vo + .13 * rev(vo) + BUS["musica"] * duck + .10 * rev(BUS["musica"]) + BUS["fatti"] + .30 * rev(BUS["fatti"]) + BUS["aria"] * (.6 + .4 * duck) + BUS["sotto"]; i = int(TOTAL * SR); X = np.tanh(X * 1.05); X[i:] = 0; sf.write(OUT_, X[:i], SR, subtype="PCM_16"); print("picco", round(float(np.abs(X).max()), 3), "rms", [round(float(np.sqrt((z ** 2).mean())), 4) for z in np.array_split(X[:i], 12)])

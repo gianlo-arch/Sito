@@ -19,7 +19,7 @@ s("MANO", (N_, "Guarda. Dalla seconda falange in su ho ottant'anni."), (T_, "Ti 
 B(N2, dur=2.1, b=dict(b=[(0, .1), (.8, .1), (1.2, .02)], brow=[(0, 0), (.9, .1), (1.4, .9)], gy=[(0, 6), (.8, 6), (1.1, 0)])); s("GOCCIA", dur=1.3, fall=.65)
 # 3 --------------------------------------------------------------- Andrea
 s("TELEFONO", (N_, "Chi è?"), (T_, "L'idraulico.", .5), (N_, "La domenica sera.", .6), lead=2.9, tail=.6)
-B(T1, (T_, "È un idraulico scrupoloso."), segno=1, a=dict(gx=[(0, 0), (.3, 10), (1.2, 0)])); B(N1, (N_, "Ti ha scritto: «Passo quando vuoi»."), b=dict(brow=.5)); B(T1, (T_, "È disponibile."), segno=1); B(N1, (N_, "Con la faccina che strizza l'occhio."), b=dict(brow=.7)); B(T2, (T_, "Gli sarà entrato qualcosa nell'occhio."), tail=.8, a=dict(b=[(0, .1), (2.6, .1), (2.75, 1), (2.9, .1)]))
+B(T1, (T_, "È scrupoloso."), segno=1, a=dict(gx=[(0, 0), (.3, 10), (1.2, 0)])); B(N1, (N_, "Ti ha scritto: «Passo quando vuoi». Con la faccina che strizza l'occhio."), b=dict(brow=[(0, .2), (2., .3), (2.5, .9)])); B(T2, (T_, "Gli sarà entrato qualcosa nell'occhio."), tail=.8, a=dict(b=[(0, .1), (2.6, .1), (2.75, 1), (2.9, .1)]))
 B(W0, (N_, "E come si chiama?"), (T_, "Andrea.", .5), (N_, "Andrea uomo o Andrea donna?", 1.1), (T_, "Andrea tubi.", .7), lead=.5, tail=.6, segno=1, low=.18)
 B(N1, (N_, "E a che cosa ti serve?")); B(T1, (T_, "La vasca perde."), segno=1, tail=.7)
 s("SPACCATO", (N_, "Da quando?"), (T_, "Da un mese.", .5), (N_, "Quindi adesso stiamo facendo il bagno…", .5), (T_, "…anche alla signora di sotto.", .5), (N_, "E me lo dici adesso?", .8), (T_, "Speravo che smettesse.", .5), lead=.6, tail=1.4)
@@ -29,9 +29,9 @@ s("SOTTO", dur=6.2)
 B(N1, (N_, "Cosa?"), lead=1.1, tail=.4, su="B", cap=1); B(T1, (T_, "Cosa?"), segno=3); B(N1, (N_, "Hai mosso la bocca."), cap=1); B(T1, (T_, "Respiravo."), segno=3, a=dict(gy=[(0, 0), (.3, 9), (1., 0)])); B(N1, (N_, "In tre sillabe?"), cap=1, b=dict(brow=.8)); B(T2, (T_, "Ho detto: «Che freddo»."), segno=3, lead=.7)
 B(N2, (N_, "Ah. Sono tre."), lead=2.0, cap=1, conta=1); B(W0, (T_, "Perché, cosa pensavi?"), (N_, "Niente.", .8), low=.32, segno=3, cap=1, tail=.7); s("GOCCIA", dur=1.4, fall=.7)
 # 5 --------------------------------------------------------------- do not answer
-s("MANOTEL", (T_, "Guarda, ti faccio vedere i messaggi di Andrea."), lead=.7, tail=1.6)
+s("MANOTEL", (T_, "Guarda, leggi i messaggi."), lead=.7, tail=1.6)
 s("DUETEL", (T_, "C'è uno che si chiama «Non rispondere»."), (N_, "Riattacca.", .4), (T_, "Chi è?", .4), (N_, "Teo. Riattacca.", .5), lead=.9, tail=2.0)
-B(W0, (T_, "Sono io?"), (N_, "È una cosa di marzo.", .7), (T_, "E a marzo cos'è successo?", .5), lead=1.5, low=.42, segno=3, cap=.6)
+B(W0, (T_, "Sono io?"), (N_, "È una cosa di marzo.", .7), (T_, "E cos'è successo?", .5), lead=1.5, low=.42, segno=3, cap=.6)
 B(N1, (N_, "Ci siamo lasciati."), lead=.6, cap=.6, b=dict(sad=.5, gy=5)); B(T1, (T_, "Chi?"), segno=3); B(N1, (N_, "Noi."), cap=.6, b=dict(sad=.5)); B(T1, (T_, "E io c'ero?"), segno=3); B(N1, (N_, "Ti ho scritto: «È finita»."), cap=.6, b=dict(sad=.6))
 s("OBLO", (T_, "Era la lavatrice."), lead=1.9, tail=1.0); B(N1, (N_, "Come, la lavatrice?"), cap=.6, b=dict(brow=.9))
 B(T1, (T_, "Era partita. Mi scrivi: «È finita». Ti ho risposto: «Ci penso io»."), segno=3); B(N2, (N_, "Ho pianto tre giorni, per quel «Ci penso io»."), cap=.6, b=dict(sad=.6)); B(T2, (T_, "E io ho steso."), lead=.7, tail=1.1, segno=3)
@@ -57,12 +57,13 @@ B(W0, (T_, "È finita."), (T_, "La schiuma.", 1.5), (N_, "Vedi? Basta metterci i
 s("MIGNOLI", (N_, "A cosa pensi?"), (T_, "A niente.", .7), (N_, "Anch'io ti amo.", .9), (T_, "No, davvero. A niente.", .6), lead=1.2, tail=3.6)
 B(W0, (N_, "Chi è?"), (A_, "Andrea! Per la perdita!", .7), lead=.8, tail=2.2, dopo=1, isola=2, segno=10, occhi=1); B(AS, dur=1.7, dopo=1, isola=2, push=.14); B(W0, (N_, "Non rispondere."), (T_, "Dimmi.", .9), lead=.7, tail=.75, dopo=1, isola=2, segno=10); s("NERO", dur=1.6); s("FINE", dur=5.0)
 # ================================================================ time
+def chiave(who, it): import unicodedata, re; return who[0] + "_" + re.sub(r"[^a-z0-9]+", "-", "".join(c for c in unicodedata.normalize("NFD", it.lower()) if not unicodedata.combining(c))).strip("-")[:60]
 def _times():
     J = json.loads((VOCI / "voci.json").read_text()) if (VOCI / "voci.json").exists() else {}; g = 0.; n = 0; L = []
     for i, q in enumerate(SHOTS):
         t = q["lead"]
         for l in q["lines"]:
-            n += 1; l["id"] = f"L{n:03d}"; v = J.get(l["id"]); l["dur"] = v["dur"] if v else .30 + .058 * len(l["it"]); l["env"] = v and v["env"]; t += l["gap"] if l is not q["lines"][0] else 0; l["at"] = t; l["t"] = g + t; t += l["dur"]; L.append(l)
+            n += 1; l["id"] = chiave(l["who"], l["it"]); v = J.get(l["id"]); l["dur"] = v["dur"] if v else .30 + .058 * len(l["it"]); l["env"] = v and v["env"]; t += l["gap"] if l is not q["lines"][0] else 0; l["at"] = t; l["t"] = g + t; t += l["dur"]; L.append(l)
         q["n"] = int(round((q["fix"] or t + q["tail"]) * FPS)); q["dur"] = q["n"] / FPS; q["g"] = g; q["f0"] = int(round(g * FPS)); q["i"] = i; g += q["dur"]
     return L, g
 LINES, TOTAL = _times(); SEEN = {}
