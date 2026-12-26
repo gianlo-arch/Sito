@@ -26,7 +26,7 @@ s("SPACCATO", (N_, "Da quando?"), (T_, "Da un mese.", .5), (N_, "Quindi adesso s
 # 4 --------------------------------------------------------------- under the water
 B(W0, (T_, "Nina, ti devo dire una cosa."), (N_, "Un attimo, vado sotto.", .5), lead=.8, tail=2., low=.25, segno=1, giu="B")
 s("SOTTO", dur=6.2)
-B(N1, (N_, "Cosa?"), lead=1.1, tail=.4, su="B", cap=1); B(T1, (T_, "Cosa?"), segno=3); B(N1, (N_, "Hai mosso la bocca."), cap=1); B(T1, (T_, "Respiravo."), segno=3, a=dict(gy=[(0, 0), (.3, 9), (1., 0)])); B(N1, (N_, "In tre sillabe?"), cap=1, b=dict(brow=.8)); B(T2, (T_, "Ho detto: «Che freddo»."), segno=3, lead=.7)
+B(N1, (N_, "Cosa?"), lead=1.1, tail=.4, su="B", cap=1); B(T1, (T_, "Cosa?"), segno=3); B(N1, (N_, "Hai mosso la bocca."), cap=1); B(T1, (T_, "Respiravo."), segno=3, a=dict(gy=[(0, 0), (.3, 9), (1., 0)])); B(N1, (N_, "Tre sillabe?"), cap=1, b=dict(brow=.8)); B(T2, (T_, "Ho detto: «Che freddo»."), segno=3, lead=.7)
 B(N2, (N_, "Ah. Sono tre."), lead=2.0, cap=1, conta=1); B(W0, (T_, "Perché, cosa pensavi?"), (N_, "Niente.", .8), low=.32, segno=3, cap=1, tail=.7); s("GOCCIA", dur=1.4, fall=.7)
 # 5 --------------------------------------------------------------- do not answer
 s("MANOTEL", (T_, "Guarda, leggi i messaggi."), lead=.7, tail=1.6)
