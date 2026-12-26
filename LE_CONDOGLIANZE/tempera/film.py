@@ -22,6 +22,9 @@ if __name__ == "__main__":
             for k in range(i, min(i + 10, AT[s][1])):
                 p = REEL / f"{AT[s][0] + k:04d}.jpg"
                 if not p.exists(): cv2.imwrite(str(p) + ".tmp.jpg", (draw(s, k / FPS)[..., ::-1] * 255 + .5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 97, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); os.replace(str(p) + ".tmp.jpg", p)
+    if c == "join":                                                                # the film's own sound, untouched
+        miss = [i for i in range(2880) if not (REEL / f"{i:04d}.jpg").exists()]; assert not miss, (len(miss), miss[:5])
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", str(REEL / "%04d.jpg"), "-i", str(HERE.parent / "audio" / "cut3" / "mix.wav"), "-i", str(HERE.parent / "final" / "LE_CONDOGLIANZE_IT.srt"), "-i", str(HERE.parent / "final" / "LE_CONDOGLIANZE_EN.srt"), "-map", "0:v", "-map", "1:a", "-map", "2", "-map", "3", "-c:s", "mov_text", "-metadata:s:s:0", "language=ita", "-metadata:s:s:1", "language=eng", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-frames:v", "2880", "-t", "120", "-c:v", "libx264", "-preset", "medium", "-crf", sys.argv[3] if len(sys.argv) > 3 else "18", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", sys.argv[2]], check=True)
     if c == "sheet":
         from concurrent.futures import ProcessPoolExecutor
         q = [a.split(":") for a in sys.argv[3:]]

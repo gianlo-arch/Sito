@@ -42,11 +42,24 @@ Variabili: `LC_JOBS` processi, `LC_MEM` memoria in GB, `LC_PCT` dimensione dell'
 
 **La fotografia.** `photoset.py` fotografa Vittorio e Alberto insieme. La copia di Bianca è la stessa stampa tagliata a metà: nel ritaglio resta un pezzetto di manica color tabacco.
 
-## Tempera: a three-second test drawn without 3D
+## Tempera: the whole film drawn without 3D
 
-`tempera/` paints Alberto and Lidia ("Ventisei anni.") in the manner of Andrea del Castagno's *Portrait of a Man*, with nothing but curves: no Blender, no pictures.
-`pittore.py` is the brush, `mondo.py` the place, `ventisei_anni.py` the two of them.
+`tempera/` paints the same 120 seconds in the manner of Andrea del Castagno's *Portrait of a Man*: same story, clothes, places, voices and music, no Blender, no pictures. Every frame is a new drawing (2880 of them).
+
+| file | what it is |
+| --- | --- |
+| `pittore.py` | the brush: tints crisp on one side and soft on the other, ramps of pigment, hair strand by strand, varnish |
+| `gente.py` | Alberto, Bianca, Lidia: three-quarter and profile heads, mouths driven by the phonemes of `battute.json` |
+| `mano.py`, `pose.py` | hands: a skeleton in centimetres, flesh around it, fingers that bend until they touch; then the poses |
+| `mani.py`, `figure.py` | sleeves, cloth, whole figures |
+| `mondo.py`, `attrezzi.py` | portico, travertine, cypresses, coffin, carnations, photographs, banknotes |
+| `scene1.py`, `scene2.py` | one function per shot |
+| `film.py` | the edit |
 
     cd tempera
-    for i in 0 1 2 3; do python ventisei_anni.py frames $i 4 & done; wait     # 72 drawings, 24 a second
-    python ventisei_anni.py film ../previews/PROVA_TEMPERA_3s.mp4
+    export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    python film.py still N10 0.5 stretta.png                                  # one drawing
+    for i in 0 1 2 3; do python film.py frames $i 4 & done; wait              # all of them, about an hour on four cores
+    python film.py join ../final/LE_CONDOGLIANZE_TEMPERA.mp4                  # with the film's own sound
+
+The first three-second test is still in `previews/PROVA_TEMPERA_3s.mp4`.

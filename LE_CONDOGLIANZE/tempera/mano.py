@@ -149,7 +149,7 @@ def model(hands, k, lit=LIGHT, z_=1., see=None):
     """The hands as maps of tone, red, line, matte and depth, k pixels to the centimetre. Same pose, same maps: painted once."""
     key_ = (round(k, 3), z_, see, tuple(np.round(lit, 3)), tuple((h.side, h.mat, tuple(np.round(h.M, 4).ravel()), tuple(np.round(h.at, 3)), repr(sorted((a, np.round(b, 2).tolist()) for a, b in h.q.items()))) for h in hands))
     if key_ in _MEMO: return _MEMO[key_]
-    ss = float(np.clip(38 / k, 1, 3)); px = 1 / (k * ss); C, S = [], []; n0 = 0
+    ss = float(np.clip(42 / k, 1.3, 3)); px = 1 / (k * ss); C, S = [], []; n0 = 0
     for hi, h in enumerate(hands):
         c = h.cones(); o = np.lexsort((c[:, 1], c[:, 0])); c = c[o]; C.append(c)
         for g in range(6): i = np.where(c[:, 0] == g)[0]; P_ = np.vstack([c[i, 2:5], c[i, 5:8]]); m = (P_.max(0) + P_.min(0)) / 2; S.append((hi, g, n0 + i[0], n0 + i[-1] + 1, *m, np.linalg.norm(P_ - m, axis=1).max() + c[i, 8:].max()))
@@ -170,7 +170,7 @@ def model(hands, k, lit=LIGHT, z_=1., see=None):
             dj = [np.maximum(np.maximum(-a, a - ln), 0) for a, ln in al]; best = np.argmin(np.array(dj), 0); a_ = np.choose(best, [a for a, _ in al]); s_ = np.choose(best, sd); u_ = np.choose(best, ds); vv, rr, ll = np.zeros(len(q)), np.zeros(len(q)), np.zeros(len(q)); dors = u_ > .10
             a, ln = al[-1]; r_ = Rr[-1]; rr += .55 * np.exp(-((a - ln) / .55) ** 2)
             for jn in range(len(js) - 1):                                                                                                                       # joints: redder, wrinkled on the back, creased inside
-                b, lb = al[jn]; e = b - lb; bend = (h.q["pip"][f], h.q["dip"][f])[jn] if f < 4 else h.q["t2"]; op = max(.25, 1 - max(bend, 0) / 55); rr += .42 * np.exp(-(e / .55) ** 2) * dors
+                b, lb = al[jn]; e = b - lb; bend = (h.q["pip"][f], h.q["dip"][f])[jn] if f < 4 else h.q["t2"]; op = max(.25, 1 - max(bend, 0) / 55); rr += .42 * np.exp(-(e / .55) ** 2) * np.clip((u_ + .15) / .55, 0, 1)
                 if gl:
                     for o_ in (-.34, .30): ll = np.maximum(ll, -.75 * aa(e - o_ + .10 * s_ * (1 if o_ > 0 else -1) + .25 * s_ ** 2, lw * 1.6) * (np.abs(s_) < Rr[js[jn] + 1] * .85))
                     continue
@@ -195,7 +195,7 @@ def model(hands, k, lit=LIGHT, z_=1., see=None):
     Zf = np.where(hit, Z, -30.); near_ = np.zeros(Z.shape, bool); jump = .16
     for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
         q = np.roll(Zf, sh, ax); ii = np.roll(I, sh, ax); nn = np.roll(N, sh, ax); near_ |= hit & (Zf - q > np.maximum(jump, 2.2 * px * np.abs(rim) / np.maximum(1 - rim, .12) * 1.4)) | hit & (ii != I) & (ii >= 0) & ((N * nn).sum(-1) < .72)
-    dd = cv2.distanceTransform((~near_).astype(np.uint8), cv2.DIST_L2, 5) * px; th = lw * (1.15 + .9 * np.clip(.62 - G(np.where(hit, lam, .5).astype(np.float32), 3 * ss), 0, 1)); C_ = np.clip(th / px - dd / px + .5, 0, 1) * (hit | (dd < th))
+    dd = cv2.distanceTransform((~near_).astype(np.uint8), cv2.DIST_L2, 5) * px; th = lw * (1.15 + .9 * np.clip(.62 - G(np.where(hit, lam, .5).astype(np.float32), 3 * ss), 0, 1)); C_ = np.clip(th / px - dd / px + .5, 0, 1) * (hit | (dd < th)); C_ = cv2.GaussianBlur(C_.astype(np.float32), (0, 0), .55 * ss)
     mk = np.where(hit, 1., 0.).astype(np.float32); f3 = lambda a: a.astype(np.float32); st = np.dstack([f3(V), f3(R), f3(A_), f3(Hl), f3(C_), mk, f3(Nl), f3(G_)]); Zs = cv2.dilate(f3(Zf), np.ones((3, 3))); fg = ((I % 6 >= 1) & (I % 6 <= 4)).astype(np.uint8); fg = cv2.dilate(fg, np.ones((3, 3))) * (1 - ((I % 6 == 5) & hit).astype(np.uint8)); Zs = Zs + 1j * fg
     if ss > 1: sz = (int(round(w / ss)), int(round(hh / ss))); st = np.dstack([cv2.resize(st[..., a:a + 4], sz, interpolation=cv2.INTER_AREA) for a in (0, 4)]); Zs = cv2.resize(Zs.real.astype(np.float32), sz, interpolation=cv2.INTER_NEAREST) + 1j * cv2.resize(Zs.imag.astype(np.float32), sz, interpolation=cv2.INTER_NEAREST); mm = np.maximum(st[..., 5:6], 1e-3); st[..., :4] = st[..., :4] / mm; st[..., 6:] = st[..., 6:] / mm
     out = (st, Zs, x0, y0)
