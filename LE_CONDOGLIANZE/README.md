@@ -41,3 +41,12 @@ Variabili: `LC_JOBS` processi, `LC_MEM` memoria in GB, `LC_PCT` dimensione dell'
 **Lo stile.** Realismo magico italiano (Casorati, Donghi, de Chirico). Ogni fotogramma è esposto in 3D, poi ridipinto a pennellate dal grande al piccolo, che seguono le superfici. Le figure si muovono «a due»: una posa ogni due fotogrammi, tranne la corsa e lo svenimento, che sono a uno. La grana e il tremolio della pellicola restano a 24.
 
 **La fotografia.** `photoset.py` fotografa Vittorio e Alberto insieme. La copia di Bianca è la stessa stampa tagliata a metà: nel ritaglio resta un pezzetto di manica color tabacco.
+
+## Tempera: a three-second test drawn without 3D
+
+`tempera/` paints Alberto and Lidia ("Ventisei anni.") in the manner of Andrea del Castagno's *Portrait of a Man*, with nothing but curves: no Blender, no pictures.
+`pittore.py` is the brush, `mondo.py` the place, `ventisei_anni.py` the two of them.
+
+    cd tempera
+    for i in 0 1 2 3; do python ventisei_anni.py frames $i 4 & done; wait     # 72 drawings, 24 a second
+    python ventisei_anni.py film ../previews/PROVA_TEMPERA_3s.mp4
