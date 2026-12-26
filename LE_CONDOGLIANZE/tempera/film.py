@@ -26,6 +26,7 @@ if __name__ == "__main__":
             if s != last: attrezzi._STILL.clear(); mano._MEMO.clear(); pittore._N.clear(); last = s      # leave the old places behind, memory is short
             for k in range(i, min(i + 10, AT[s][1])):
                 p = REEL / f"{AT[s][0] + k:04d}.jpg"
+                if int(open("/proc/self/statm").read().split()[1]) * 4096 > 1.5e9: print(s, k, {m.__name__ + n: sum(getattr(v, "nbytes", 0) if not isinstance(v, tuple) else sum(getattr(u, "nbytes", 0) for u in v) for v in getattr(m, n).values()) >> 20 for m, n in ((attrezzi, "_STILL"), (mano, "_MEMO"), (pittore, "_N"), (pittore, "_L"))}, flush=True); [getattr(m, n).clear() for m, n in ((attrezzi, "_STILL"), (mano, "_MEMO"), (pittore, "_N"), (pittore, "_L"))]; __import__("gc").collect()
                 if not p.exists(): cv2.imwrite(str(p) + ".tmp.jpg", (draw(s, k / FPS)[..., ::-1] * 255 + .5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 97, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); os.replace(str(p) + ".tmp.jpg", p)
     if c == "join":                                                                # the film's own sound, untouched
         miss = [i for i in range(2880) if not (REEL / f"{i:04d}.jpg").exists()]; assert not miss, (len(miss), miss[:5])
