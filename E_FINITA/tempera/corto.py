@@ -182,12 +182,14 @@ if __name__ == "__main__":
         with mp.get_context("fork").Pool(4) as p: I = p.map(png, J, 1)
         nc = 1 if len(I) == 1 else 2; I += [np.zeros_like(I[0])] * (-len(I) % nc); cv2.imwrite(sys.argv[2], np.vstack([np.hstack(I[i:i + nc]) for i in range(0, len(I), nc)]), [1, 90])
     if c == "paint":                                                                # paint I N [shot ...]: one of N painters; a shot at a time, frame by frame, never twice
-        import gc, resource, hashlib; I, N = int(sys.argv[2]), int(sys.argv[3]); want = sys.argv[4:]; k = -1
+        import gc, resource, hashlib; I, N = int(sys.argv[2]), int(sys.argv[3]); want = sys.argv[4:]; k = -1; done = set(Path(OUT.parent / "fatti.txt").read_text().split("\n"))        # only what is missing is shared out
         for q in SHOTS:
             if want and q["name"] not in want: continue
             d = OUT / f'{q["i"]:02d}_{q["name"]}'; d.mkdir(parents=True, exist_ok=True)
             for j in range(q["n"]):
-                k += 1; f = d / f"{j:04d}.jpg"
+                f = d / f"{j:04d}.jpg"
+                if str(f) in done: continue
+                k += 1
                 if k // 6 % N != I or f.exists(): continue
                 im = png((q, j / FPS, 1.)); tmp = d / f".{j:04d}.{I}.jpg"; cv2.imwrite(str(tmp), im, [1, 95]); tmp.rename(f)
             _FOG.clear(); _ROOM.clear(); import attrezzi; attrezzi._STILL.clear(); gc.collect(); print(q["name"], time.strftime("%H:%M:%S"), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, "MB", flush=True)
