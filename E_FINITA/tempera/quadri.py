@@ -100,6 +100,7 @@ def MANOTEL(T, t, sh, st):
 def bordo(T):
     def f():
         T.im[:] = ramp(np.clip(.30 + .05 * T.n(80, 30, 4), 0, 1), STEEL); y, x = T.yx(); foam(T, lambda x: 0 * x + 30 + 26 * np.sin(x * .006), 300, -80, 2130, 0., 900, (14, 52), 5, 0., 0., .2, .5); V_ = T.new(.82); T.place(1.); T.tint(V_, [(-60, 268), (2110, 268)], .16, 40, 16, (0, 0)); T.tint(V_, [(-60, 700), (2110, 700)], -.42, 150, 60, (0, 0)); T.tint(V_, [(-60, 250), (2110, 250)], -.3, 10, 24, (0, 0)); T.paint(V_, ENAMEL, T.mask([(-80, 246), (2130, 246), (2130, 900), (-80, 900)], False, 1.), .012); T.line([(-80, 246), (2130, 246)], 4, hexc("3b3a2c"), .8, (0, 0), raw=True); T.im *= (1 - .55 * sm(720, 860, y))[..., None]
+    import attrezzi; [attrezzi._STILL.pop(x) for x in list(attrezzi._STILL) if isinstance(x[0], tuple) and x[0][0] == "bordo"]        # the camera moves: yesterday's rim is of no use, and it weighs 21 MB
     back(T, ("bordo", T.view), f)
 def gocce(T, L, seed=2):
     for x, y, q in L: T.im *= (1 - .25 * T.mask(oval((x + 4, y + 5), q, q * .75), soft=2.))[..., None]; T.line(giro((x, y), q, q * .75), 1.8, hexc("7d8272"), .6, (0, 0), 20); T.line([(x - q * .4, y - q * .25), (x, y - q * .45)], 4, hexc("ffffff"), .95, (.2, .2))
