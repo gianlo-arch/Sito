@@ -1,9 +1,12 @@
 """python film.py still SHOT T OUT.png [zoom] | sheet OUT.png SHOT:t ... | frames FIRST STEP [SHOTS] | join OUT.mp4"""
 import sys, os, subprocess
+from pathlib import Path
 from attrezzi import *
 for m in ("scene1", "scene2"):
     if (Path(__file__).parent / (m + ".py")).exists(): __import__(m)
 HERE = Path(__file__).resolve().parent; REEL = HERE.parent / "frames" / "tempera_film"; FPS = 24
+for _p in sorted((Path(__file__).resolve().parent / "regia").glob("*.py")):                   # later thoughts of the directors: one file per shot, it replaces the first idea
+    if os.environ.get("REGIA", _p.stem) == _p.stem and not os.environ.get("REGIA_OFF"): exec(compile(_p.read_text(), str(_p), "exec"), {"__name__": "regia_" + _p.stem})
 CUT = [("S01", 120), ("S02", 114), ("S03", 94), ("S04", 86), ("S05", 71), ("S06", 66), ("S07", 90), ("F8", 36), ("F7", 70), ("N14", 188), ("S09", 129), ("S10", 76), ("N3", 106), ("N2", 36), ("S12B", 63), ("S13E", 24), ("S13B", 21), ("S13C", 26), ("S13D", 27), ("S14", 54), ("N13", 36), ("S15C", 54), ("S16", 67), ("S17", 58), ("F9", 55), ("S19A", 53), ("N4", 162), ("N5", 148), ("N6", 80), ("N7", 108), ("N8", 86), ("N9", 70), ("N10", 82), ("N11", 78), ("N12", 190), ("S23", 56)]
 AT = {}; _n = 0
 for _s, _k in CUT: AT[_s] = (_n, _k); _n += _k
