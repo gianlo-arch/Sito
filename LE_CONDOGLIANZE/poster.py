@@ -119,11 +119,13 @@ def manifesto():
 PIC = 2040                                                                    # the title stands above this, where the heads should be
 def shoot_cortege(pct=60, spp=12, threads=3, f=1240):
     """The cortege from the ground again, upright: the title cuts every head but one."""
-    import json, rendering as R, staging as sg, staging3 as s3, surfaces, grooming as gr, cinematography as cg; R.SCENES = EL; EL.mkdir(parents=True, exist_ok=True)
+    import bpy, json, rendering as R, staging as sg, staging3 as s3, surfaces, grooming as gr, cinematography as cg; R.SCENES = EL; EL.mkdir(parents=True, exist_ok=True)
     def plate(st):
         y = sg.PY; t = f / FPS; xc = sg.bx(t) - 1.06 - 2.05; keep = dict(sg.PLACE); sg.PLACE.update(M1=(-.86, .80), M2=(-.86, -.80), M5=(-.30, 1.62), M6=(-.30, -1.62), ALBERTO=(3.1, 1.20))
         sg.exterior(trees=sg.environment.TREES[:6], east=True); sg.cortege(st, ["M1", "M2", "M5", "M6"], lod=1, dens=.05, phase=0.); surfaces.LOD, gr.DENSITY = 0, 1.
         A = sg.make("ALBERTO"); g = sg.marcher(A, "ALBERTO", 77, lambda t: np.array([xc + 1.2, y + .2, .2]), "free", phase=.29); A.play(g, speech=False, lid=.35); A.bake(st.fr); s3.nameplate(st)
+        for o in bpy.data.objects:
+            if o.name.startswith("bara.h"): o.hide_render = True                    # end-on, the handles only look like hooks
         w = .525; top, bot = .622, .398; st.cam = cg.create_anamorphic_camera("CAM", np.array([xc, y, .085]), np.array([xc + 10., y, .085]), 18 / w, 16., focus=lambda t: 2.4, shift=(0., (top - bot) / 2 / (2 * w))); st.look = dict(exposure=-.10, contrast=1.20, sat=1.22); sg.PLACE.clear(); sg.PLACE.update(keep)
     sg.REG["N14"] = plate; st = R.stage("N14", [f]); R.settings(pct, spp, threads, blur=False, w=W, h=PIC); p = EL / f"{f:05d}.exr"; p.unlink(missing_ok=True); R.expose(st, [f], EL); p.replace(EL / "corteo.exr"); (EL / "N14.json").replace(EL / "corteo.json")
 def corteo():

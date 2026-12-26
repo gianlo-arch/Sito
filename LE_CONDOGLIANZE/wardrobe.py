@@ -339,7 +339,7 @@ class Human:
             G = np.stack([sg * (xe(zz) - .002 + v * wd), zz - .012 * v * u + .0 * v], -1); L = project(full, G, .0035 + .0045 * np.clip(v * 1.6, 0, 1) + 0 * u)
             if sg < 0: L.F = [f[::-1] for f in L.F]
             s.ob["lapel" + tag] = L.build(f"{s.name}.lapel{tag}", s.arm, cloth, 1, .0012)
-        th = np.linspace(-1, 1, 33) * np.pi * .43; pt = np.abs(th) / np.pi; rows = []
+        th = np.linspace(-1, 1, 33) * np.pi * (.43 if s.name != "ALBERTO" else .33); pt = np.abs(th) / np.pi; rows = []                      # his ends stay under the linen
         for o, h, g in ((.010, .0, 0), (.014, .003, .1), (.020, -.012, .5), (.026, -.022, 1.0)):
             z = nz + .012 - .050 * ss(.20, .60, pt) + h - .010 * g * ss(.4, .6, pt); rr = neck_r(th, nz + .02) + o + .003; rows.append(np.stack([np.sin(th) * (rr + .024 * ss(.25, .6, pt)), cy + np.cos(th) * rr - .010 * ss(.35, .6, pt), z], -1)); q = rows[-1]; q[:, 0] = np.sign(th) * np.maximum(np.abs(q[:, 0]), .082 * ss(.28, .46, pt)); rows[-1] = rest_on(full, rows[-1], ss(.40, .60, pt), .004 + .5 * o * .4)
 
