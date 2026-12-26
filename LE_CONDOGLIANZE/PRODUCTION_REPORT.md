@@ -47,7 +47,7 @@ Everything on screen and on the soundtrack is built, performed, lit, painted, pl
 
 ## Known limitations
 - The drawings are exposed below delivery size and brought to 2048 × 858 by the painting, not by an upscaler.
-- The voices are synthetic. They were checked with speech recognition and level meters; nobody involved in the build could listen to them, so they deserve a human ear.
+- The voices are synthetic. They were checked with speech recognition and level meters; nobody involved in the build could listen to them, so they deserve a human ear. Two words of the third cut are the least certain: the whispered "Niente." and one of the four "Condoglianze" in the queue.
 - Pacing was reviewed on still frames, strips and measurements, not by watching playback.
 - Faces are stylised on purpose; lip movement follows phoneme timing, not a captured performance.
 - The car is inspired by a period Italian saloon and carries no maker's badge. Cemetery and people are invented.
@@ -74,8 +74,8 @@ Measured with `quality_control.py` on the exported files. The picture and subtit
 |---|---|
 | Master | ProRes, 2048 × 858 (2.387:1), 24 fps, 2880 frames, 120.000 s, Rec.709, 24-bit 48 kHz stereo |
 | H.264 | 2048 × 858, 24 fps, 2880 frames, 120.000 s, Rec.709, AAC 48 kHz stereo, two subtitle tracks |
-| Loudness | -16.04 LUFS integrated, -1.54 dBTP true peak |
+| Loudness | -16.05 LUFS integrated, -1.58 dBTP true peak |
 | Picture | 2880 frames decoded, no unintended black, every cut where the cutting list says, no repeated frames |
-| Subtitles | 24 lines in Italian, 24 in English |
+| Subtitles | 36 lines in Italian, 36 in English |
 
-`final/LE_CONDOGLIANZE_WEB.mp4` is the viewing copy (97 MB, two-pass from the master). The master and the full-quality MP4 are larger than GitHub accepts and are not in the repository; `main.py` rebuilds them.
+`final/LE_CONDOGLIANZE_WEB.mp4` is the viewing copy (93 MB, two-pass from the master). The master and the full-quality MP4 are larger than GitHub accepts and are not in the repository; `deliver.py` rebuilds them.
