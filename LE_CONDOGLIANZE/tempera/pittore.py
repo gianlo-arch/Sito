@@ -31,6 +31,29 @@ def near(P, x0, y0, x1, y1):
                 if r < b - 1e-9: b = r; s = 1. if ex * py - ey * px > 0 else -1.; u = (k + q) / (n - 1)
             D[j, i] = s * math.sqrt(b); T[j, i] = u
     return D, T
+_NOCLIP = np.zeros((1, 1), np.float32)
+@njit(cache=True, fastmath=True)
+def _stroke(im, q, w, col, alpha, ta, tb, clip, x0, y0, x1, y1):
+    """A stroke touches only the pixels it passes over."""
+    n = q.shape[0]; r = w / 2 + 1.5; W_, H_ = x1 - x0, y1 - y0; D = np.full((H_, W_), 1e18); U = np.zeros((H_, W_))
+    for i in range(n - 1):
+        ax, ay, bx, by = q[i, 0], q[i, 1], q[i + 1, 0], q[i + 1, 1]; dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy + 1e-12
+        u0, u1 = max(x0, int(math.floor(min(ax, bx) - r))), min(x1, int(math.ceil(max(ax, bx) + r)) + 1); v0, v1 = max(y0, int(math.floor(min(ay, by) - r))), min(y1, int(math.ceil(max(ay, by) + r)) + 1)
+        for y in range(v0, v1):
+            for x in range(u0, u1):
+                X, Y = x + .5 - ax, y + .5 - ay; t = (X * dx + Y * dy) / l2; t = 0. if t < 0 else 1. if t > 1 else t; e = (X - t * dx) ** 2 + (Y - t * dy) ** 2
+                if e < D[y - y0, x - x0]: D[y - y0, x - x0] = e; U[y - y0, x - x0] = (i + t) / (n - 1)
+    g = min(1., w) * alpha; has = clip.shape[0] > 1
+    for y in range(H_):
+        for x in range(W_):
+            if D[y, x] > r * r: continue
+            t = U[y, x]; p = 1.
+            if ta: p *= min(1., max(0., t / max(ta, 1e-3)))
+            if tb: p *= min(1., max(0., (1 - t) / max(tb, 1e-3)))
+            a = w / 2 * (.35 + .65 * math.sqrt(p)) + .5 - math.sqrt(D[y, x]); a = min(1., max(0., a)) * g * (.45 + .55 * p)
+            if has: a *= clip[y + y0, x + x0]
+            if a <= 0: continue
+            for c in range(3): im[y + y0, x + x0, c] = im[y + y0, x + x0, c] * (1 - a) + col[c] * a
 def box(P, m, w, h): x0, y0 = np.floor(P.min(0) - m).astype(int); x1, y1 = np.ceil(P.max(0) + m).astype(int); return max(0, x0), max(0, y0), min(w, x1), min(h, y1)
 def prof(T, taper): a, b = taper; return (np.clip(T / max(a, 1e-3), 0, 1) if a else 1.) * (np.clip((1 - T) / max(b, 1e-3), 0, 1) if b else 1.)
 _N = {}
@@ -80,7 +103,7 @@ class Tela:
     def line(s, pts, width, col, alpha=1., taper=(.3, .3), n=48, clip=None, raw=False, im=None):
         im = s.im if im is None else im; q = s.curve(pts, n, raw=raw); w = width * s.k; B = box(q, w + 3, s.w, s.h)
         if B[2] <= B[0] or B[3] <= B[1]: return
-        D, T = near(q, *B); a = np.clip(w / 2 * (.35 + .65 * np.sqrt(prof(T, taper))) + .5 - np.abs(D), 0, 1) * min(1., w / 1.0) * alpha * (.45 + .55 * prof(T, taper)); z = np.s_[B[1]:B[3], B[0]:B[2]]; a = a if clip is None else a * clip[z]; im[z] = im[z] * (1 - a[..., None]) + np.asarray(col, np.float32) * a[..., None]
+        _stroke(im, q.astype(np.float64), w, np.asarray(col, np.float32).reshape(3), float(alpha), float(taper[0]), float(taper[1]), clip if clip is not None else _NOCLIP, *B)
     def lay(s, col, m):
         ys = np.flatnonzero(m.max(1) > 1e-4); xs = np.flatnonzero(m.max(0) > 1e-4)
         if not len(ys): return

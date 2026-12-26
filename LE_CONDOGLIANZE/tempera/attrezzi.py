@@ -33,7 +33,7 @@ def smoke(T, x, y, t, h=420., al=.5, n=6, seed=0, w=1.):
     for i in range(n):
         u = np.linspace(0, 1, 16); f = lambda q: math.sin(q); ph = i * 1.7 + seed; X = x + w * (u ** 1.3 * (26 + 10 * i) * np.sin(u * 7 - t * 2.6 + ph) + u ** 2 * 40 * np.sin(t * .9 + ph) + (i - n / 2) * 5 * u); Y = y - h * u * (1 - .03 * i); P_ = np.c_[X, Y]; T.line(P_, 16 + 12 * i * w, hexc("c9c7b0"), al * .16, (.05, .7), 50); T.line(P_, 3.4, hexc("ece6cc"), al * (.75 - .08 * i), (.05, .7), 50)
 def puff(T, c, r, t, al, seed=5):
-    y, x = T.yx(); n_ = turned(T.n(46, 34, seed), 0, -60 * t * T.z, -18 * t * T.z) + .6 * turned(T.n(14, 11, seed + 1), 0, -90 * t * T.z, 0); m = np.exp(-(((x - c[0]) / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2)) * sm(-1.0, 1.6, n_) * al; T.im[:] = T.im * (1 - m[..., None]) + hexc("b9b8a4") * m[..., None]
+    y, x = T.yx(); n_ = turned(T.n(96, 54, seed), 0, -60 * t * T.z, -18 * t * T.z) + .55 * turned(T.n(40, 22, seed + 1), 0, -90 * t * T.z, 0) + .25 * turned(T.n(15, 9, seed + 2), 0, -110 * t * T.z, 0); m = np.exp(-(((x - c[0]) / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2)) * (.52 + .42 * np.tanh(.75 * n_)) * al; T.im[:] = T.im * (1 - m[..., None]) + hexc("a9a898") * m[..., None]
 def light(T, spots, amb=(.05, .06, .08)):
     """Darkness, and the lamps that open it: (x, y, radius, strength, colour)."""
     y, x = T.yx(); L = np.ones((T.h, T.w, 3), np.float32) * np.array(amb, np.float32)

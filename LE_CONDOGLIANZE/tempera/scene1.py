@@ -32,7 +32,8 @@ def S02(T, t, f):
     else: root = A(1190, 392) + A(-60, 160) * ease(t, 3.2, 3.6); tip = root + tip - A(1190, 392)
     flat(T); d = (tip - root) / np.linalg.norm(tip - root); sleeve(T, [root, (root + tip) / 2, tip], [23, 23, 22], LINEN, .66, None, 0, edge=BROWN, amp=0); sleeve(T, [root, root + d * 60, root + d * 130], [24, 24, 24], OCHRE, .92, None, 0, edge=BROWN, amp=0); q = oval(tip, 9, 22, 12, math.radians(-a)); T.paint(.7, LINEN, T.mask(q, soft=.5)); T.line(q + q[:1], 2.4, BROWN, .8, (0, 0), 30)
     lit = ease(t, 1.75, 2.1); on = ease(t, .02, .22) * (1 - ease(t, 2.9, 3.12)); fl = 1 + .10 * math.sin(t * 31) + .07 * math.sin(t * 47 + 1); mx = key(t, (0, 520), (.9, 560), (1.5, tip[0] - 22), (2.6, tip[0] - 26), (3.1, 480)); my = key(t, (0, 900), (.5, 720), (1.5, tip[1] + 74), (2.6, tip[1] + 78), (3.1, 900)); ember = lit * (.7 + .5 * math.exp(-((t - 2.3) / .4) ** 2) + .1 * math.sin(t * 13))
-    light(T, [(mx, my - 90, 560, 2.3 * on * fl, "ffc26a"), (tip[0], tip[1], 150, 1.1 * ember, "ff7a3a")], (.035, .040, .055))
+    dk = ease(t, 2.95, 3.35)
+    light(T, [(mx, my - 90, 560, 2.3 * on * fl, "ffc26a"), (tip[0], tip[1], 150, 1.1 * ember, "ff7a3a")] + ([(1290, 400, 330, .62 * dk * (.85 + .15 * ember), "ff9a62")] if dk > 0 else []), tuple(a + b_ * dk for a, b_ in zip((.035, .040, .055), (.05, .062, .085))))
     flat(T)
     if on > .01:
         sleeve(T, [(mx - 30, my + 330), (mx - 8, my + 120), (mx, my)], [10, 9, 8], WOOD, .8, None, 0); T.paint(.2, WOOD, T.mask(oval((mx, my - 6), 13, 20), soft=.8)); sw = 10 * math.sin(t * 19) + (tip[0] - mx) * .4 * lit
