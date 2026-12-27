@@ -8,7 +8,7 @@ La storia d'amore di due Pierrot che corrono dentro mondi dipinti, a tempo con Â
 
 ## La storia
 
-Sessantasette scene in cinquantasette mondi, sui 4 minuti e 19 della canzone intera. Ogni cambio di scena cade su un battito, e la storia segue le parole.
+Sessantasette scene in sessantuno mondi, sui 4 minuti e 19 della canzone intera. Ogni cambio di scena cade su un battito, e la storia segue le parole.
 
 | Minuto | Scene | Che cosa succede |
 | --- | --- | --- |
