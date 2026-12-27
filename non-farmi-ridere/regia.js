@@ -111,7 +111,7 @@ export function scena(t, n = quadroA(t)) {
       dis(c => { c.save(); c.translate(0.4, bo); c.rotate(an); creatura(c, false, { x: mix(4.2, 2.35, j), y: -2.5, s: 0.86, sorriso: 0.8, incl: 0.10 * j, luci: pieno(12), gambeK: 0, t });
         c.save(); c.translate(mix(-4.2, -1.75, j), 0); c.fillStyle = c.strokeStyle = '#000'; busto(c, 5.4); c.translate(0.02, 5.8); c.scale(1.95, 1.95); testa(c, true, { bocca: 0, sorriso: 0.9, ride: 0, t, incl: 0.04 * j }); c.restore();
         c.scale(z, z); c.rotate(PI); corpo(c, 'mezza', 'mezza', 0); c.restore(); });
-      const dk = x => bo + sin(an) * (x - 0.4); pLei({ x: 5.6, y: dk(5.6), h: 1.9 }); pLui({ x: 6.7, y: dk(6.7), h: 2.0 }); S.q = Qmix(Q(0.6, 7.2, 24, 0.6, -1.0), Q(0.8, 9.0, 27, 0.8, -0.4), ss(0, 1, k)); S.q.roll = -0.07 * sin(PI * b / 2); V.ry = 0.16 * sin(PI * b / 4); V.rz = 0.03 * sin(PI * b / 2); S.vento = 0.6; break;
+      const dk = x => bo + sin(an) * (x - 0.4); pLei({ x: 5.6, y: dk(5.6), h: 1.9 }); pLui({ x: 6.7, y: dk(6.7), h: 2.0 }); const E = ss(0.05, 0.62, k); S.q = Qmix(Q(0.6, 9.4, 13.2, 0.6, -0.2), Q(0.8, 9.4, 28, 0.8, -0.4), E); S.q.roll = -0.16 * sin(PI * b / 2) * (1 - 0.4 * E); Object.assign(V, { ry: mix(-0.50, 0.42, ss(0, 1, k)), rx: 0.10 * sin(PI * b / 2 + 0.6), rz: 0.05 * sin(PI * b / 2), d: 1.95 - 0.22 * sin(PI * k) - 0.05 * p }); S.vento = 0.6; break;
     }
     case 9: {                                                              // il ballo: a ogni battito un'altra cosa
       const j = min(7, i), kk = scatto(f, 3.0, 8), salta = abs(sin(PI * b)) ** 0.7, sw = ss(3.6, 4.6, b), giri = ['mezzogiorno', 'prato', 'alba', 'tramonto', 'mezzogiorno'], q = min(3, floor(bb / 2));
@@ -162,7 +162,8 @@ export function scena(t, n = quadroA(t)) {
       lei({ x: X, y: 0, s, su: -1.1, da: 'ruota', ride: torna, e: 0, bocca: torna * (0.75 + 0.35 * e), sorriso: 1, incl: -0.05 - 0.10 * ee, luci: pieno(12), giro: -g * TAU / 12, calcio: 0.45 * abs(sin(PI * b / 2)) ** 3 * torna });
       if (b < 15.5) pLei({ x: X - 0.1, h: 2.3 }); else S.fuori = [{ lei: 1, x: 0.00, z: 0.62, h: 0.125 }];
       S.st = [1.25, 0.2, 1]; S.trema = 0.0035 * ss(16, 20.3, b) * (1 - ss(20.4, 20.9, b)); S.q = Qmix(Q(X, 13.0, 37), Q(X, 13.7, 39.5), ss(0.05, 0.6, k)); S.fade = 1 - ss(66.7, 67.3, t);
-      Object.assign(V, { ry: mix(0.10 * sin(PI * b / 8), 0.50 - 0.16 * ss(21, 27, b), E), rx: mix(0, -0.05, E), d: mix(1.95 - 0.05 * p, 3.35, E), y: 0.10 * E, x: 0.02 * E }); break;
+      const Z = ss(0.6, 3.0, b) * (1 - ss(11.5, 17, b)), w = cl((b - 1.6) / 18.4) * TAU + 0.35, dx = 0.19 * sin(w), dy = 0.19 * cos(w);      // la camera insegue lo spicchio che si sta dipingendo
+      Object.assign(V, { ry: mix(-2.6 * dx * Z, 0.50 - 0.16 * ss(21, 27, b), E), rx: mix(2.0 * dy * Z, -0.05, E), rz: 0.22 * sin(w) * Z, d: mix(1.95 - 0.88 * Z - 0.07 * p, 3.35, E), y: mix(-dy * Z, 0.10, E), x: mix(-dx * Z, 0.02, E) }); break;
     }
   }
   const eta = ((battito(t) * 2 % 1) + 1) % 1 * P0 / 2;
