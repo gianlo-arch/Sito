@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non farmi ridere</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #15183a; min-height: 100svh; display: grid; place-items: center; overflow: hidden; font-family: Georgia, "Times New Roman", serif; }
+  #quadro { position: relative; height: min(100svh, 125vw); aspect-ratio: 4 / 5; }
+  canvas { width: 100%; height: 100%; display: block; }
+  button { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: linear-gradient(#15183a00 45%, #15183aCC); color: #fff3d0; font: inherit; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: .35em; padding: 7%; text-align: left; transition: opacity .5s; }
+  button strong { font-size: clamp(2rem, 9vmin, 4.6rem); font-weight: 400; line-height: .95; letter-spacing: -.02em; }
+  button span { font-size: clamp(1rem, 2.4vmin, 1.25rem); }
+  button:focus-visible { outline: 3px solid #ffd23a; outline-offset: -8px; }
+  .via button { opacity: 0; }
+  #errore { color: #fff3d0; padding: 2rem; max-width: 32ch; }
+</style>
+</head>
+<body>
+<main id="quadro"><canvas id="c" aria-label="Animazione dipinta: due persone minuscole davanti a un muro e le loro ombre giganti"></canvas>
+<button id="play"><strong>Non farmi<br>ridere</strong><span>Tocca per ascoltare</span></button></main>
+<audio id="a" src="non-farmi-ridere.m4a" preload="auto"></audio>
+<script type="module">
+import { crea } from './motore.js';
+import { DURATA } from './regia.js';
+const q = new URLSearchParams(location.search), c = document.getElementById('c'), box = document.getElementById('quadro'), a = document.getElementById('a'), btn = document.getElementById('play');
+try {
+  if (q.has('cattura')) {                                   // usata per esportare il video, fotogramma per fotogramma
+    const [w, h] = (q.get('cattura') || '1080x1350').split('x').map(Number); btn.remove(); window.disegna = crea(c, w, h, +(q.get('tela') || 1400)); window.pronto = true;
+  } else {
+    const h = Math.min(1350, Math.round(box.clientHeight * Math.min(devicePixelRatio, 2))), disegna = crea(c, Math.round(h * .8), h, 1200), nota = btn.querySelector('span');
+    disegna(12.55); btn.disabled = true; nota.textContent = 'Preparo i colori';
+    await disegna.prepara(); disegna(12.55); btn.disabled = false; nota.textContent = 'Tocca per ascoltare';
+    let ultimo = -1;
+    const giro = () => { if (!a.paused) { const t = Math.min(a.currentTime, DURATA - .01), f = Math.floor(t * 24); if (f !== ultimo) { ultimo = f; disegna(f / 24); } } requestAnimationFrame(giro); };
+    btn.onclick = () => { if (a.paused) { if (a.ended) a.currentTime = 0; a.play().then(() => box.classList.add('via'), () => { nota.textContent = 'Manca la canzone: metti qui il file non-farmi-ridere.m4a'; }); } else { a.pause(); box.classList.remove('via'); } };
+    a.onended = () => { box.classList.remove('via'); disegna(12.55); };
+    giro();
+  }
+} catch (e) { window.errore = String(e); const p = document.createElement('p'); p.id = 'errore'; p.textContent = 'Non riesco ad avviare il quadro: ' + e.message; box.replaceChildren(p); }
+</script>
+</body>
+</html>
