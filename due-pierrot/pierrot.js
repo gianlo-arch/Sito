@@ -32,6 +32,6 @@ export function posa(o) {
   const g = o.guarda ? un(Id(o.guarda)) : un(piu([0, -.05, 1], a.sp, .02)), t = piu(piu(a.n, a.sp, .145), g, .035), lb = meno(b.P, a.P), orlo = piu(piu(piu(a.P, a.sp, -.20), v, .13), lb, 1.0), pn = un(piu(piu(un(piu(a.sp, g, -.28)), v, .42), meno(b.n, a.n), 2.5)), punta = piu(t, pn, .40);
   const q = [a.P, a.pt, a.n, t, a.S, a.bS[0], a.bS[1], manica(a.bS[0], a.bS[1], b.bS[1]), a.D, a.bD[0], a.bD[1], manica(a.bD[0], a.bD[1], b.bD[1]), a.aS, ...a.gS, a.aD, ...a.gD, orlo], r = q.map(M);
   r.push(piu(r[3], piu(piu(per(X, g[0]), Y, g[1]), Z, g[2])), M(punta), piu(M([0, 0, 0]), piu(piu(per(X, a.X[0]), Y, a.X[1]), Z, a.X[2])).map((x, i) => x - M([0, 0, 0])[i]));
-  return { j: r, s };
+  return { j: r, s, riso: o.riso || 0 };
 }
-export const impacca = (l, n) => { const v = new Float32Array(n * GIUNTI * 3), f = new Float32Array(n * 4); l.forEach((p, i) => { if (!p) return; p.j.forEach((x, k) => v.set(x, (i * GIUNTI + k) * 3)); f.set([p.s, p.chi ?? i, 1, 0], i * 4); }); return { v, f }; };
+export const impacca = (l, n) => { const v = new Float32Array(n * GIUNTI * 3), f = new Float32Array(n * 4); l.forEach((p, i) => { if (!p) return; p.j.forEach((x, k) => v.set(x, (i * GIUNTI + k) * 3)); f.set([p.s, p.chi ?? i, 1, p.riso || 0], i * 4); }); return { v, f }; };
