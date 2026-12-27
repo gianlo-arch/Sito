@@ -13,7 +13,7 @@ uniform vec3 uWall, uShade, uSkyT, uSkyH, uSun, uGrassD, uGrassL, uBloom;
 uniform vec3 uL;                         // direzione verso il sole
 uniform float uPen, uWind, uNight, uRep, uFade, uAlto, uLibero;
 float gFig=0.;                            // 1 dove il muro e' ombra o luce colorata
-uniform vec4 uWheel; uniform vec2 uWheelA; // ruota di limone: x, y, raggio, giro / apertura, forza
+uniform mat3 uR; uniform float uMare, uMuro;
 uniform vec4 uMoon;                      // x, y, raggio, luce
 
 const float TH = 3.2;                    // spessore del muro
@@ -25,31 +25,17 @@ float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=mat2(1.6
 
 // ---- architettura: un muro il cui profilo e' una scala gigante
 float topH(float x){
-  if(uRep>.5) return 1e4;
+  if(uRep>.5) return 1e4; if(uMuro<.5) return -1.;
   if(x < -13.5) return -1.;
   float k = floor((x-5.2)/1.55);
   return x < 5.2 ? 18.6 : 18.6 - 2.15*(k+1.);
 }
 float door(vec2 q){                      // portale stretto, arco a tutto sesto
-  q -= vec2(7.35, 0.); if(uRep>.5) return 1.;
+  q -= vec2(7.35, 0.); if(uRep>.5||uMuro<.5) return 1.;
   return q.y < 4.6 ? max(abs(q.x)-1.05, -1.) : length(q-vec2(0.,4.6))-1.05;
 }
 bool solid(vec2 q){ return q.y < topH(q.x) && door(q) > 0.; }
 
-// ---- fetta di limone: buccia, albedo, spicchi. Restituisce luce trasmessa
-vec4 slice(vec2 q, float R, float spin, float open){
-  float r = length(q)/R; if(r > 1.) return vec4(0.);
-  float a = atan(q.x, q.y) + spin, N = 12., w = 6.28318/N;
-  float c = (fract(a/w)-.5)*w, id = floor(a/w);
-  float edge = r*sin(.5*w-abs(c));
-  float seg = smoothstep(.018,.034,edge)*smoothstep(.885,.865,r)*smoothstep(.06,.10,r);
-  float round_ = smoothstep(.0,.05, .885-r - .10*pow(abs(c)/(.5*w),6.));
-  seg *= round_;
-  float pulp = .80+.20*vn(vec2(id*7.+c*26., r*7.)) ;
-  vec3 col = mix(vec3(1.,.86,.50), vec3(1.,.67,.02)*pulp*1.05, seg);
-  col = mix(col, vec3(1.,.60,.012), smoothstep(.925,.945,r));
-  return vec4(col, 1.);
-}
 
 // ---- terreno
 float ground(vec2 q){
@@ -91,10 +77,6 @@ vec3 wallShade(vec2 q){
   vec3 n=normalize(vec3(-bx*1.1,-by*1.1,1.));
   float nl=max(dot(n,uL),0.)/max(uL.z,.25);
   vec3 li = shadowTex(q, uPen*(.012+.0045*max(min(q.y,20.),0.)));
-  if(uWheelA.y > .001){                  // la ruota e' luce proiettata sul muro
-    vec2 w=q-uWheel.xy; vec4 s=slice(w,uWheel.z,uWheel.w,1.);
-    float rim=smoothstep(uWheel.z*1.0,uWheel.z*.985,length(w));
-    li = mix(li, s.rgb*1.05, rim*uWheelA.y); }
   float ao = .72+.28*smoothstep(0.,2.6,q.y);
   vec3 lit = alb*uSun*nl;
   vec3 sh = uShade*(.80+.34*fbm(q*.22+4.)+.10*(fbm(q*3.)-.5));
@@ -117,11 +99,15 @@ vec3 dallAlto(vec2 q){
   return mix(sh,mix(b*uSun*li,li*uSun*(.92+.16*fbm(q*.8)),ti),smoothstep(0.,1.,max(lum,li.r*.95)));
 }
 
+float onde(vec2 q){                      // il mare: tre onde che si rincorrono
+  return -.9+1.15*sin(q.x*.33+uT*1.7+.7*sin(q.y*.22))+.55*sin(q.x*.71-uT*2.3+q.y*.42)+.30*sin(q.y*.9-uT*1.3+q.x*.2)+.35*vn(q*vec2(1.1,.7)+uT*.6);
+}
 bool field(vec3 ro, vec3 rd, out vec3 p, out float gust){
   float t=2.5, dt=1.4; p=ro;
   for(int i=0;i<44;i++){
     p=ro+rd*t; if(p.z<.2) return false;
     float clump=.45*vn(p.xz*vec2(.5,.9))+.40*vn(vec2(p.x*3.6-uT*uWind*.4,p.z*1.4));
+    if(uMare>.5) clump=onde(p.xz);
     if(p.y<ground(p.xz)+clump){
       if(dt>.12){ t-=dt; dt*=.35; } else break; }
     t+=dt; dt*=1.018; }
@@ -131,17 +117,15 @@ bool field(vec3 ro, vec3 rd, out vec3 p, out float gust){
 void main(){
   vec2 u=(gl_FragCoord.xy*2.-uRes)/uRes.y;
   float cr=cos(uRoll), sr=sin(uRoll); u=mat2(cr,-sr,sr,cr)*u;
-  vec3 ro=uCam, rd=normalize(vec3(u*tan(uFov*.5)+uLook, -1.));   // decentramento ottico: le verticali restano dritte
-  float tw=-ro.z/rd.z; vec2 wp=(ro+rd*tw).xy;
+  vec3 ro=uCam, rd=normalize(uR*vec3(u*tan(uFov*.5)+uLook, -1.));   // decentramento ottico: le verticali restano dritte
+  bool vede=rd.z<-.012; float tw=vede?-ro.z/rd.z:1e4; vec2 wp=vede?(ro+rd*tw).xy:vec2(1e4*sign(rd.x),50.);
   vec3 col=sky(rd,wp); float tHit=1e5;
-  if(uWheelA.y>.001){ vec2 w=wp-uWheel.xy; vec4 s=slice(w,uWheel.z,uWheel.w,1.); float d=length(w)/uWheel.z;
-    col=mix(col,s.rgb*1.03,smoothstep(1.,.985,d)*s.a*uWheelA.y); col+=uWheelA.y*.20*exp(-max(d-1.,0.)*2.6)*vec3(1.,.75,.3)*step(1.,d); }
   // muro
   if(uAlto>.5){ col=dallAlto(wp); tHit=tw; }
-  else if((solid(wp) || (uLibero>.5 && wp.y>0. && dot(shadowTex(wp,.02),vec3(.35,.45,.20))<.955)) && wp.y>-.6){ col=wallShade(wp); tHit=tw; }
+  else if(vede && (solid(wp) || (uLibero>.5 && wp.y>0. && dot(shadowTex(wp,.02),vec3(.35,.45,.20))<.955)) && wp.y>-.6){ col=wallShade(wp); tHit=tw; }
   else {
     float tb=(-TH-ro.z)/rd.z; float best=1e5; vec3 bc=col;
-    if(uRep<.5){
+    if(uRep<.5&&uMuro>.5){
       for(int i=0;i<9;i++){               // alzate della scala, viste di taglio
         float xi=5.2+1.55*float(i); float t=(xi-ro.x)/rd.x; if(t<tw||t>tb||ro.x<xi) continue;
         vec3 p=ro+rd*t; float hi=18.6-2.15*float(i), lo=hi-2.15; if(p.y<hi&&p.y>max(lo,0.)&&t<best){ best=t;
@@ -153,11 +137,10 @@ void main(){
     if(best<1e4){ col=bc; tHit=best; }
   }
   // persone (piano a 1.7 m dal muro)
-  float tp=(1.7-ro.z)/rd.z; vec2 pp=(ro+rd*tp).xy; vec2 pu=(pp-uWin.xy)/uWin.zw; pu.y=1.-pu.y;
+  float tp=vede?(1.7-ro.z)/rd.z:1e5; vec2 pp=(ro+rd*tp).xy; vec2 pu=(pp-uWin.xy)/uWin.zw; pu.y=1.-pu.y;
   if(all(greaterThan(pu,vec2(0.)))&&all(lessThan(pu,vec2(1.)))){ vec4 s=texture(uPp,pu); col=mix(col,s.rgb/max(s.a,.001)*mix(vec3(1.),uSun,.7)*mix(vec3(1.),vec3(.34,.44,.86),uNight),s.a); }
   // materia: guida la direzione e la finezza delle pennellate
   float m=.05; if(tHit<1e4) m=uAlto>.5?.44:.30; if(gFig>.5) m=.37;
-  if(uWheelA.y>.05 && length(wp-uWheel.xy)<uWheel.z*1.04) m=.70;
   if(all(greaterThan(pu,vec2(0.)))&&all(lessThan(pu,vec2(1.)))) m=mix(m,1.,step(.4,texture(uPp,pu).a));
   // campo
   vec3 p; float gu;
@@ -167,10 +150,12 @@ void main(){
     col=mix(uGrassD,uGrassL,l*l*(3.-2.*l));
     float band=smoothstep(.46,.60,fbm(vec2(p.x*.10+3.,p.z*.16+1.))+.16*smoothstep(26.,5.,d)-.04);
     col=mix(col,uBloom*(.70+.45*gu),band*smoothstep(.50,.60,vn(vec2(p.x*5.5,p.z*3.2)+20.))*.95);
-    col=mix(col,uShade*.55,.50*smoothstep(3.2,.6,p.z)*step(p.x,17.)*step(-13.5,p.x));
+    col=mix(col,uShade*.55,.50*smoothstep(3.2,.6,p.z)*step(p.x,17.)*step(-13.5,p.x)*uMuro);
     if(uRep<.5){ vec2 lu=(vec2(p.x+.4*(gu-.5),4.6+p.z*.34)-uWin.xy)/uWin.zw; vec3 g=textureLod(uSh,vec2(lu.x,1.-lu.y),5.).rgb;     // il limone si rovescia sul prato
       col+=vec3(1.,.66,.06)*max(g.r-g.b,0.)*.62*exp(-p.z*.055)*(.35+.9*k2); }
-    col*=mix(vec3(1.),uSun,.55); m=.50;
+    if(uMare>.5){ float o=onde(p.xz)-.0, cr=smoothstep(-.2,1.25,o+.5*(k2-.5)); col=mix(uGrassD*.9,uGrassL,cr*cr); col=mix(col,uBloom,smoothstep(.95,1.35,o+.7*(k-.4))*.8);
+      float sc=exp(-pow((p.x-uMoon.x*.6)/(3.+p.z*.10),2.))*uMoon.w; col=mix(col,vec3(1.,.93,.70),sc*smoothstep(.45,.75,vn(vec2(p.x*1.6,p.z*1.9-uT*2.)))*.85); }
+    col*=mix(vec3(1.),uSun,.55); m=uMare>.5?.62:.50;
   }
   col*=1.-.16*dot(u*vec2(.75,.62),u*vec2(.75,.62));
   O=vec4(pow(clamp(col,0.,1.),vec3(1./2.2))*uFade,m);
