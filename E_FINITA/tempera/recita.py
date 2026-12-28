@@ -19,7 +19,7 @@ if __name__ == "__main__" and A0[0] == "make":
             if (k * len(L) + j) % N != I or p.exists(): continue
             t = time.time(); x, ok = C.say(ref, say, live + (0, .25, -.15, .4)[k % 4], 1000 + 100 * k + j, (.8, .9, .85, 1.)[k % 4], (.35, .3, .5, .4)[k % 4]); sf.write(p, x, SR); print(p.name, round(len(x) / SR, 2), "s in", round(time.time() - t, 1), "" if ok else "NON FINITA", flush=True)
 if __name__ == "__main__" and A0[0] == "choose":
-    from difflib import SequenceMatcher; from dialogue import norm; from parole import load, words, f0; from chi import xv, N_V, T_V; from voices import phrases
+    from difflib import SequenceMatcher; from parole import load, words, f0; from dialogue import norm; from chi import xv, N_V, T_V; from voices import phrases
     L = json.loads(Path(A0[1]).read_text()); D = Path(A0[2]); D.mkdir(exist_ok=True, parents=True)
     for j, (who, it, say, ref, live) in enumerate(L):
         B = []
