@@ -1,0 +1,5 @@
+r*.mp4
+r*.log
+suono.wav
+__pycache__/
+r.txt
